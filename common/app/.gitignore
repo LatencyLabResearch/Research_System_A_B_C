@@ -1,0 +1,4 @@
+node_modules/
+logging/
+experiment_logs/
+.env
