@@ -294,3 +294,298 @@ Therefore, each test device must have enough available CPU and memory for the co
 On Windows and macOS, Docker containers run inside a Docker Desktop virtual machine.
 
 For reproducible experiments, configure Docker Desktop with equivalent CPU and memory allocations on both devices.
+
+
+## Endpoints and Workload Classification
+
+The application exposes six experimental endpoints grouped into three workload-complexity levels.
+
+| Group    | ID | Method | Endpoint                       | Complexity | Workload characteristics                                      |
+| -------- | -- | ------ | ------------------------------ | ---------: | ------------------------------------------------------------- |
+| Light    | L1 | GET    | `/api/users/:id`               |          1 | Single primary-key lookup on `users`                          |
+| Light    | L2 | GET    | `/api/orders/:id`              |          1 | Single primary-key lookup on `orders`                         |
+| Moderate | M1 | POST   | `/api/orders`                  |          2 | User validation + order insertion inside a transaction        |
+| Moderate | M2 | PATCH  | `/api/orders/:id/status`       |          2 | Row lock + conditional update inside a transaction            |
+| Heavy    | H1 | GET    | `/api/reports/user-orders`     |          3 | `users`–`orders` join with multiple aggregations and grouping |
+| Heavy    | H2 | GET    | `/api/analytics/order-summary` |          3 | CTE-based aggregation over the `orders` table                 |
+
+### L1 — Get User
+
+```http
+GET /api/users/:id
+```
+
+Performs a single primary-key lookup on the `users` table.
+
+```sql
+SELECT id, name, email, created_at, updated_at
+FROM users
+WHERE id = $1;
+```
+
+**Characteristics:**
+
+* 1 database query
+* Read-only
+* No transaction
+* No join
+* Primary-key lookup
+* Complexity score: `1`
+
+---
+
+### L2 — Get Order
+
+```http
+GET /api/orders/:id
+```
+
+Performs a single primary-key lookup on the `orders` table.
+
+```sql
+SELECT id, user_id, amount, status, created_at, updated_at
+FROM orders
+WHERE id = $1;
+```
+
+**Characteristics:**
+
+* 1 database query
+* Read-only
+* No transaction
+* No join
+* Primary-key lookup
+* Complexity score: `1`
+
+L1 and L2 use the same basic query mechanism but operate on different tables. This provides two light-workload profiles for evaluating whether table-specific characteristics produce measurable latency differences.
+
+---
+
+### M1 — Create Order
+
+```http
+POST /api/orders
+```
+
+Creates a new order after explicitly checking that the referenced user exists.
+
+The operation is executed inside a database transaction:
+
+1. `BEGIN`
+2. Verify the user exists
+3. Insert the order
+4. `COMMIT`
+
+**Characteristics:**
+
+* 2 application-level database queries
+* Write operation
+* Transaction
+* User existence validation
+* Primary-key and foreign-key-related index updates
+* Complexity score: `2`
+
+The endpoint therefore represents a moderate write workload rather than a simple read.
+
+---
+
+### M2 — Update Order Status
+
+```http
+PATCH /api/orders/:id/status
+```
+
+Updates an order's status using a transaction and row-level locking.
+
+The operation is:
+
+1. `BEGIN`
+2. `SELECT ... FOR UPDATE`
+3. Validate the requested status transition
+4. `UPDATE`
+5. `COMMIT`
+
+**Characteristics:**
+
+* 2 application-level database queries
+* Write operation
+* Transaction
+* Row-level locking
+* Potential lock contention under concurrent access
+* Complexity score: `2`
+
+When multiple virtual users target the same order, requests can contend for the same row lock. This makes M2 a distinct moderate-workload profile from M1.
+
+---
+
+### H1 — User Order Report
+
+```http
+GET /api/reports/user-orders
+```
+
+Generates an aggregated report by joining `users` and `orders`.
+
+The query performs:
+
+* `LEFT JOIN`
+* `GROUP BY`
+* `COUNT`
+* `SUM`
+* `AVG`
+* `MAX`
+* Conditional counts using `FILTER`
+* Sorting by total spending
+* Pagination using `LIMIT` and `OFFSET`
+
+**Characteristics:**
+
+* 1 complex database query
+* Read-only
+* Join
+* Multiple aggregation functions
+* Grouping
+* Sorting
+* Complexity score: `3`
+
+H1 represents a complex analytical read workload whose execution cost can increase with the amount of data processed.
+
+---
+
+### H2 — Order Summary
+
+```http
+GET /api/analytics/order-summary
+```
+
+Generates an analytical summary of the `orders` table using a single SQL statement containing multiple Common Table Expressions (CTEs).
+
+The query calculates:
+
+* Total order count
+* Total revenue
+* Average order value
+* Minimum order value
+* Maximum order value
+* Order counts by status
+* Revenue by status
+* Daily order counts
+* Daily revenue for the previous 30 days
+
+**Characteristics:**
+
+* 1 SQL statement
+* Multiple CTEs
+* Multiple aggregation operations
+* Grouping
+* Date filtering
+* JSON aggregation
+* Read-only
+* Complexity score: `3`
+
+> **Implementation note:** H2 currently uses one SQL statement with CTEs. It does **not** execute three separate queries with `Promise.all()`. The endpoint should therefore be described as a multi-stage analytical SQL workload rather than a three-query parallel workload.
+
+---
+
+## Experimental Protocol
+
+The experimental protocol evaluates the two systems using the same application endpoints and controlled k6 workload patterns.
+
+System A is evaluated using experiments `EXP_01`–`EXP_23`.
+
+The endpoint-level experiments first evaluate each workload independently and then evaluate combined workloads.
+
+### Endpoint-Level Experiments
+
+| Experiment | Endpoint | Pattern | VU Profile                | Duration | Target P95 | Target Error Rate |
+| ---------- | -------- | ------- | ------------------------- | -------: | ---------: | ----------------: |
+| EXP_01     | L1       | Steady  | 50 constant               |   10 min |   < 500 ms |              < 1% |
+| EXP_02     | L2       | Steady  | 50 constant               |   10 min |   < 500 ms |              < 1% |
+| EXP_03     | M1       | Steady  | 50 constant               |   10 min |   < 800 ms |              < 1% |
+| EXP_04     | M2       | Steady  | 50 constant               |   10 min |   < 800 ms |              < 1% |
+| EXP_05     | H1       | Steady  | 50 constant               |   10 min |  < 2000 ms |              < 1% |
+| EXP_06     | H2       | Steady  | 50 constant               |   10 min |  < 2000 ms |              < 1% |
+| EXP_07     | L1       | Peak    | Ramp 50 → 300             |   10 min |  < 1000 ms |              < 5% |
+| EXP_08     | L2       | Peak    | Ramp 50 → 300             |   10 min |  < 1000 ms |              < 5% |
+| EXP_09     | M1       | Peak    | Ramp 50 → 300             |   10 min |  < 1500 ms |              < 5% |
+| EXP_10     | M2       | Peak    | Ramp 50 → 300             |   10 min |  < 1500 ms |              < 5% |
+| EXP_11     | H1       | Peak    | Ramp 50 → 300             |   10 min |  < 3000 ms |              < 5% |
+| EXP_12     | H2       | Peak    | Ramp 50 → 300             |   10 min |  < 3000 ms |              < 5% |
+| EXP_13     | L1       | Burst   | 50 → 500 spike → 500 hold |    5 min |  < 2000 ms |             < 10% |
+| EXP_14     | L2       | Burst   | 50 → 500 spike → 500 hold |    5 min |  < 2000 ms |             < 10% |
+| EXP_15     | M1       | Burst   | 50 → 500 spike → 500 hold |    5 min |  < 3000 ms |             < 10% |
+| EXP_16     | M2       | Burst   | 50 → 500 spike → 500 hold |    5 min |  < 3000 ms |             < 10% |
+| EXP_17     | H1       | Burst   | 50 → 500 spike → 500 hold |    5 min |  < 5000 ms |             < 10% |
+| EXP_18     | H2       | Burst   | 50 → 500 spike → 500 hold |    5 min |  < 5000 ms |             < 10% |
+
+For burst experiments:
+
+* Initial load: 50 VUs for 30 seconds
+* Spike: increase to the target VU count over the spike stage
+* Hold: maintain the target load for approximately 4 minutes
+* Total duration: 5 minutes
+
+### Combined Workload Experiments
+
+The final five experiments evaluate all six endpoints together.
+
+| Experiment | Workload | Pattern       | VU Profile / Stages          | Duration | Target P95 | Target Error Rate |
+| ---------- | -------- | ------------- | ---------------------------- | -------: | ---------: | ----------------: |
+| EXP_19     | All      | Steady        | 100 constant                 |   10 min |  < 3000 ms |              < 1% |
+| EXP_20     | All      | Peak          | Ramp 100 → 500               |   10 min |  < 4000 ms |              < 5% |
+| EXP_21     | All      | Burst         | 100 → 1000 spike → 1000 hold |    5 min |  < 6000 ms |             < 20% |
+| EXP_22     | All      | Mixed Dynamic | 7-stage mixed workload       |   15 min |  < 4000 ms |              < 5% |
+| EXP_23     | All      | Mixed Stress  | 7-stage stress workload      |   15 min |  < 8000 ms |             < 30% |
+
+### EXP_22 — Mixed Dynamic
+
+The workload follows these stages:
+
+```text
+50 → 200        2 min
+hold 200        3 min
+200 → 700       2 min
+hold 700        2 min
+700 → 150       2 min
+hold 150        2 min
+150 → 400       2 min
+```
+
+Total duration: **15 minutes**
+
+### EXP_23 — Mixed Stress
+
+The workload follows these stages:
+
+```text
+ramp → 300      1 min
+hold 300        2 min
+300 → 800       2 min
+hold 800        2 min
+800 → 1200      2 min
+hold 1200       3 min
+1200 → 100      3 min
+```
+
+Total duration: **15 minutes**
+
+## Experimental Comparison
+
+The same endpoint definitions and workload profiles are used when comparing System A and System B.
+
+This allows the experiment to isolate the effect of the load-balancing and scaling strategy while keeping the following factors consistent:
+
+* Application implementation
+* Database schema and initial dataset
+* Endpoint workload
+* k6 workload pattern
+* Container resource limits
+* Infrastructure image versions
+* Experiment duration
+* Request metadata
+
+System A provides the **static round-robin baseline** with three fixed backend instances.
+
+System B provides the **reactive baseline** with a dynamic backend pool controlled by CPU-based autoscaling.
+
+The experimental comparison therefore focuses on whether dynamic reactive scaling changes observed web-application performance under the same workload conditions.
