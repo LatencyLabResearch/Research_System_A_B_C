@@ -46,7 +46,7 @@ module.exports = (req, res, next) => {
         return next();
     }
 
-    res.on('finish', () => {
+    res.on('close', () => {
         try {
             const m = req._metrics || {};
             const e = req._experiment || {};

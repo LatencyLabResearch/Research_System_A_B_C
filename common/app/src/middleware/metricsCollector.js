@@ -140,7 +140,7 @@ module.exports = (req, res, next) => {
         status_code: 0,
     };
 
-    res.on('finish', () => {
+    res.on('close', () => {
         try {
             const finishTs = Date.now();
             const latencyMs = Number(process.hrtime.bigint() - requestStart) / 1e6;
