@@ -42,8 +42,10 @@ router.post('/orders', async (req, res) => {
     return res.status(400).json({ error: 'amount must be a non-negative number' });
   }
 
+  let client;
+
   try {
-    const client = await pool.connect();
+    client = await pool.connect();
     await client.query('BEGIN');
 
     // Query 1: verify the user exists before inserting (FK validation made explicit)
@@ -91,8 +93,10 @@ router.patch('/orders/:id/status', async (req, res) => {
     });
   }
 
+  let client;
+
   try {
-    const client = await pool.connect();
+    client = await pool.connect();
     await client.query('BEGIN');
 
     // Query 1: lock the row — this is the bottleneck under concurrent load.
