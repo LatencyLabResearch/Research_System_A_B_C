@@ -70,11 +70,11 @@ router.post('/orders', async (req, res) => {
     res.status(201).json({ data: rows[0] });
 
   } catch (err) {
-    await client.query('ROLLBACK');
+    if (client) await client.query('ROLLBACK').catch(() => {});
     console.error('[M1] POST /orders', err.message);
     res.status(500).json({ error: 'Internal server error' });
   } finally {
-    client.release();
+    if (client) client.release();
   }
 });
 
@@ -131,11 +131,11 @@ router.patch('/orders/:id/status', async (req, res) => {
     res.json({ data: rows[0] });
 
   } catch (err) {
-    await client.query('ROLLBACK');
+    if (client) await client.query('ROLLBACK').catch(() => {});
     console.error('[M2] PATCH /orders/:id/status', err.message);
     res.status(500).json({ error: 'Internal server error' });
   } finally {
-    client.release();
+    if (client) client.release();
   }
 });
 
