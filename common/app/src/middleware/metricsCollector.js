@@ -27,7 +27,7 @@ const ENDPOINT_META = {
     'POST /api/orders': { tier: 'moderate', complexity_score: 2, db_query_count: 2 },
     'PATCH /api/orders/:id/status': { tier: 'moderate', complexity_score: 2, db_query_count: 2 },
     'GET /api/reports/user-orders': { tier: 'heavy', complexity_score: 3, db_query_count: 1 },
-    'GET /api/analytics/order-summary': { tier: 'heavy', complexity_score: 3, db_query_count: 3 },
+    'GET /api/analytics/order-summary': { tier: 'heavy', complexity_score: 3, db_query_count: 1 },
 };
 
 function classifyEndpoint(method, normalizedPath) {
