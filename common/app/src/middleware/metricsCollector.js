@@ -142,19 +142,21 @@ module.exports = (req, res, next) => {
 
     res.on('close', () => {
         try {
-            const finishTs = Date.now();
+            const closeTs = Date.now();
             const latencyMs = Number(process.hrtime.bigint() - requestStart) / 1e6;
+            const aborted = !res.writableFinished;          // response never fully sent
+            const status = aborted ? 499 : res.statusCode;
 
-            latencyWindow.push({ ts: finishTs, value: latencyMs });
+            latencyWindow.push({ ts: closeTs, value: latencyMs });
             pruneOld(latencyWindow);
 
-            if (res.statusCode >= 500) {
-                errorWindow.push({ ts: finishTs });
+            if (status >= 500 || aborted) {
+                errorWindow.push({ ts: closeTs });
                 pruneOld(errorWindow);
             }
 
             req._metrics.response_time_ms = +latencyMs.toFixed(2);
-            req._metrics.status_code = res.statusCode;
+            req._metrics.status_code = status;
         } finally {
             activeConnections--;
         }
