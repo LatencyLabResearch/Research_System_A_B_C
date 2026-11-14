@@ -112,7 +112,7 @@ router.patch('/orders/:id/status', async (req, res) => {
     }
 
     const current = existing.rows[0].status;
-    if (!TRANSITIONS[current].includes(status)) {
+    if (status !== current && !TRANSITIONS[current].includes(status)) {
       await client.query('ROLLBACK');
       return res.status(422).json({
         error: `Cannot transition from '${current}' to '${status}'`,
