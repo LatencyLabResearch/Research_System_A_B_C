@@ -261,6 +261,16 @@ Missing metadata headers use default values:
 
 This ensures that every CSV row contains a value and avoids sparse feature columns.
 
+### Moving Experiment Logs
+
+To move the logs for a finished experiment, run the following from the project root (example: experiment 5 on System A):
+
+```powershell
+.\Move-ExperimentLogs.ps1 -Experiment 5 -System a
+```
+
+---
+
 ## Fairness and Reproducibility
 
 Host resources can affect the experimental results. Two devices should only be compared when both can provide the required container resources simultaneously.
@@ -589,3 +599,90 @@ System A provides the **static round-robin baseline** with three fixed backend i
 System B provides the **reactive baseline** with a dynamic backend pool controlled by CPU-based autoscaling.
 
 The experimental comparison therefore focuses on whether dynamic reactive scaling changes observed web-application performance under the same workload conditions.
+
+
+## Running an Individual k6 Experiment (Windows PowerShell)
+
+Run the following commands from the `load-tests` directory. The `load-tests/.env` file controls the target system, API URL, test tool, experiment script, experiment title, and results directory.
+
+### 1. Configure `load-tests/.env`
+
+Set the values for the experiment you want to run:
+
+```env
+# Experiment configuration
+EXP=Exp_04
+TITLE=Steady_M2
+
+# Target system and API
+SYSTEM_TYPE=system-b
+BASE_URL=http://localhost:3000
+TEST_TOOL=k6
+
+# Results
+RESULTS_DIR=results
+JSON_GZIP=false
+
+# Cool-down (used by run.ps1 when running all experiments)
+COOLDOWN_SECONDS=120
+```
+
+For System A, set `SYSTEM_TYPE=system-a`. For System B, set `SYSTEM_TYPE=system-b`.
+
+`EXP` selects the JavaScript test script (for example, `Exp_04.js`). `TITLE` is used in the k6 test tag and output filenames. Keep the title consistent with the workload implemented in the selected script; changing `TITLE` does not change the script's workload.
+
+### 2. Run the experiment
+
+Execute this reusable PowerShell command from `load-tests`:
+
+```powershell
+# Load settings from .env into this PowerShell process
+Get-Content .env | ForEach-Object {
+    $line = $_.Trim()
+
+    if ($line -and -not $line.StartsWith('#') -and $line -match '^([^=]+)=(.*)$') {
+        $key = $matches[1].Trim()
+        $value = $matches[2].Trim()
+        [Environment]::SetEnvironmentVariable($key, $value, 'Process')
+    }
+}
+
+# Validate required settings
+if (-not $env:EXP -or -not $env:TITLE -or -not $env:SYSTEM_TYPE -or
+    -not $env:BASE_URL -or -not $env:TEST_TOOL -or -not $env:RESULTS_DIR) {
+    throw "Missing required setting in load-tests/.env"
+}
+
+# Create the configured results directory if it does not exist
+New-Item -ItemType Directory -Force -Path $env:RESULTS_DIR | Out-Null
+
+# Build a consistent name for the experiment outputs
+$TestName = "$($env:SYSTEM_TYPE)_$($env:EXP)_$($env:TITLE)"
+
+# Run k6 and save raw metrics and the summary in RESULTS_DIR
+k6 run `
+    -e SYSTEM_TYPE=$env:SYSTEM_TYPE `
+    -e BASE_URL=$env:BASE_URL `
+    -e TEST_TOOL=$env:TEST_TOOL `
+    --tag test_title="$TestName" `
+    --out json="$($env:RESULTS_DIR)/${TestName}_metrics.json" `
+    --summary-export="$($env:RESULTS_DIR)/${TestName}_summary.json" `
+    "$($env:EXP).js"
+```
+
+### 3. Example output
+
+With `SYSTEM_TYPE=system-b`, `EXP=Exp_04`, `TITLE=Steady_M2`, and `RESULTS_DIR=results`, the files are saved as:
+
+```text
+load-tests/
+├── .env
+├── Exp_04.js
+└── results/
+    ├── system-b_Exp_04_Steady_M2_metrics.json
+    └── system-b_Exp_04_Steady_M2_summary.json
+```
+
+To run another experiment, update only `EXP` and `TITLE` in `load-tests/.env` (and `SYSTEM_TYPE` if switching systems), then run the same PowerShell command again. The command automatically uses the configured `RESULTS_DIR`, so changing that value redirects both output files.
+
+> **Note:** This manual command writes raw JSON output. `JSON_GZIP` and `COOLDOWN_SECONDS` are settings used by `run.ps1`; they do not affect this individual manual run.

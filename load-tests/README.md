@@ -13,11 +13,11 @@ Load-test scripts for the ML framework. Which system is being tested (and where 
 
 ## Directory Structure
 
-All performance metric output is stored outside of the `testscripts` folder inside a dedicated `raw-data` directory:
+All performance metric output is stored outside of the `load-tests` folder inside a dedicated `raw-data` directory:
 
 ```text
 System_A_B/
-├── testscripts/              # Load-test scripts and runner
+├── load-tests/              # Load-test scripts and runner
 │   ├── .env
 │   ├── run.ps1
 │   ├── config.js
@@ -51,7 +51,7 @@ SYSTEM_TYPE=a                 # Target system identifier ('a' or 'b')
 BASE_URL=http://localhost:3000
 TEST_TOOL=k6
 
-RAW_DATA_DIR=..\raw-data      # Main raw data directory outside testscripts
+RAW_DATA_DIR=..\raw-data      # Main raw data directory outside load-tests
 JSON_GZIP=false               # true -> raw results saved as .json.gz (smaller)
 COOLDOWN_SECONDS=120          # pause between experiments when using "all"
 
@@ -75,7 +75,15 @@ If scripts are blocked: `Set-ExecutionPolicy -Scope Process Bypass`
 **Without the runner** (ensure output directory `..\raw-data\results\b` exists first):
 
 ```powershell
-k6 run -e SYSTEM_TYPE=b -e BASE_URL=http://localhost:3000 --out json=..\raw-data\results\b\Exp_01.json Exp_01.js
+k6 run `
+    -e SYSTEM_TYPE=$env:SYSTEM_TYPE `
+    -e BASE_URL=$env:BASE_URL `
+    -e TEST_TOOL=$env:TEST_TOOL `
+    --tag test_title="$TestName" `
+    --out json="$($env:RESULTS_DIR)/${TestName}_metrics.json" `
+    --summary-export="$($env:RESULTS_DIR)/${TestName}_summary.json" `
+    "$($env:EXP).js"
+```
 
 ```
 
