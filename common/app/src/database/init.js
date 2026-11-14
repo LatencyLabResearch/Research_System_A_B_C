@@ -64,9 +64,16 @@ async function initDatabase() {
     }
 
     // ── seed (idempotent) ─────────────────────────────────────────────────────
-    const { rows } = await client.query(`SELECT COUNT(*) AS cnt FROM users`);
+    const { rows } = await client.query(`
+      SELECT
+        (SELECT COUNT(*) FROM users) AS users_count,
+        (SELECT COUNT(*) FROM orders) AS orders_count
+    `);
 
-    if (parseInt(rows[0].cnt, 10) === 0) {
+    const usersCount = parseInt(rows[0].users_count, 10);
+    const ordersCount = parseInt(rows[0].orders_count, 10);
+
+    if (usersCount === 0 && ordersCount === 0) {
       await client.query(`
         INSERT INTO users (name, email) VALUES
           ('Alice Martin',   'alice@example.com'),
@@ -96,18 +103,26 @@ async function initDatabase() {
       await client.query(`SELECT setseed(0.42);`);
 
       await client.query(`
-        INSERT INTO orders (user_id, amount, status)
+        INSERT INTO orders (user_id, amount, status, created_at)
         SELECT
           (random() * 19 + 1)::int,
           ROUND((random() * 990 + 10)::numeric, 2),
-          (ARRAY['pending','processing','completed','cancelled'])[floor(random()*4+1)::int]
-        FROM generate_series(1, 200);
+          CASE WHEN g <= 200 THEN 'processing'
+              ELSE (ARRAY['pending','processing','completed','cancelled'])[floor(random()*4+1)::int] END,
+          NOW() - (random() * INTERVAL '29 days')
+        FROM generate_series(1, 10000) g;
       `);
 
-      console.log(`[${instanceId}] Seed: 20 users, 200 orders`);
+      console.log(`[${instanceId}] Seed: 20 users, 10000 orders`);
+    } else if (usersCount !== 20 || ordersCount !== 10000) {
+
+      throw new Error(
+        `Invalid database state: Users=${usersCount}, Orders=${ordersCount}`
+      );
     }
 
     await client.query('COMMIT');
+    await client.query('ANALYZE users, orders');
     console.log(`[${instanceId}] Database ready`);
 
   } catch (err) {
