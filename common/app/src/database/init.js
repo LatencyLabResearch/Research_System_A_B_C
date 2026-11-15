@@ -114,7 +114,16 @@ async function initDatabase() {
       `);
 
       console.log(`[${instanceId}] Seed: 20 users, 10000 orders`);
-    } else if (usersCount !== 20 || ordersCount !== 10000) {
+    } else if (usersCount === 20) {
+
+      // Existing database is valid.
+      // Orders can increase during normal application operation.
+
+      console.log(
+        `[${instanceId}] Existing database accepted: Users=${usersCount}, Orders=${ordersCount}`
+      );
+
+    } else {
 
       throw new Error(
         `Invalid database state: Users=${usersCount}, Orders=${ordersCount}`
