@@ -1,2 +1,42 @@
 raw-data/results/A/*_metrics.json
 raw-data/results/B/*_metrics.json
+
+
+# Python virtual environments
+venv/
+.venv/
+
+# Python cache
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Generated Excel and CSV exports
+ml/data/excel/
+ml/data/full_csv/
+ml/data/parquet_test/
+
+# Spark metadata
+*.crc
+_SUCCESS
+
+# Temporary files
+*.tmp
+~$*.xlsx
+
+# Local editor settings
+.vscode/
+
+Bronze_Data
+
+# Duplicate Bronze archive
+Bronze_Dataset.zip
+
+# Spark metadata
+*.crc
+_SUCCESS
