@@ -40,3 +40,6 @@ Bronze_Dataset.zip
 # Spark metadata
 *.crc
 _SUCCESS
+
+# Original instance-level Bronze output
+ml/data/bronze/
