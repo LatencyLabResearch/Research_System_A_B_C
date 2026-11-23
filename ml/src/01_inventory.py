@@ -4,6 +4,14 @@ import csv
 import hashlib
 import json
 
+from spark_config import configure_spark_environment
+
+# Configure Java, Hadoop and PySpark
+configure_spark_environment()
+
+# Import PySpark only after configuration
+from pyspark.sql import SparkSession
+
 ROOT = Path(__file__).resolve().parents[2]
 RAW_DIR = ROOT / "raw-data" / "logfiles"
 REPORT_DIR = ROOT / "ml" / "reports"

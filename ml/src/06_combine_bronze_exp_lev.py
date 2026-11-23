@@ -1,7 +1,13 @@
-
 from pathlib import Path
 from pyspark.sql import SparkSession
 
+from spark_config import configure_spark_environment
+
+# Configure Java, Hadoop and PySpark
+configure_spark_environment()
+
+# Import PySpark only after configuration
+from pyspark.sql import SparkSession
 BASE_DIR = Path(__file__).resolve().parents[1]
 BRONZE_DIR = BASE_DIR / "data" / "bronze"
 OUTPUT_DIR = BASE_DIR / "data" / "bronze_combined"

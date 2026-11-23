@@ -1,7 +1,13 @@
-
 from pathlib import Path
 from pyspark.sql import SparkSession, functions as F
 
+from spark_config import configure_spark_environment
+
+# Configure Java, Hadoop and PySpark
+configure_spark_environment()
+
+# Import PySpark only after configuration
+from pyspark.sql import SparkSession
 ROOT = Path(__file__).resolve().parents[1]
 BRONZE = ROOT / "data" / "bronze"
 

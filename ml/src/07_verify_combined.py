@@ -1,6 +1,13 @@
-
 from pathlib import Path
 import pyarrow.parquet as pq
+
+from spark_config import configure_spark_environment
+
+# Configure Java, Hadoop and PySpark
+configure_spark_environment()
+
+# Import PySpark only after configuration
+from pyspark.sql import SparkSession
 
 base = Path("data/bronze_combined")
 expected = {

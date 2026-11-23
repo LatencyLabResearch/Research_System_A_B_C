@@ -1,0 +1,35 @@
+{
+  "bronze_rows": 2679156,
+  "silver_rows": 2679156,
+  "row_count_preserved": true,
+  "invalid_conversions": {
+    "instance_count": 0,
+    "concurrent_users": 0,
+    "endpoint_complexity": 0,
+    "complexity_score": 0,
+    "db_query_count": 0,
+    "payload_size_kb": 0,
+    "cpu_utilization_pct": 0,
+    "memory_usage_mb": 0,
+    "active_connections": 0,
+    "event_loop_lag_ms": 0,
+    "rolling_avg_cpu_5s": 0,
+    "rolling_avg_latency_5s": 0,
+    "p95_latency_5s": 0,
+    "p99_latency_5s": 0,
+    "req_per_sec": 0,
+    "short_term_error_rate": 0,
+    "response_time_ms": 0,
+    "status_code": 0
+  },
+  "invalid_or_missing_timestamps": 0,
+  "duplicate_request_id_groups": 0,
+  "quality_checks": {
+    "negative_response_time": 0,
+    "missing_response_time": 0,
+    "invalid_cpu_range": 0,
+    "negative_memory": 0,
+    "missing_request_id": 0
+  },
+  "output": "D:\\System_A_B\\ml\\data\\silver\\clean_requests"
+}

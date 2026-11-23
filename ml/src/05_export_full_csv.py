@@ -1,7 +1,14 @@
-
 from pathlib import Path
 import csv
 import json
+
+from spark_config import configure_spark_environment
+
+# Configure Java, Hadoop and PySpark
+configure_spark_environment()
+
+# Import PySpark only after configuration
+from pyspark.sql import SparkSession
 
 import pyarrow.parquet as pq
 

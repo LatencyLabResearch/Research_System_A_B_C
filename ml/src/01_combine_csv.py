@@ -1,7 +1,14 @@
-
 from pathlib import Path
 import pandas as pd
 import json
+
+from spark_config import configure_spark_environment
+
+# Configure Java, Hadoop and PySpark
+configure_spark_environment()
+
+# Import PySpark only after configuration
+from pyspark.sql import SparkSession
 
 # STEP 1: Identify the main project directory
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
