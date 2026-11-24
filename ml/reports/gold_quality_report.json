@@ -1,0 +1,14 @@
+{
+  "silver_input_rows": 2679156,
+  "window_duration_seconds": 10,
+  "prediction_horizon_seconds": 30,
+  "target_offset_from_window_start_seconds": 40,
+  "window_count": 7864,
+  "aggregated_request_count": 2679156,
+  "ml_ready_rows": 6895,
+  "window_metrics_output": "D:\\System_A_B\\ml\\data\\gold\\window_metrics",
+  "ml_output": "D:\\System_A_B\\ml\\data\\gold\\latency_prediction",
+  "target": "future_avg_latency_ms",
+  "prediction_unit": "system_experiment_instance_window",
+  "note": "ML rows require historical windows, non-null selected features, and an observed future window."
+}
