@@ -1,0 +1,413 @@
+{
+    "system": "System_b",
+    "gold_path": "D:\\System_A_B\\ml\\data\\gold\\latency_prediction",
+    "original_records": 3689,
+    "method_a": {
+        "method": "within_experiment",
+        "splits": {
+            "train": {
+                "total_records": 1534,
+                "experiments": [
+                    {
+                        "experiment": "exp1",
+                        "records": 50
+                    },
+                    {
+                        "experiment": "exp10",
+                        "records": 103
+                    },
+                    {
+                        "experiment": "exp11",
+                        "records": 52
+                    },
+                    {
+                        "experiment": "exp12",
+                        "records": 52
+                    },
+                    {
+                        "experiment": "exp13",
+                        "records": 27
+                    },
+                    {
+                        "experiment": "exp14",
+                        "records": 26
+                    },
+                    {
+                        "experiment": "exp15",
+                        "records": 31
+                    },
+                    {
+                        "experiment": "exp16",
+                        "records": 31
+                    },
+                    {
+                        "experiment": "exp17",
+                        "records": 19
+                    },
+                    {
+                        "experiment": "exp18",
+                        "records": 18
+                    },
+                    {
+                        "experiment": "exp19",
+                        "records": 102
+                    },
+                    {
+                        "experiment": "exp2",
+                        "records": 52
+                    },
+                    {
+                        "experiment": "exp20",
+                        "records": 116
+                    },
+                    {
+                        "experiment": "exp21",
+                        "records": 34
+                    },
+                    {
+                        "experiment": "exp22",
+                        "records": 191
+                    },
+                    {
+                        "experiment": "exp23",
+                        "records": 204
+                    },
+                    {
+                        "experiment": "exp3",
+                        "records": 52
+                    },
+                    {
+                        "experiment": "exp4",
+                        "records": 56
+                    },
+                    {
+                        "experiment": "exp5",
+                        "records": 52
+                    },
+                    {
+                        "experiment": "exp6",
+                        "records": 52
+                    },
+                    {
+                        "experiment": "exp7",
+                        "records": 59
+                    },
+                    {
+                        "experiment": "exp8",
+                        "records": 70
+                    },
+                    {
+                        "experiment": "exp9",
+                        "records": 85
+                    }
+                ]
+            },
+            "validation": {
+                "total_records": 705,
+                "experiments": [
+                    {
+                        "experiment": "exp1",
+                        "records": 20
+                    },
+                    {
+                        "experiment": "exp10",
+                        "records": 50
+                    },
+                    {
+                        "experiment": "exp11",
+                        "records": 20
+                    },
+                    {
+                        "experiment": "exp12",
+                        "records": 20
+                    },
+                    {
+                        "experiment": "exp13",
+                        "records": 15
+                    },
+                    {
+                        "experiment": "exp14",
+                        "records": 15
+                    },
+                    {
+                        "experiment": "exp15",
+                        "records": 15
+                    },
+                    {
+                        "experiment": "exp16",
+                        "records": 15
+                    },
+                    {
+                        "experiment": "exp17",
+                        "records": 9
+                    },
+                    {
+                        "experiment": "exp18",
+                        "records": 6
+                    },
+                    {
+                        "experiment": "exp19",
+                        "records": 31
+                    },
+                    {
+                        "experiment": "exp2",
+                        "records": 20
+                    },
+                    {
+                        "experiment": "exp20",
+                        "records": 50
+                    },
+                    {
+                        "experiment": "exp21",
+                        "records": 15
+                    },
+                    {
+                        "experiment": "exp22",
+                        "records": 89
+                    },
+                    {
+                        "experiment": "exp23",
+                        "records": 90
+                    },
+                    {
+                        "experiment": "exp3",
+                        "records": 20
+                    },
+                    {
+                        "experiment": "exp4",
+                        "records": 20
+                    },
+                    {
+                        "experiment": "exp5",
+                        "records": 20
+                    },
+                    {
+                        "experiment": "exp6",
+                        "records": 20
+                    },
+                    {
+                        "experiment": "exp7",
+                        "records": 45
+                    },
+                    {
+                        "experiment": "exp8",
+                        "records": 50
+                    },
+                    {
+                        "experiment": "exp9",
+                        "records": 50
+                    }
+                ]
+            },
+            "test": {
+                "total_records": 785,
+                "experiments": [
+                    {
+                        "experiment": "exp1",
+                        "records": 22
+                    },
+                    {
+                        "experiment": "exp10",
+                        "records": 55
+                    },
+                    {
+                        "experiment": "exp11",
+                        "records": 22
+                    },
+                    {
+                        "experiment": "exp12",
+                        "records": 22
+                    },
+                    {
+                        "experiment": "exp13",
+                        "records": 25
+                    },
+                    {
+                        "experiment": "exp14",
+                        "records": 25
+                    },
+                    {
+                        "experiment": "exp15",
+                        "records": 25
+                    },
+                    {
+                        "experiment": "exp16",
+                        "records": 25
+                    },
+                    {
+                        "experiment": "exp17",
+                        "records": 13
+                    },
+                    {
+                        "experiment": "exp18",
+                        "records": 10
+                    },
+                    {
+                        "experiment": "exp19",
+                        "records": 33
+                    },
+                    {
+                        "experiment": "exp2",
+                        "records": 22
+                    },
+                    {
+                        "experiment": "exp20",
+                        "records": 55
+                    },
+                    {
+                        "experiment": "exp21",
+                        "records": 25
+                    },
+                    {
+                        "experiment": "exp22",
+                        "records": 68
+                    },
+                    {
+                        "experiment": "exp23",
+                        "records": 85
+                    },
+                    {
+                        "experiment": "exp3",
+                        "records": 22
+                    },
+                    {
+                        "experiment": "exp4",
+                        "records": 22
+                    },
+                    {
+                        "experiment": "exp5",
+                        "records": 22
+                    },
+                    {
+                        "experiment": "exp6",
+                        "records": 22
+                    },
+                    {
+                        "experiment": "exp7",
+                        "records": 55
+                    },
+                    {
+                        "experiment": "exp8",
+                        "records": 55
+                    },
+                    {
+                        "experiment": "exp9",
+                        "records": 55
+                    }
+                ]
+            }
+        }
+    },
+    "method_b": {
+        "method": "unseen_experiments",
+        "splits": {
+            "train": {
+                "total_records": 2547,
+                "experiments": [
+                    {
+                        "experiment": "exp1",
+                        "records": 108
+                    },
+                    {
+                        "experiment": "exp10",
+                        "records": 248
+                    },
+                    {
+                        "experiment": "exp11",
+                        "records": 110
+                    },
+                    {
+                        "experiment": "exp13",
+                        "records": 107
+                    },
+                    {
+                        "experiment": "exp14",
+                        "records": 106
+                    },
+                    {
+                        "experiment": "exp16",
+                        "records": 111
+                    },
+                    {
+                        "experiment": "exp17",
+                        "records": 65
+                    },
+                    {
+                        "experiment": "exp19",
+                        "records": 194
+                    },
+                    {
+                        "experiment": "exp2",
+                        "records": 110
+                    },
+                    {
+                        "experiment": "exp20",
+                        "records": 261
+                    },
+                    {
+                        "experiment": "exp21",
+                        "records": 114
+                    },
+                    {
+                        "experiment": "exp22",
+                        "records": 384
+                    },
+                    {
+                        "experiment": "exp4",
+                        "records": 114
+                    },
+                    {
+                        "experiment": "exp5",
+                        "records": 110
+                    },
+                    {
+                        "experiment": "exp7",
+                        "records": 193
+                    },
+                    {
+                        "experiment": "exp8",
+                        "records": 212
+                    }
+                ]
+            },
+            "validation": {
+                "total_records": 451,
+                "experiments": [
+                    {
+                        "experiment": "exp15",
+                        "records": 111
+                    },
+                    {
+                        "experiment": "exp3",
+                        "records": 110
+                    },
+                    {
+                        "experiment": "exp9",
+                        "records": 230
+                    }
+                ]
+            },
+            "test": {
+                "total_records": 691,
+                "experiments": [
+                    {
+                        "experiment": "exp12",
+                        "records": 110
+                    },
+                    {
+                        "experiment": "exp18",
+                        "records": 52
+                    },
+                    {
+                        "experiment": "exp23",
+                        "records": 419
+                    },
+                    {
+                        "experiment": "exp6",
+                        "records": 110
+                    }
+                ]
+            }
+        }
+    }
+}

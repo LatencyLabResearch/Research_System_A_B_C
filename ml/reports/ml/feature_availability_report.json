@@ -1,0 +1,265 @@
+{
+    "silver_rows": 2679156,
+    "gold_rows": 6895,
+    "target": "future_avg_latency_ms",
+    "features": {
+        "request_count": {
+            "silver_available": false,
+            "gold_available": true,
+            "category": "existing_gold_feature"
+        },
+        "avg_latency_ms": {
+            "silver_available": false,
+            "gold_available": true,
+            "category": "existing_gold_feature"
+        },
+        "max_latency_ms": {
+            "silver_available": false,
+            "gold_available": true,
+            "category": "existing_gold_feature"
+        },
+        "p95_latency_ms": {
+            "silver_available": false,
+            "gold_available": true,
+            "category": "existing_gold_feature"
+        },
+        "avg_cpu_pct": {
+            "silver_available": false,
+            "gold_available": true,
+            "category": "existing_gold_feature"
+        },
+        "avg_memory_mb": {
+            "silver_available": false,
+            "gold_available": true,
+            "category": "existing_gold_feature"
+        },
+        "avg_connections": {
+            "silver_available": false,
+            "gold_available": true,
+            "category": "existing_gold_feature"
+        },
+        "avg_req_per_sec": {
+            "silver_available": false,
+            "gold_available": true,
+            "category": "existing_gold_feature"
+        },
+        "error_rate": {
+            "silver_available": false,
+            "gold_available": true,
+            "category": "existing_gold_feature"
+        },
+        "latency_lag_1": {
+            "silver_available": false,
+            "gold_available": true,
+            "category": "existing_gold_feature"
+        },
+        "latency_lag_2": {
+            "silver_available": false,
+            "gold_available": true,
+            "category": "existing_gold_feature"
+        },
+        "cpu_lag_1": {
+            "silver_available": false,
+            "gold_available": true,
+            "category": "existing_gold_feature"
+        },
+        "concurrent_users": {
+            "silver_available": true,
+            "gold_available": false,
+            "category": "additional_candidate"
+        },
+        "endpoint_complexity": {
+            "silver_available": true,
+            "gold_available": false,
+            "category": "additional_candidate"
+        },
+        "complexity_score": {
+            "silver_available": true,
+            "gold_available": false,
+            "category": "additional_candidate"
+        },
+        "db_query_count": {
+            "silver_available": true,
+            "gold_available": false,
+            "category": "additional_candidate"
+        },
+        "payload_size_kb": {
+            "silver_available": true,
+            "gold_available": false,
+            "category": "additional_candidate"
+        },
+        "event_loop_lag_ms": {
+            "silver_available": true,
+            "gold_available": false,
+            "category": "additional_candidate"
+        },
+        "rolling_avg_cpu_5s": {
+            "silver_available": true,
+            "gold_available": false,
+            "category": "additional_candidate"
+        },
+        "rolling_avg_latency_5s": {
+            "silver_available": true,
+            "gold_available": false,
+            "category": "additional_candidate"
+        },
+        "p95_latency_5s": {
+            "silver_available": true,
+            "gold_available": false,
+            "category": "additional_candidate"
+        },
+        "p99_latency_5s": {
+            "silver_available": true,
+            "gold_available": false,
+            "category": "additional_candidate"
+        },
+        "short_term_error_rate": {
+            "silver_available": true,
+            "gold_available": false,
+            "category": "additional_candidate"
+        }
+    },
+    "null_values": {
+        "request_count": {
+            "null_count": 0,
+            "null_percentage": 0.0
+        },
+        "avg_latency_ms": {
+            "null_count": 0,
+            "null_percentage": 0.0
+        },
+        "max_latency_ms": {
+            "null_count": 0,
+            "null_percentage": 0.0
+        },
+        "p95_latency_ms": {
+            "null_count": 0,
+            "null_percentage": 0.0
+        },
+        "avg_cpu_pct": {
+            "null_count": 0,
+            "null_percentage": 0.0
+        },
+        "avg_memory_mb": {
+            "null_count": 0,
+            "null_percentage": 0.0
+        },
+        "avg_connections": {
+            "null_count": 0,
+            "null_percentage": 0.0
+        },
+        "avg_req_per_sec": {
+            "null_count": 0,
+            "null_percentage": 0.0
+        },
+        "error_rate": {
+            "null_count": 0,
+            "null_percentage": 0.0
+        },
+        "latency_lag_1": {
+            "null_count": 0,
+            "null_percentage": 0.0
+        },
+        "latency_lag_2": {
+            "null_count": 0,
+            "null_percentage": 0.0
+        },
+        "cpu_lag_1": {
+            "null_count": 0,
+            "null_percentage": 0.0
+        },
+        "future_avg_latency_ms": {
+            "null_count": 0,
+            "null_percentage": 0.0
+        }
+    },
+    "feature_variation": {
+        "request_count": {
+            "distinct_count": 840,
+            "minimum": 54.0,
+            "maximum": 1045.0,
+            "average": 347.2832487309645
+        },
+        "avg_latency_ms": {
+            "distinct_count": 6894,
+            "minimum": 1.7974666666666677,
+            "maximum": 5955.572272727276,
+            "average": 1209.0941202986864
+        },
+        "max_latency_ms": {
+            "distinct_count": 6645,
+            "minimum": 4.29,
+            "maximum": 16307.12,
+            "average": 2216.3718187091986
+        },
+        "p95_latency_ms": {
+            "distinct_count": 6147,
+            "minimum": 3.07,
+            "maximum": 7966.31,
+            "average": 1597.1843596809297
+        },
+        "avg_cpu_pct": {
+            "distinct_count": 6878,
+            "minimum": 9.664516129032256,
+            "maximum": 99.0990354767189,
+            "average": 52.72052050201479
+        },
+        "avg_memory_mb": {
+            "distinct_count": 6892,
+            "minimum": 62.46500000000001,
+            "maximum": 82.40730639730761,
+            "average": 73.74760287566858
+        },
+        "avg_connections": {
+            "distinct_count": 6202,
+            "minimum": 1.0,
+            "maximum": 446.58142201834863,
+            "average": 37.982747254940364
+        },
+        "avg_req_per_sec": {
+            "distinct_count": 6860,
+            "minimum": 5.844444444444444,
+            "maximum": 100.08544474393527,
+            "average": 35.214957328429165
+        },
+        "error_rate": {
+            "distinct_count": 1014,
+            "minimum": 0.0,
+            "maximum": 0.7933723196881092,
+            "average": 0.04139991385577238
+        },
+        "latency_lag_1": {
+            "distinct_count": 6893,
+            "minimum": 1.7974666666666677,
+            "maximum": 5955.572272727276,
+            "average": 1181.5350645996207
+        },
+        "latency_lag_2": {
+            "distinct_count": 6893,
+            "minimum": 1.7974666666666677,
+            "maximum": 5955.572272727276,
+            "average": 1158.1455777247393
+        },
+        "cpu_lag_1": {
+            "distinct_count": 6880,
+            "minimum": 9.664516129032256,
+            "maximum": 99.0990354767189,
+            "average": 52.552202658757246
+        }
+    },
+    "target_timing": {
+        "minimum_offset_seconds": 40,
+        "maximum_offset_seconds": 40,
+        "distinct_offsets": 1,
+        "expected_offset_seconds": 40,
+        "passed": true
+    },
+    "invalid_target_windows": 0,
+    "duplicate_instance_windows": 0,
+    "manual_review_required": [
+        "Verify that current-window metrics are available before the future target window begins.",
+        "Verify the timestamp and calculation behaviour of rolling Silver features.",
+        "Verify workload and endpoint metadata availability before making a routing decision.",
+        "Verify that no feature uses future observations."
+    ]
+}
