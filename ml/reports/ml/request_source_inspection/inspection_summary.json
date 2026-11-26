@@ -1,0 +1,9 @@
+{
+    "raw_root": "D:\\System_A_B\\raw-data\\logfiles",
+    "total_csv_files": 184,
+    "system_a_files": 69,
+    "system_b_files": 115,
+    "files_with_errors": 0,
+    "inventory_csv": "D:\\System_A_B\\ml\\reports\\ml\\request_source_inspection\\raw_data_source_inventory.csv",
+    "sample_json": "D:\\System_A_B\\ml\\reports\\ml\\request_source_inspection\\raw_data_sample_rows.json"
+}
