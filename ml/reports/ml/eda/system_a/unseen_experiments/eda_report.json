@@ -1,0 +1,35 @@
+{
+    "system": "system_a",
+    "method": "unseen_experiments",
+    "rows": 2211,
+    "feature_columns": [
+        "request_count",
+        "avg_latency_ms",
+        "max_latency_ms",
+        "p95_latency_ms",
+        "avg_cpu_pct",
+        "avg_memory_mb",
+        "avg_connections",
+        "avg_req_per_sec",
+        "error_rate",
+        "latency_lag_1",
+        "latency_lag_2",
+        "cpu_lag_1"
+    ],
+    "target": "future_avg_latency_ms",
+    "missing_values": {
+        "request_count": 0,
+        "avg_latency_ms": 0,
+        "max_latency_ms": 0,
+        "p95_latency_ms": 0,
+        "avg_cpu_pct": 0,
+        "avg_memory_mb": 0,
+        "avg_connections": 0,
+        "avg_req_per_sec": 0,
+        "error_rate": 0,
+        "latency_lag_1": 0,
+        "latency_lag_2": 0,
+        "cpu_lag_1": 0,
+        "future_avg_latency_ms": 0
+    }
+}
