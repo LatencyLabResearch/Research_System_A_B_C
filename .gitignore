@@ -45,3 +45,5 @@ _SUCCESS
 # Original instance-level Bronze output
 ml/data/bronze/
 
+# Ignore all ZIP files
+*.zip
