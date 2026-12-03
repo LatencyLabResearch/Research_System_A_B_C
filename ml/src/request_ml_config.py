@@ -62,6 +62,7 @@ TARGET_COLUMN = "response_time_ms"
 
 RANDOM_STATE = 42
 
+BATCH_SIZE = 50_000
 
 # ==================================================
 # FEATURE SETS
@@ -161,3 +162,4 @@ MAX_TRAIN_ROWS = 100_000
 MAX_VALIDATION_ROWS = 30_000
 
 MAX_TEST_ROWS = 50_000
+

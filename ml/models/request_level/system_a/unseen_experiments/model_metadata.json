@@ -1,0 +1,33 @@
+{
+    "system": "system_a",
+    "method": "unseen_experiments",
+    "feature_set": "F2",
+    "model": "random_forest",
+    "feature_count": 15,
+    "train_rows": 100000,
+    "validation_rows": 30000,
+    "training_seconds": 13.702810199931264,
+    "mae": 108.24272568680072,
+    "rmse": 222.4007801898736,
+    "r2": 0.9617432360599821,
+    "features": [
+        "http_method",
+        "endpoint_id",
+        "complexity_score",
+        "db_query_count",
+        "payload_size_kb",
+        "instance_count",
+        "cpu_utilization_pct",
+        "memory_usage_mb",
+        "active_connections",
+        "event_loop_lag_ms",
+        "rolling_avg_cpu_5s",
+        "rolling_avg_latency_5s",
+        "p95_latency_5s",
+        "p99_latency_5s",
+        "req_per_sec"
+    ],
+    "target": "response_time_ms",
+    "selection_metric": "mae",
+    "deployment_validated": false
+}
