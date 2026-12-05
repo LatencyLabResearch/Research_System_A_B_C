@@ -1,0 +1,37 @@
+{
+  "silver_rows": 2679156,
+  "gold_rows": 2679156,
+  "row_count_preserved": true,
+  "target": "response_time_ms",
+  "candidate_features": [
+    "http_method",
+    "endpoint_id",
+    "complexity_score",
+    "db_query_count",
+    "payload_size_kb",
+    "instance_count",
+    "cpu_utilization_pct",
+    "memory_usage_mb",
+    "active_connections",
+    "event_loop_lag_ms",
+    "rolling_avg_cpu_5s",
+    "rolling_avg_latency_5s",
+    "p95_latency_5s",
+    "p99_latency_5s",
+    "req_per_sec",
+    "concurrent_users",
+    "traffic_pattern",
+    "workload_type"
+  ],
+  "system_counts": [
+    {
+      "source_system": "B",
+      "count": 1394747
+    },
+    {
+      "source_system": "A",
+      "count": 1284409
+    }
+  ],
+  "output": "D:\\System_A_B\\ml\\data\\gold\\request_level_latency_prediction"
+}
