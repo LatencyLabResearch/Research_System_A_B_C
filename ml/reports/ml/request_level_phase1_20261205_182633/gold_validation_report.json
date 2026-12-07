@@ -1,0 +1,302 @@
+{
+  "total_rows": 2679156,
+  "invalid_targets": 0,
+  "duplicate_request_groups": 0,
+  "missing_timestamps": 0,
+  "invalid_cpu": 0,
+  "invalid_connections": 0,
+  "missing_values": {
+    "http_method": 0,
+    "endpoint_id": 0,
+    "complexity_score": 0,
+    "db_query_count": 0,
+    "payload_size_kb": 0,
+    "instance_count": 0,
+    "cpu_utilization_pct": 0,
+    "memory_usage_mb": 0,
+    "active_connections": 0,
+    "event_loop_lag_ms": 0,
+    "rolling_avg_cpu_5s": 0,
+    "rolling_avg_latency_5s": 0,
+    "p95_latency_5s": 0,
+    "p99_latency_5s": 0,
+    "req_per_sec": 0,
+    "concurrent_users": 0,
+    "traffic_pattern": 0,
+    "workload_type": 0
+  },
+  "experiment_counts": [
+    {
+      "source_system": "A",
+      "source_experiment": "exp1",
+      "count": 29726
+    },
+    {
+      "source_system": "A",
+      "source_experiment": "exp10",
+      "count": 83452
+    },
+    {
+      "source_system": "A",
+      "source_experiment": "exp11",
+      "count": 28894
+    },
+    {
+      "source_system": "A",
+      "source_experiment": "exp12",
+      "count": 17043
+    },
+    {
+      "source_system": "A",
+      "source_experiment": "exp13",
+      "count": 68095
+    },
+    {
+      "source_system": "A",
+      "source_experiment": "exp14",
+      "count": 66095
+    },
+    {
+      "source_system": "A",
+      "source_experiment": "exp15",
+      "count": 46519
+    },
+    {
+      "source_system": "A",
+      "source_experiment": "exp16",
+      "count": 65750
+    },
+    {
+      "source_system": "A",
+      "source_experiment": "exp17",
+      "count": 21251
+    },
+    {
+      "source_system": "A",
+      "source_experiment": "exp18",
+      "count": 19833
+    },
+    {
+      "source_system": "A",
+      "source_experiment": "exp19",
+      "count": 59214
+    },
+    {
+      "source_system": "A",
+      "source_experiment": "exp2",
+      "count": 29711
+    },
+    {
+      "source_system": "A",
+      "source_experiment": "exp20",
+      "count": 91015
+    },
+    {
+      "source_system": "A",
+      "source_experiment": "exp21",
+      "count": 56699
+    },
+    {
+      "source_system": "A",
+      "source_experiment": "exp22",
+      "count": 102962
+    },
+    {
+      "source_system": "A",
+      "source_experiment": "exp23",
+      "count": 122012
+    },
+    {
+      "source_system": "A",
+      "source_experiment": "exp3",
+      "count": 29334
+    },
+    {
+      "source_system": "A",
+      "source_experiment": "exp4",
+      "count": 29325
+    },
+    {
+      "source_system": "A",
+      "source_experiment": "exp5",
+      "count": 28547
+    },
+    {
+      "source_system": "A",
+      "source_experiment": "exp6",
+      "count": 13897
+    },
+    {
+      "source_system": "A",
+      "source_experiment": "exp7",
+      "count": 91381
+    },
+    {
+      "source_system": "A",
+      "source_experiment": "exp8",
+      "count": 97615
+    },
+    {
+      "source_system": "A",
+      "source_experiment": "exp9",
+      "count": 86039
+    },
+    {
+      "source_system": "B",
+      "source_experiment": "exp1",
+      "count": 29644
+    },
+    {
+      "source_system": "B",
+      "source_experiment": "exp10",
+      "count": 91743
+    },
+    {
+      "source_system": "B",
+      "source_experiment": "exp11",
+      "count": 30065
+    },
+    {
+      "source_system": "B",
+      "source_experiment": "exp12",
+      "count": 18827
+    },
+    {
+      "source_system": "B",
+      "source_experiment": "exp13",
+      "count": 98469
+    },
+    {
+      "source_system": "B",
+      "source_experiment": "exp14",
+      "count": 72069
+    },
+    {
+      "source_system": "B",
+      "source_experiment": "exp15",
+      "count": 58828
+    },
+    {
+      "source_system": "B",
+      "source_experiment": "exp16",
+      "count": 74384
+    },
+    {
+      "source_system": "B",
+      "source_experiment": "exp17",
+      "count": 22637
+    },
+    {
+      "source_system": "B",
+      "source_experiment": "exp18",
+      "count": 21478
+    },
+    {
+      "source_system": "B",
+      "source_experiment": "exp19",
+      "count": 57279
+    },
+    {
+      "source_system": "B",
+      "source_experiment": "exp2",
+      "count": 29646
+    },
+    {
+      "source_system": "B",
+      "source_experiment": "exp20",
+      "count": 86074
+    },
+    {
+      "source_system": "B",
+      "source_experiment": "exp21",
+      "count": 48913
+    },
+    {
+      "source_system": "B",
+      "source_experiment": "exp22",
+      "count": 114966
+    },
+    {
+      "source_system": "B",
+      "source_experiment": "exp23",
+      "count": 137047
+    },
+    {
+      "source_system": "B",
+      "source_experiment": "exp3",
+      "count": 29551
+    },
+    {
+      "source_system": "B",
+      "source_experiment": "exp4",
+      "count": 29190
+    },
+    {
+      "source_system": "B",
+      "source_experiment": "exp5",
+      "count": 28287
+    },
+    {
+      "source_system": "B",
+      "source_experiment": "exp6",
+      "count": 14279
+    },
+    {
+      "source_system": "B",
+      "source_experiment": "exp7",
+      "count": 103294
+    },
+    {
+      "source_system": "B",
+      "source_experiment": "exp8",
+      "count": 102372
+    },
+    {
+      "source_system": "B",
+      "source_experiment": "exp9",
+      "count": 95705
+    }
+  ],
+  "status_counts": [
+    {
+      "source_system": "B",
+      "status_code": 499,
+      "count": 2714
+    },
+    {
+      "source_system": "B",
+      "status_code": 201,
+      "count": 244531
+    },
+    {
+      "source_system": "B",
+      "status_code": 500,
+      "count": 61278
+    },
+    {
+      "source_system": "A",
+      "status_code": 201,
+      "count": 223372
+    },
+    {
+      "source_system": "A",
+      "status_code": 499,
+      "count": 4377
+    },
+    {
+      "source_system": "B",
+      "status_code": 200,
+      "count": 1086224
+    },
+    {
+      "source_system": "A",
+      "status_code": 200,
+      "count": 1018565
+    },
+    {
+      "source_system": "A",
+      "status_code": 500,
+      "count": 38095
+    }
+  ]
+}

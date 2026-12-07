@@ -1,0 +1,7 @@
+endpoint_id,requests,mean_latency,p95_latency
+GET /api/reports/user-orders,53132,1341.1567183618092,5434.19
+GET /api/users/:id,164522,449.34804062679,3706.93
+PATCH /api/orders/:id/status,125305,524.0717122221788,2805.91
+GET /api/orders/:id,163236,447.84689382243795,3693.65
+POST /api/orders,113850,652.3499264822171,3896.56
+GET /api/analytics/order-summary,32207,2248.243538671706,6181.11
