@@ -1,0 +1,7 @@
+feature_1,feature_2,group_1,group_2,scope,method,association_score,association_strength
+http_method,endpoint_id,G1_request_capacity,G1_request_capacity,within_group,cramers_v,0.9999399909985958,0.9999399909985958
+traffic_pattern,workload_type,G3_workload,G3_workload,within_group,cramers_v,0.5126666519987546,0.5126666519987546
+endpoint_id,workload_type,G1_request_capacity,G3_workload,between_groups,cramers_v,0.3980542576363436,0.3980542576363436
+http_method,workload_type,G1_request_capacity,G3_workload,between_groups,cramers_v,0.33681566015325015,0.33681566015325015
+endpoint_id,traffic_pattern,G1_request_capacity,G3_workload,between_groups,cramers_v,0.1407172115210924,0.1407172115210924
+http_method,traffic_pattern,G1_request_capacity,G3_workload,between_groups,cramers_v,0.12370222102086481,0.12370222102086481

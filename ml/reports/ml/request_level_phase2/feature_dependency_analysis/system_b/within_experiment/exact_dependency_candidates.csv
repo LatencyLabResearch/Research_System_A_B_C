@@ -1,0 +1,6 @@
+system,method,determinant,dependent,determinant_group,dependent_group,relationship_scope,determinant_unique_values,dependent_unique_values,valid_rows,excluded_rows,valid_pair_coverage,observed_groups,repeated_groups,repeated_rows,repeated_row_coverage,violating_groups,violation_group_rate,conflicting_group_rows,conflicting_group_row_rate,status
+system_b,within_experiment,endpoint_id,http_method,G1_request_capacity,G1_request_capacity,within_group,6,3,640396,0,1.0,6,6,640396,1.0,0,0.0,0,0.0,observed_exact_dependency
+system_b,within_experiment,endpoint_id,complexity_score,G1_request_capacity,G1_request_capacity,within_group,6,3,640396,0,1.0,6,6,640396,1.0,0,0.0,0,0.0,observed_exact_dependency
+system_b,within_experiment,endpoint_id,db_query_count,G1_request_capacity,G1_request_capacity,within_group,6,2,640396,0,1.0,6,6,640396,1.0,0,0.0,0,0.0,observed_exact_dependency
+system_b,within_experiment,http_method,db_query_count,G1_request_capacity,G1_request_capacity,within_group,3,2,640396,0,1.0,3,3,640396,1.0,0,0.0,0,0.0,observed_exact_dependency
+system_b,within_experiment,complexity_score,db_query_count,G1_request_capacity,G1_request_capacity,within_group,3,2,640396,0,1.0,3,3,640396,1.0,0,0.0,0,0.0,observed_exact_dependency

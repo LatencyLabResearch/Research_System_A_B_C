@@ -1,0 +1,12 @@
+{
+  "system": "system_a",
+  "method": "within_experiment",
+  "full_training_rows": 652252,
+  "sample_rows": 25000,
+  "correlation_method": "pearson",
+  "constant_features": [
+    "instance_count"
+  ],
+  "mean_absolute_difference": 0.007014952744870244,
+  "max_absolute_difference": 0.016882189719590435
+}

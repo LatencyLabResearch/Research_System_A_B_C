@@ -1,0 +1,126 @@
+[
+  {
+    "system": "system_a",
+    "method": "within_experiment",
+    "dataset": "train",
+    "full_training_rows": 652252,
+    "feature_count": 18,
+    "determinant_count": 8,
+    "determinants": [
+      "endpoint_id",
+      "http_method",
+      "complexity_score",
+      "db_query_count",
+      "instance_count",
+      "concurrent_users",
+      "traffic_pattern",
+      "workload_type"
+    ],
+    "dependency_candidates": 136,
+    "within_group_candidates": 31,
+    "between_group_candidates": 105,
+    "constant_features": [
+      "instance_count"
+    ],
+    "exact_dependency_candidates": 5,
+    "status_counts": {
+      "not_exact_dependency": 107,
+      "constant_determinant": 17,
+      "trivial_constant_dependent": 7,
+      "observed_exact_dependency": 5
+    },
+    "minimum_repeated_row_coverage": 0.95,
+    "maximum_determinant_cardinality": 10000
+  },
+  {
+    "system": "system_a",
+    "method": "unseen_experiments",
+    "dataset": "train",
+    "full_training_rows": 935688,
+    "feature_count": 18,
+    "determinant_count": 8,
+    "determinants": [
+      "endpoint_id",
+      "http_method",
+      "complexity_score",
+      "db_query_count",
+      "instance_count",
+      "concurrent_users",
+      "traffic_pattern",
+      "workload_type"
+    ],
+    "dependency_candidates": 136,
+    "within_group_candidates": 31,
+    "between_group_candidates": 105,
+    "constant_features": [
+      "instance_count"
+    ],
+    "exact_dependency_candidates": 5,
+    "status_counts": {
+      "not_exact_dependency": 107,
+      "constant_determinant": 17,
+      "trivial_constant_dependent": 7,
+      "observed_exact_dependency": 5
+    },
+    "minimum_repeated_row_coverage": 0.95,
+    "maximum_determinant_cardinality": 10000
+  },
+  {
+    "system": "system_b",
+    "method": "within_experiment",
+    "dataset": "train",
+    "full_training_rows": 640396,
+    "feature_count": 18,
+    "determinant_count": 8,
+    "determinants": [
+      "endpoint_id",
+      "http_method",
+      "complexity_score",
+      "db_query_count",
+      "instance_count",
+      "concurrent_users",
+      "traffic_pattern",
+      "workload_type"
+    ],
+    "dependency_candidates": 136,
+    "within_group_candidates": 31,
+    "between_group_candidates": 105,
+    "constant_features": [],
+    "exact_dependency_candidates": 5,
+    "status_counts": {
+      "not_exact_dependency": 131,
+      "observed_exact_dependency": 5
+    },
+    "minimum_repeated_row_coverage": 0.95,
+    "maximum_determinant_cardinality": 10000
+  },
+  {
+    "system": "system_b",
+    "method": "unseen_experiments",
+    "dataset": "train",
+    "full_training_rows": 1001609,
+    "feature_count": 18,
+    "determinant_count": 8,
+    "determinants": [
+      "endpoint_id",
+      "http_method",
+      "complexity_score",
+      "db_query_count",
+      "instance_count",
+      "concurrent_users",
+      "traffic_pattern",
+      "workload_type"
+    ],
+    "dependency_candidates": 136,
+    "within_group_candidates": 31,
+    "between_group_candidates": 105,
+    "constant_features": [],
+    "exact_dependency_candidates": 5,
+    "status_counts": {
+      "not_exact_dependency": 131,
+      "observed_exact_dependency": 5
+    },
+    "minimum_repeated_row_coverage": 0.95,
+    "maximum_determinant_cardinality": 10000
+  }
+]

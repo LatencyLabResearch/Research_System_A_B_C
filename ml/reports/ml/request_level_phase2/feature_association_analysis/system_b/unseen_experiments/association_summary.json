@@ -1,0 +1,21 @@
+{
+  "system": "system_b",
+  "method": "unseen_experiments",
+  "dataset": "train",
+  "sample_rows": 25000,
+  "random_state": 42,
+  "feature_count": 18,
+  "numerical_features": 14,
+  "categorical_features": 4,
+  "constant_features": [],
+  "total_feature_pairs": 153,
+  "within_group_pairs": 54,
+  "between_group_pairs": 99,
+  "defined_association_scores": 153,
+  "undefined_association_scores": 0,
+  "method_counts": {
+    "spearman": 91,
+    "correlation_ratio": 56,
+    "cramers_v": 6
+  }
+}
