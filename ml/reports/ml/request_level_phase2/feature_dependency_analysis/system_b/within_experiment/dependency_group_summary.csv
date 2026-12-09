@@ -1,0 +1,8 @@
+determinant_group,dependent_group,status,relationship_count
+G1_request_capacity,G1_request_capacity,not_exact_dependency,20
+G1_request_capacity,G1_request_capacity,observed_exact_dependency,5
+G1_request_capacity,G2_telemetry,not_exact_dependency,45
+G1_request_capacity,G3_workload,not_exact_dependency,15
+G3_workload,G1_request_capacity,not_exact_dependency,18
+G3_workload,G2_telemetry,not_exact_dependency,27
+G3_workload,G3_workload,not_exact_dependency,6
