@@ -1,0 +1,20 @@
+{
+    "system": "system_a",
+    "method": "within_experiment",
+    "split": "train",
+    "total_rows": 652252,
+    "missing_rows": 0,
+    "observed_endpoint_count": 6,
+    "missing_endpoints": [],
+    "unexpected_endpoints": [],
+    "unknown_endpoint_rows": 0,
+    "http_method_mismatch_rows": 0,
+    "complexity_mismatch_rows": 0,
+    "db_query_count_mismatch_rows": 0,
+    "invalid_payload_rows": 0,
+    "payload_precision_mismatch_rows": 0,
+    "static_mapping_passed": true,
+    "payload_sanity_passed": true,
+    "overall_passed": true,
+    "deployment_validated": false
+}

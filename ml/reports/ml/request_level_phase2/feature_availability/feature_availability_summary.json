@@ -1,0 +1,305 @@
+{
+    "total_features": 18,
+    "offline_feature_inventory_count": 17,
+    "status_counts": {
+        "approved": 1,
+        "pending": 14,
+        "excluded": 1,
+        "experimental_only": 2
+    },
+    "approved_features": [
+        "http_method"
+    ],
+    "excluded_features": [
+        "concurrent_users"
+    ],
+    "runtime_verified_features": [],
+    "request_context_verification": {
+        "configurations_checked": 4,
+        "total_row_examinations": 3229945,
+        "all_configurations_passed": true,
+        "unique_request_count": null,
+        "payload_verification": "sanity_checks_only"
+    },
+    "feature_families": [
+        {
+            "system": "system_a",
+            "feature_set": "F1_v2",
+            "feature_count": 5,
+            "features": [
+                "endpoint_id",
+                "http_method",
+                "complexity_score",
+                "db_query_count",
+                "payload_size_kb"
+            ],
+            "offline_training_allowed": true,
+            "deployment_feature_approved": false,
+            "unapproved_features": [
+                "endpoint_id",
+                "complexity_score",
+                "db_query_count",
+                "payload_size_kb"
+            ],
+            "runtime_verified": false
+        },
+        {
+            "system": "system_a",
+            "feature_set": "F2_v2",
+            "feature_count": 11,
+            "features": [
+                "endpoint_id",
+                "http_method",
+                "complexity_score",
+                "db_query_count",
+                "payload_size_kb",
+                "cpu_utilization_pct",
+                "memory_usage_mb",
+                "active_connections",
+                "event_loop_lag_ms",
+                "rolling_avg_cpu_5s",
+                "req_per_sec"
+            ],
+            "offline_training_allowed": true,
+            "deployment_feature_approved": false,
+            "unapproved_features": [
+                "endpoint_id",
+                "complexity_score",
+                "db_query_count",
+                "payload_size_kb",
+                "cpu_utilization_pct",
+                "memory_usage_mb",
+                "active_connections",
+                "event_loop_lag_ms",
+                "rolling_avg_cpu_5s",
+                "req_per_sec"
+            ],
+            "runtime_verified": false
+        },
+        {
+            "system": "system_a",
+            "feature_set": "F3_v2",
+            "feature_count": 14,
+            "features": [
+                "endpoint_id",
+                "http_method",
+                "complexity_score",
+                "db_query_count",
+                "payload_size_kb",
+                "cpu_utilization_pct",
+                "memory_usage_mb",
+                "active_connections",
+                "event_loop_lag_ms",
+                "rolling_avg_cpu_5s",
+                "req_per_sec",
+                "rolling_avg_latency_5s",
+                "p95_latency_5s",
+                "p99_latency_5s"
+            ],
+            "offline_training_allowed": true,
+            "deployment_feature_approved": false,
+            "unapproved_features": [
+                "endpoint_id",
+                "complexity_score",
+                "db_query_count",
+                "payload_size_kb",
+                "cpu_utilization_pct",
+                "memory_usage_mb",
+                "active_connections",
+                "event_loop_lag_ms",
+                "rolling_avg_cpu_5s",
+                "req_per_sec",
+                "rolling_avg_latency_5s",
+                "p95_latency_5s",
+                "p99_latency_5s"
+            ],
+            "runtime_verified": false
+        },
+        {
+            "system": "system_a",
+            "feature_set": "F4_v2",
+            "feature_count": 16,
+            "features": [
+                "endpoint_id",
+                "http_method",
+                "complexity_score",
+                "db_query_count",
+                "payload_size_kb",
+                "cpu_utilization_pct",
+                "memory_usage_mb",
+                "active_connections",
+                "event_loop_lag_ms",
+                "rolling_avg_cpu_5s",
+                "req_per_sec",
+                "rolling_avg_latency_5s",
+                "p95_latency_5s",
+                "p99_latency_5s",
+                "traffic_pattern",
+                "workload_type"
+            ],
+            "offline_training_allowed": true,
+            "deployment_feature_approved": false,
+            "unapproved_features": [
+                "endpoint_id",
+                "complexity_score",
+                "db_query_count",
+                "payload_size_kb",
+                "cpu_utilization_pct",
+                "memory_usage_mb",
+                "active_connections",
+                "event_loop_lag_ms",
+                "rolling_avg_cpu_5s",
+                "req_per_sec",
+                "rolling_avg_latency_5s",
+                "p95_latency_5s",
+                "p99_latency_5s",
+                "traffic_pattern",
+                "workload_type"
+            ],
+            "runtime_verified": false
+        },
+        {
+            "system": "system_b",
+            "feature_set": "F1_v2",
+            "feature_count": 5,
+            "features": [
+                "endpoint_id",
+                "http_method",
+                "complexity_score",
+                "db_query_count",
+                "payload_size_kb"
+            ],
+            "offline_training_allowed": true,
+            "deployment_feature_approved": false,
+            "unapproved_features": [
+                "endpoint_id",
+                "complexity_score",
+                "db_query_count",
+                "payload_size_kb"
+            ],
+            "runtime_verified": false
+        },
+        {
+            "system": "system_b",
+            "feature_set": "F2_v2",
+            "feature_count": 12,
+            "features": [
+                "endpoint_id",
+                "http_method",
+                "complexity_score",
+                "db_query_count",
+                "payload_size_kb",
+                "cpu_utilization_pct",
+                "memory_usage_mb",
+                "active_connections",
+                "event_loop_lag_ms",
+                "rolling_avg_cpu_5s",
+                "req_per_sec",
+                "instance_count"
+            ],
+            "offline_training_allowed": true,
+            "deployment_feature_approved": false,
+            "unapproved_features": [
+                "endpoint_id",
+                "complexity_score",
+                "db_query_count",
+                "payload_size_kb",
+                "cpu_utilization_pct",
+                "memory_usage_mb",
+                "active_connections",
+                "event_loop_lag_ms",
+                "rolling_avg_cpu_5s",
+                "req_per_sec",
+                "instance_count"
+            ],
+            "runtime_verified": false
+        },
+        {
+            "system": "system_b",
+            "feature_set": "F3_v2",
+            "feature_count": 15,
+            "features": [
+                "endpoint_id",
+                "http_method",
+                "complexity_score",
+                "db_query_count",
+                "payload_size_kb",
+                "cpu_utilization_pct",
+                "memory_usage_mb",
+                "active_connections",
+                "event_loop_lag_ms",
+                "rolling_avg_cpu_5s",
+                "req_per_sec",
+                "instance_count",
+                "rolling_avg_latency_5s",
+                "p95_latency_5s",
+                "p99_latency_5s"
+            ],
+            "offline_training_allowed": true,
+            "deployment_feature_approved": false,
+            "unapproved_features": [
+                "endpoint_id",
+                "complexity_score",
+                "db_query_count",
+                "payload_size_kb",
+                "cpu_utilization_pct",
+                "memory_usage_mb",
+                "active_connections",
+                "event_loop_lag_ms",
+                "rolling_avg_cpu_5s",
+                "req_per_sec",
+                "instance_count",
+                "rolling_avg_latency_5s",
+                "p95_latency_5s",
+                "p99_latency_5s"
+            ],
+            "runtime_verified": false
+        },
+        {
+            "system": "system_b",
+            "feature_set": "F4_v2",
+            "feature_count": 17,
+            "features": [
+                "endpoint_id",
+                "http_method",
+                "complexity_score",
+                "db_query_count",
+                "payload_size_kb",
+                "cpu_utilization_pct",
+                "memory_usage_mb",
+                "active_connections",
+                "event_loop_lag_ms",
+                "rolling_avg_cpu_5s",
+                "req_per_sec",
+                "instance_count",
+                "rolling_avg_latency_5s",
+                "p95_latency_5s",
+                "p99_latency_5s",
+                "traffic_pattern",
+                "workload_type"
+            ],
+            "offline_training_allowed": true,
+            "deployment_feature_approved": false,
+            "unapproved_features": [
+                "endpoint_id",
+                "complexity_score",
+                "db_query_count",
+                "payload_size_kb",
+                "cpu_utilization_pct",
+                "memory_usage_mb",
+                "active_connections",
+                "event_loop_lag_ms",
+                "rolling_avg_cpu_5s",
+                "req_per_sec",
+                "instance_count",
+                "rolling_avg_latency_5s",
+                "p95_latency_5s",
+                "p99_latency_5s",
+                "traffic_pattern",
+                "workload_type"
+            ],
+            "runtime_verified": false
+        }
+    ],
+    "deployment_validated": false
+}

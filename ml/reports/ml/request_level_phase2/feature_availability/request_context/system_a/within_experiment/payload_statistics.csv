@@ -1,0 +1,7 @@
+endpoint_id,request_count,min_payload_kb,max_payload_kb,mean_payload_kb,zero_payload_count
+GET /api/analytics/order-summary,32207,0.0,0.0,0.0,32207
+GET /api/orders/:id,163236,0.0,0.0,0.0,163236
+GET /api/reports/user-orders,53132,0.0,0.0,0.0,53132
+GET /api/users/:id,164522,0.0,0.0,0.0,164522
+PATCH /api/orders/:id/status,125305,0.022,0.022,0.022,0
+POST /api/orders,113850,0.059,0.066,0.06347087395696091,0

@@ -1,0 +1,6 @@
+group,features,importance_mean,importance_std
+historical_latency,"[""rolling_avg_latency_5s"", ""p95_latency_5s"", ""p99_latency_5s""]",734.6050866135744,4.189287176678593
+system_state,"[""memory_usage_mb"", ""active_connections"", ""event_loop_lag_ms"", ""req_per_sec""]",636.997573338593,6.139470719867463
+request_metadata,"[""endpoint_id"", ""http_method"", ""complexity_score"", ""db_query_count"", ""payload_size_kb""]",53.873367630169774,0.7021511770326043
+cpu_information,"[""cpu_utilization_pct"", ""rolling_avg_cpu_5s""]",44.82181592888483,1.196809811372122
+capacity,"[""instance_count""]",0.0,0.0

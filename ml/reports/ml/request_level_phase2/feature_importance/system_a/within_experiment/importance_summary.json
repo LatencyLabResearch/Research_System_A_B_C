@@ -1,0 +1,9 @@
+{
+  "system": "system_a",
+  "method": "within_experiment",
+  "model": "xgboost",
+  "feature_set": "F2",
+  "validation_rows": 10000,
+  "baseline_mae": 133.54773010926266,
+  "repeats": 5
+}

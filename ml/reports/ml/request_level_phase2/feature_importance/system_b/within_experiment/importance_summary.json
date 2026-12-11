@@ -1,0 +1,9 @@
+{
+  "system": "system_b",
+  "method": "within_experiment",
+  "model": "random_forest",
+  "feature_set": "F2",
+  "validation_rows": 10000,
+  "baseline_mae": 118.46239798162485,
+  "repeats": 5
+}

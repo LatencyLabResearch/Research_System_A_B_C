@@ -1,0 +1,5 @@
+system,method,split,total_rows,missing_rows,observed_endpoint_count,missing_endpoints,unexpected_endpoints,unknown_endpoint_rows,http_method_mismatch_rows,complexity_mismatch_rows,db_query_count_mismatch_rows,invalid_payload_rows,payload_precision_mismatch_rows,static_mapping_passed,payload_sanity_passed,overall_passed,deployment_validated
+system_a,within_experiment,train,652252,0,6,[],[],0,0,0,0,0,0,True,True,True,False
+system_a,unseen_experiments,train,935688,0,6,[],[],0,0,0,0,0,0,True,True,True,False
+system_b,within_experiment,train,640396,0,6,[],[],0,0,0,0,0,0,True,True,True,False
+system_b,unseen_experiments,train,1001609,0,6,[],[],0,0,0,0,0,0,True,True,True,False
