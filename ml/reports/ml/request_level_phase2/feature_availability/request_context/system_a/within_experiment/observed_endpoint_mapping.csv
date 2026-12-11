@@ -1,0 +1,7 @@
+endpoint_id,http_method,complexity_score,db_query_count
+GET /api/analytics/order-summary,GET,3.0,1
+GET /api/orders/:id,GET,1.0,1
+GET /api/reports/user-orders,GET,3.0,1
+GET /api/users/:id,GET,1.0,1
+PATCH /api/orders/:id/status,PATCH,2.0,2
+POST /api/orders,POST,2.0,2

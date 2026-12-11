@@ -1,0 +1,19 @@
+feature,status,reason
+http_method,approved,Available from the incoming HTTP request
+endpoint_id,pending,Verify endpoint identification before routing
+complexity_score,pending,Verify predefined endpoint mapping
+db_query_count,pending,Verify expected count rather than executed count
+payload_size_kb,pending,Verify equivalent payload measurement
+instance_count,pending,Verify eligible instance registry
+cpu_utilization_pct,pending,Verify pre-routing CPU telemetry
+memory_usage_mb,pending,Verify pre-routing memory telemetry
+active_connections,pending,Verify measurement timing and current request inclusion
+event_loop_lag_ms,pending,Verify candidate-instance metric availability
+rolling_avg_cpu_5s,pending,Verify historical window timing
+rolling_avg_latency_5s,pending,Verify previously completed requests only
+p95_latency_5s,pending,Verify historical latency calculation
+p99_latency_5s,pending,Verify historical latency calculation
+req_per_sec,pending,Verify request arrival window definition
+concurrent_users,experimental_only,Currently obtained from k6 workload information
+traffic_pattern,experimental_only,Currently a predefined experiment label
+workload_type,experimental_only,Production availability has not been established

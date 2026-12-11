@@ -1,0 +1,9 @@
+{
+  "system": "system_b",
+  "method": "unseen_experiments",
+  "model": "xgboost",
+  "feature_set": "F2",
+  "validation_rows": 10000,
+  "baseline_mae": 98.27501147727322,
+  "repeats": 5
+}

@@ -1,0 +1,100 @@
+{
+  "total_features": 18,
+  "status_counts": {
+    "pending": 14,
+    "experimental_only": 3,
+    "approved": 1
+  },
+  "features": [
+    {
+      "feature": "http_method",
+      "status": "approved",
+      "reason": "Available from the incoming HTTP request"
+    },
+    {
+      "feature": "endpoint_id",
+      "status": "pending",
+      "reason": "Verify endpoint identification before routing"
+    },
+    {
+      "feature": "complexity_score",
+      "status": "pending",
+      "reason": "Verify predefined endpoint mapping"
+    },
+    {
+      "feature": "db_query_count",
+      "status": "pending",
+      "reason": "Verify expected count rather than executed count"
+    },
+    {
+      "feature": "payload_size_kb",
+      "status": "pending",
+      "reason": "Verify equivalent payload measurement"
+    },
+    {
+      "feature": "instance_count",
+      "status": "pending",
+      "reason": "Verify eligible instance registry"
+    },
+    {
+      "feature": "cpu_utilization_pct",
+      "status": "pending",
+      "reason": "Verify pre-routing CPU telemetry"
+    },
+    {
+      "feature": "memory_usage_mb",
+      "status": "pending",
+      "reason": "Verify pre-routing memory telemetry"
+    },
+    {
+      "feature": "active_connections",
+      "status": "pending",
+      "reason": "Verify measurement timing and current request inclusion"
+    },
+    {
+      "feature": "event_loop_lag_ms",
+      "status": "pending",
+      "reason": "Verify candidate-instance metric availability"
+    },
+    {
+      "feature": "rolling_avg_cpu_5s",
+      "status": "pending",
+      "reason": "Verify historical window timing"
+    },
+    {
+      "feature": "rolling_avg_latency_5s",
+      "status": "pending",
+      "reason": "Verify previously completed requests only"
+    },
+    {
+      "feature": "p95_latency_5s",
+      "status": "pending",
+      "reason": "Verify historical latency calculation"
+    },
+    {
+      "feature": "p99_latency_5s",
+      "status": "pending",
+      "reason": "Verify historical latency calculation"
+    },
+    {
+      "feature": "req_per_sec",
+      "status": "pending",
+      "reason": "Verify request arrival window definition"
+    },
+    {
+      "feature": "concurrent_users",
+      "status": "experimental_only",
+      "reason": "Currently obtained from k6 workload information"
+    },
+    {
+      "feature": "traffic_pattern",
+      "status": "experimental_only",
+      "reason": "Currently a predefined experiment label"
+    },
+    {
+      "feature": "workload_type",
+      "status": "experimental_only",
+      "reason": "Production availability has not been established"
+    }
+  ]
+}
