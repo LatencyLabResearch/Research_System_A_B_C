@@ -1,0 +1,7 @@
+configuration,system,method,full_training_rows,full_validation_rows,expected_progressive_runs,verified_progressive_result_rows,missing_or_invalid_runs,expected_full_data_candidates,verified_full_data_candidates,failed_full_data_candidates,metadata_only_candidates,progressive_training_complete,full_data_candidates_verified,configuration_errors,verification_status,ready_for_feature_ablation,final_model_selected,deployment_validated
+AW,system_a,within_experiment,652252,330399,80,80,0,16,16,0,0,True,True,[],PASS,True,False,False
+AU,system_a,unseen_experiments,935688,161744,96,96,0,16,16,0,0,True,True,[],PASS,True,False,False
+BW,system_b,within_experiment,640396,374876,80,80,0,16,16,0,0,True,True,[],PASS,True,False,False
+BU,system_b,unseen_experiments,1001609,183629,96,96,0,16,16,0,0,True,True,[],PASS,True,False,False
+CW,combined_ab,within_experiment,1292648,705275,96,96,0,16,16,0,0,True,True,[],PASS,True,False,False
+CU,combined_ab,unseen_experiments,1937297,345373,96,96,0,16,16,0,0,True,True,[],PASS,True,False,False

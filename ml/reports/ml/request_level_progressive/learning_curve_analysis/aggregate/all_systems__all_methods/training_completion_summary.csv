@@ -1,0 +1,7 @@
+system,method,completed,missing,expected,completion_pct
+combined_ab,unseen_experiments,96,0,96,100.0
+combined_ab,within_experiment,96,0,96,100.0
+system_a,unseen_experiments,96,0,96,100.0
+system_a,within_experiment,80,0,80,100.0
+system_b,unseen_experiments,96,0,96,100.0
+system_b,within_experiment,80,0,80,100.0

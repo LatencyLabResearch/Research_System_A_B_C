@@ -1,0 +1,48 @@
+[
+    {
+        "sample_size": 50000,
+        "coverage_pct": 4.99196792361091,
+        "duplicate_requests": 0,
+        "nested_verified": true,
+        "sampling_seed": 42,
+        "identity_sha256": "e11eae755b7cc24eb4b5939e61fec6f699f91fbb1b0f2f138c3cdfe221c6211d"
+    },
+    {
+        "sample_size": 100000,
+        "coverage_pct": 9.98393584722182,
+        "duplicate_requests": 0,
+        "nested_verified": true,
+        "sampling_seed": 42,
+        "identity_sha256": "84b0973a0f1c3e2a27506fa39ee14198e19b84d686610ba8793afc7fa827c6c1"
+    },
+    {
+        "sample_size": 200000,
+        "coverage_pct": 19.96787169444364,
+        "duplicate_requests": 0,
+        "nested_verified": true,
+        "sampling_seed": 42,
+        "identity_sha256": "4bff2629e26b844cc06bb2b7acbe5446e66c69c3237f3b30484180428e7c11ff"
+    },
+    {
+        "sample_size": 400000,
+        "coverage_pct": 39.93574338888728,
+        "duplicate_requests": 0,
+        "nested_verified": true,
+        "sampling_seed": 42,
+        "identity_sha256": "980b89f3973b12e865e9f44aa804f33f7c22c32b5c213b1a786f1f2534d16ec6"
+    },
+    {
+        "sample_size": 800000,
+        "coverage_pct": 79.87148677777456,
+        "duplicate_requests": 0,
+        "nested_verified": true,
+        "sampling_seed": 42,
+        "identity_sha256": "4927fc95d1496e7df9494ad0aa1e5595141baa4b2e6e3c42ef3e1031b7a2e0fe"
+    },
+    {
+        "sample_size": 1001609,
+        "coverage_pct": 100.0,
+        "nested_by_construction": true,
+        "mode": "full"
+    }
+]

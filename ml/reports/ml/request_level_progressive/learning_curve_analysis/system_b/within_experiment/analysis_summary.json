@@ -1,0 +1,36 @@
+{
+    "configuration": "BW",
+    "system": "system_b",
+    "method": "within_experiment",
+    "full_training_rows": 640396,
+    "full_validation_rows": 374876,
+    "expected_training_sizes": [
+        50000,
+        100000,
+        200000,
+        400000,
+        640396
+    ],
+    "observed_training_sizes": [
+        50000,
+        100000,
+        200000,
+        400000,
+        640396
+    ],
+    "expected_runs": 80,
+    "completed_runs": 80,
+    "missing_runs": 0,
+    "full_data_expected_runs": 16,
+    "full_data_completed_runs": 16,
+    "full_data_comparison_complete": true,
+    "all_training_complete": true,
+    "final_selection": false,
+    "best_observed_full_data_model": {
+        "feature_set": "F4_v2",
+        "model_name": "xgboost",
+        "mae": 118.79042727174443,
+        "rmse": 283.1974849443829,
+        "r2": 0.9761749132549016
+    }
+}

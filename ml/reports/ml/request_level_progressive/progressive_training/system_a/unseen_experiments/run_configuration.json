@@ -1,0 +1,9 @@
+{
+    "system": "system_a",
+    "method": "unseen_experiments",
+    "requested_sizes": [
+        935688
+    ],
+    "sampling_seed": 42,
+    "full_training_allowed": true
+}
