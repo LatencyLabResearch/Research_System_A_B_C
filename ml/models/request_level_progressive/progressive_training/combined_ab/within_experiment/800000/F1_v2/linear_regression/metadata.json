@@ -1,0 +1,40 @@
+{
+    "system": "combined_ab",
+    "method": "within_experiment",
+    "feature_set": "F1_v2",
+    "model_name": "linear_regression",
+    "features": [
+        "endpoint_id",
+        "http_method",
+        "complexity_score",
+        "db_query_count",
+        "payload_size_kb"
+    ],
+    "feature_count": 5,
+    "training_rows": 800000,
+    "full_training_rows": 1292648,
+    "training_mode": "800000",
+    "training_seconds": 0.5276202000095509,
+    "sampling_seed": 42,
+    "validation_mode": "full",
+    "deployment_validated": false,
+    "evaluation_rows": 705275,
+    "mae": 1173.2738945376161,
+    "rmse": 1754.8844645814256,
+    "r2": 0.08515836915722619,
+    "underprediction_rate": 0.27526425862252313,
+    "prediction_seconds": 0.2566819999628933,
+    "batch_prediction_ms_per_row": 0.0003639459784664043,
+    "high_latency_rows": 181816,
+    "high_latency_mae": 2952.801731085604,
+    "model_size_mb": 0.00173187255859375,
+    "feature_availability": {
+        "approved": false,
+        "unapproved_features": [
+            "endpoint_id",
+            "complexity_score",
+            "db_query_count",
+            "payload_size_kb"
+        ]
+    }
+}

@@ -1,0 +1,52 @@
+{
+    "system": "system_a",
+    "method": "unseen_experiments",
+    "feature_set": "F2_v2",
+    "model_name": "linear_regression",
+    "features": [
+        "endpoint_id",
+        "http_method",
+        "complexity_score",
+        "db_query_count",
+        "payload_size_kb",
+        "cpu_utilization_pct",
+        "memory_usage_mb",
+        "active_connections",
+        "event_loop_lag_ms",
+        "rolling_avg_cpu_5s",
+        "req_per_sec"
+    ],
+    "feature_count": 11,
+    "training_rows": 50000,
+    "full_training_rows": 935688,
+    "training_mode": "50000",
+    "training_seconds": 0.0686751000030199,
+    "sampling_seed": 42,
+    "validation_mode": "full",
+    "deployment_validated": false,
+    "evaluation_rows": 161744,
+    "mae": 215.79248247537504,
+    "rmse": 274.8583721921318,
+    "r2": 0.9412162009289767,
+    "underprediction_rate": 0.07576169749727965,
+    "prediction_seconds": 0.07443050000438234,
+    "batch_prediction_ms_per_row": 0.0004601747205731424,
+    "high_latency_rows": 20187,
+    "high_latency_mae": 380.6577561242104,
+    "model_size_mb": 0.0019521713256835938,
+    "feature_availability": {
+        "approved": false,
+        "unapproved_features": [
+            "endpoint_id",
+            "complexity_score",
+            "db_query_count",
+            "payload_size_kb",
+            "cpu_utilization_pct",
+            "memory_usage_mb",
+            "active_connections",
+            "event_loop_lag_ms",
+            "rolling_avg_cpu_5s",
+            "req_per_sec"
+        ]
+    }
+}

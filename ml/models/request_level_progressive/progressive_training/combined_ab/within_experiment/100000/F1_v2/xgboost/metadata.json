@@ -1,0 +1,40 @@
+{
+    "system": "combined_ab",
+    "method": "within_experiment",
+    "feature_set": "F1_v2",
+    "model_name": "xgboost",
+    "features": [
+        "endpoint_id",
+        "http_method",
+        "complexity_score",
+        "db_query_count",
+        "payload_size_kb"
+    ],
+    "feature_count": 5,
+    "training_rows": 100000,
+    "full_training_rows": 1292648,
+    "training_mode": "100000",
+    "training_seconds": 1.0055177999893203,
+    "sampling_seed": 42,
+    "validation_mode": "full",
+    "deployment_validated": false,
+    "evaluation_rows": 705275,
+    "mae": 1172.7359073819953,
+    "rmse": 1757.50607852976,
+    "r2": 0.08242297195117232,
+    "underprediction_rate": 0.2757392506469108,
+    "prediction_seconds": 1.0588462999585317,
+    "batch_prediction_ms_per_row": 0.0015013240224856002,
+    "high_latency_rows": 181816,
+    "high_latency_mae": 2962.0464291839085,
+    "model_size_mb": 0.07516288757324219,
+    "feature_availability": {
+        "approved": false,
+        "unapproved_features": [
+            "endpoint_id",
+            "complexity_score",
+            "db_query_count",
+            "payload_size_kb"
+        ]
+    }
+}
