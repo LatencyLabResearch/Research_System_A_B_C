@@ -1,0 +1,54 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261213131043
+Username: DESKTOP-UJ3U94Q\HP
+RunAs User: DESKTOP-UJ3U94Q\HP
+Configuration Name: 
+Machine: DESKTOP-UJ3U94Q (Microsoft Windows NT 10.0.26300.0)
+Host Application: C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe -noexit -command try { . "c:\Users\HP\AppData\Local\Programs\Microsoft VS Code\c1c08d4bc3\resources\app\out\vs\workbench\contrib\terminal\common\scripts\shellIntegration.ps1" } catch {}
+Process ID: 15384
+PSVersion: 5.1.26100.9818
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.9818
+BuildVersion: 10.0.26100.9818
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Transcript started, output file is .\reports\terminal-log.txt
+]633;D;0]633;A]633;P;Cwd=D:\x5cSystem_A_B\x5cml;294ae05e-cb3d-4950-822d-3320efc7fba4PS D:\System_A_B\ml> ]633;B
+(system_ab_312) Stop-Transcript
+**********************
+Windows PowerShell transcript end
+End time: 20261213131311
+**********************
+Get-Clipboard | Out-File ".\reports\terminal-log.txt" -Append -Encoding utf8
+**********************
+Windows PowerShell transcript start
+Start time: 20261213131348
+Username: DESKTOP-UJ3U94Q\HP
+RunAs User: DESKTOP-UJ3U94Q\HP
+Configuration Name: 
+Machine: DESKTOP-UJ3U94Q (Microsoft Windows NT 10.0.26300.0)
+Host Application: C:\WINDOWS\System32\WindowsPowerShell\v1.0\powershell.exe -noexit -command try { . "c:\Users\HP\AppData\Local\Programs\Microsoft VS Code\c1c08d4bc3\resources\app\out\vs\workbench\contrib\terminal\common\scripts\shellIntegration.ps1" } catch {}
+Process ID: 15384
+PSVersion: 5.1.26100.9818
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.9818
+BuildVersion: 10.0.26100.9818
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Transcript started, output file is .\reports\terminal-log.txt
+]633;D;0]633;A]633;P;Cwd=D:\x5cSystem_A_B\x5cml;294ae05e-cb3d-4950-822d-3320efc7fba4PS D:\System_A_B\ml> ]633;B
+(system_ab_312) python -u .\src\57_verify_full_data_candidates.py
+
+]633;D;0]633;A]633;P;Cwd=D:\x5cSystem_A_B\x5cml;294ae05e-cb3d-4950-822d-3320efc7fba4PS D:\System_A_B\ml> ]633;B
+(system_ab_312)  Stop-Transcript
+**********************
+Windows PowerShell transcript end
+End time: 20261213132201
+**********************
