@@ -1,0 +1,40 @@
+[
+    {
+        "sample_size": 50000,
+        "coverage_pct": 7.665748821007831,
+        "duplicate_requests": 0,
+        "nested_verified": true,
+        "sampling_seed": 42,
+        "identity_sha256": "70c1472b93fa6b61472fab59a5d9f7c1ac17aa2ee444df4cb888d4745e67cd73"
+    },
+    {
+        "sample_size": 100000,
+        "coverage_pct": 15.331497642015663,
+        "duplicate_requests": 0,
+        "nested_verified": true,
+        "sampling_seed": 42,
+        "identity_sha256": "425ddf745f7468ad7f2a77d6ada3824e7a60374b360f5c1766c92771795f8ca6"
+    },
+    {
+        "sample_size": 200000,
+        "coverage_pct": 30.662995284031325,
+        "duplicate_requests": 0,
+        "nested_verified": true,
+        "sampling_seed": 42,
+        "identity_sha256": "91c3b7096d65e0b1ad312fac841d6dbe28f178c1c48b6462cec0647ab2666c67"
+    },
+    {
+        "sample_size": 400000,
+        "coverage_pct": 61.32599056806265,
+        "duplicate_requests": 0,
+        "nested_verified": true,
+        "sampling_seed": 42,
+        "identity_sha256": "f2cd75d287a5688080064e00d9e11dc3aec00114a0b782a205397fa10463b8ca"
+    },
+    {
+        "sample_size": 652252,
+        "coverage_pct": 100.0,
+        "nested_by_construction": true,
+        "mode": "full"
+    }
+]

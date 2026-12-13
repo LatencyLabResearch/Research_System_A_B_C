@@ -1,0 +1,40 @@
+{
+    "system": "system_a",
+    "method": "unseen_experiments",
+    "feature_set": "F1_v2",
+    "model_name": "dummy",
+    "features": [
+        "endpoint_id",
+        "http_method",
+        "complexity_score",
+        "db_query_count",
+        "payload_size_kb"
+    ],
+    "feature_count": 5,
+    "training_rows": 100000,
+    "full_training_rows": 935688,
+    "training_mode": "100000",
+    "training_seconds": 0.07382240000151796,
+    "sampling_seed": 42,
+    "validation_mode": "full",
+    "deployment_validated": false,
+    "evaluation_rows": 161744,
+    "mae": 513.6768623256504,
+    "rmse": 1240.1756655168417,
+    "r2": -0.19675739795879887,
+    "underprediction_rate": 0.5423075971906223,
+    "prediction_seconds": 0.05740079998940928,
+    "batch_prediction_ms_per_row": 0.0003548867345274587,
+    "high_latency_rows": 20187,
+    "high_latency_mae": 3202.8593074751075,
+    "model_size_mb": 0.0014257431030273438,
+    "feature_availability": {
+        "approved": false,
+        "unapproved_features": [
+            "endpoint_id",
+            "complexity_score",
+            "db_query_count",
+            "payload_size_kb"
+        ]
+    }
+}

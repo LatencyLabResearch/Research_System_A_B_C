@@ -47,3 +47,14 @@ ml/data/bronze/
 
 # Ignore all ZIP files
 *.zip
+
+# Duplicate research export archives
+ml/reports/ml/request_level_progressive_results.zip
+ml/reports/ml/progressive_training_analysis_and_verification.zip
+
+# Temporary model files
+*.joblib.tmp
+*.json.tmp
+
+# Jupyter temporary files
+.ipynb_checkpoints/

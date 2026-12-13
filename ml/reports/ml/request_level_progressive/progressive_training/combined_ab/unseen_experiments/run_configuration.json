@@ -1,0 +1,9 @@
+{
+    "system": "combined_ab",
+    "method": "unseen_experiments",
+    "requested_sizes": [
+        1937297
+    ],
+    "sampling_seed": 42,
+    "full_training_allowed": true
+}

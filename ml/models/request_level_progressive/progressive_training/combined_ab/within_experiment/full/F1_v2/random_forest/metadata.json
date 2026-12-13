@@ -1,0 +1,40 @@
+{
+    "system": "combined_ab",
+    "method": "within_experiment",
+    "feature_set": "F1_v2",
+    "model_name": "random_forest",
+    "features": [
+        "endpoint_id",
+        "http_method",
+        "complexity_score",
+        "db_query_count",
+        "payload_size_kb"
+    ],
+    "feature_count": 5,
+    "training_rows": 1292648,
+    "full_training_rows": 1292648,
+    "training_mode": "full",
+    "training_seconds": 9.551123900004313,
+    "sampling_seed": 42,
+    "validation_mode": "full",
+    "deployment_validated": false,
+    "evaluation_rows": 705275,
+    "mae": 1173.1492479876904,
+    "rmse": 1754.7708753123247,
+    "r2": 0.08527679613195938,
+    "underprediction_rate": 0.27529828790188227,
+    "prediction_seconds": 0.959991199983051,
+    "batch_prediction_ms_per_row": 0.0013611586969381462,
+    "high_latency_rows": 181816,
+    "high_latency_mae": 2952.240578291617,
+    "model_size_mb": 0.03882026672363281,
+    "feature_availability": {
+        "approved": false,
+        "unapproved_features": [
+            "endpoint_id",
+            "complexity_score",
+            "db_query_count",
+            "payload_size_kb"
+        ]
+    }
+}

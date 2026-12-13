@@ -1,0 +1,37 @@
+{
+    "scope": "system_a__within_experiment",
+    "configurations_checked": 1,
+    "all_configurations_requested": false,
+    "expected_progressive_runs": 80,
+    "verified_progressive_result_rows": 80,
+    "expected_full_data_candidates": 16,
+    "verified_full_data_candidates": 16,
+    "metadata_only_mode": false,
+    "selected_scope_passed": true,
+    "ready_for_global_feature_ablation": false,
+    "final_model_selected": false,
+    "deployment_validated": false,
+    "configurations": [
+        {
+            "configuration": "AW",
+            "system": "system_a",
+            "method": "within_experiment",
+            "full_training_rows": 652252,
+            "full_validation_rows": 330399,
+            "expected_progressive_runs": 80,
+            "verified_progressive_result_rows": 80,
+            "missing_or_invalid_runs": 0,
+            "expected_full_data_candidates": 16,
+            "verified_full_data_candidates": 16,
+            "failed_full_data_candidates": 0,
+            "metadata_only_candidates": 0,
+            "progressive_training_complete": true,
+            "full_data_candidates_verified": true,
+            "configuration_errors": [],
+            "verification_status": "PASS",
+            "ready_for_feature_ablation": true,
+            "final_model_selected": false,
+            "deployment_validated": false
+        }
+    ]
+}
