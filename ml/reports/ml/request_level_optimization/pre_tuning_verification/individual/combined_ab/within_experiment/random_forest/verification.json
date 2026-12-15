@@ -1,0 +1,138 @@
+{
+    "verification_version": 1,
+    "input_signature": {
+        "selected_candidates_sha256": "4dd0d277e75c019ee26fdd4eb6ea9aacd5036ccd4699b56f7dc86617a313bd00",
+        "candidate_pool_sha256": "0e029ca354287982cf15adf5cf058d58e0eaa6e497e7a281396ef95c640e5d35",
+        "selection_summary_sha256": "e67601046209334456bba412aea07da65f2e748f889b70cad2453dfa361f0645"
+    },
+    "system": "combined_ab",
+    "method": "within_experiment",
+    "configuration": "CW",
+    "feature_set": "F2_v2",
+    "model_name": "random_forest",
+    "variant": "A00",
+    "features": [
+        "endpoint_id",
+        "http_method",
+        "complexity_score",
+        "db_query_count",
+        "payload_size_kb",
+        "cpu_utilization_pct",
+        "memory_usage_mb",
+        "active_connections",
+        "event_loop_lag_ms",
+        "rolling_avg_cpu_5s",
+        "req_per_sec",
+        "instance_count"
+    ],
+    "feature_count": 12,
+    "training_rows": 50000,
+    "training_mode": "50000",
+    "sampling_seed": 42,
+    "source_stage": "progressive",
+    "model_relative_path": "models/request_level_progressive/progressive_training/combined_ab/within_experiment/50000/F2_v2/random_forest/model.joblib",
+    "model_sha256": "1abd5bfe5c57d948502d4c7ee5bc74c04234ab3a75d13c148d851862c0e05502",
+    "metadata_sha256": "958f2c9eba98779fe92133a296cd0dbf74f14ebab5366c4359b658a201bf2082",
+    "estimator_class": "RandomForestRegressor",
+    "hyperparameters": {
+        "bootstrap": true,
+        "ccp_alpha": 0.0,
+        "criterion": "squared_error",
+        "max_depth": 10,
+        "max_features": 1.0,
+        "max_leaf_nodes": null,
+        "max_samples": null,
+        "min_impurity_decrease": 0.0,
+        "min_samples_leaf": 5,
+        "min_samples_split": 2,
+        "min_weight_fraction_leaf": 0.0,
+        "monotonic_cst": null,
+        "n_estimators": 60,
+        "n_jobs": 2,
+        "oob_score": false,
+        "random_state": 42,
+        "verbose": 0,
+        "warm_start": false
+    },
+    "validation_mode": "full",
+    "metrics": {
+        "evaluation_rows": 705275,
+        "mae": 133.82202594704012,
+        "rmse": 299.2965098644001,
+        "r2": 0.9733895532494482,
+        "underprediction_rate": 0.37354790684484773,
+        "prediction_seconds": 2.2060188999967068,
+        "batch_prediction_ms_per_row": 0.0031278847258115017,
+        "high_latency_rows": 181816,
+        "high_latency_mae": 394.7174633675944
+    },
+    "metric_comparisons": {
+        "mae": {
+            "expected": 133.82202594704012,
+            "actual": 133.82202594704012,
+            "difference": 0.0,
+            "absolute_difference": 0.0,
+            "verified": true
+        },
+        "rmse": {
+            "expected": 299.2965098644001,
+            "actual": 299.2965098644001,
+            "difference": 0.0,
+            "absolute_difference": 0.0,
+            "verified": true
+        },
+        "r2": {
+            "expected": 0.9733895532494482,
+            "actual": 0.9733895532494482,
+            "difference": 0.0,
+            "absolute_difference": 0.0,
+            "verified": true
+        },
+        "high_latency_mae": {
+            "expected": 394.7174633675944,
+            "actual": 394.7174633675944,
+            "difference": 0.0,
+            "absolute_difference": 0.0,
+            "verified": true
+        }
+    },
+    "subgroup_results": {
+        "system_a": {
+            "evaluation_rows": 330399,
+            "mae": 142.66457141207087,
+            "rmse": 280.8603465262828,
+            "r2": 0.9764613927279469,
+            "underprediction_rate": 0.3630458929960442,
+            "prediction_seconds": 1.0793152000005648,
+            "batch_prediction_ms_per_row": 0.0032667023810621846,
+            "high_latency_rows": 93440,
+            "high_latency_mae": 382.39668301569503
+        },
+        "system_b": {
+            "evaluation_rows": 374876,
+            "mae": 126.02860044340505,
+            "rmse": 314.65101453143734,
+            "r2": 0.9705887163843823,
+            "underprediction_rate": 0.3828039138275056,
+            "prediction_seconds": 1.192089300004227,
+            "batch_prediction_ms_per_row": 0.003179956305562978,
+            "high_latency_rows": 88376,
+            "high_latency_mae": 407.74423212926587
+        },
+        "weighted_mae": 133.82202594704012,
+        "weighted_rmse": 299.2965098644001,
+        "combined_row_coverage_verified": true,
+        "weighted_mae_verified": true,
+        "weighted_rmse_verified": true
+    },
+    "model_checksum_verified": true,
+    "model_load_verified": true,
+    "feature_order_verified": true,
+    "estimator_verified": true,
+    "validation_metrics_verified": true,
+    "technical_verification_passed": true,
+    "runtime_feature_availability_verified": false,
+    "test_data_used": false,
+    "new_model_trained": false,
+    "deployment_validated": false
+}

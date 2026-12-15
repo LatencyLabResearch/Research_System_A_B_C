@@ -1,0 +1,204 @@
+{
+    "tuning_version": 1,
+    "input_signature": {
+        "verification_summary_sha256": "af48681f9e373b9f75264f098ee95159941a9eca5d80f019e577f31c4af479a0",
+        "verification_results_sha256": "73955e759ee626322f9934dbde4fa6a5d3b86563afe018340f0b71d07de70f4e",
+        "combined_subgroups_sha256": "6de807f3851ff6c7960a067529adfdd20c924d2f8fbe4c410598267154a06919",
+        "readiness_sha256": "4f9a928d9eb78409d924476720497a096c51b0ecbd56e5162d597cbe1edef533",
+        "tuning_script_sha256": "70b87a091758d2c4fc47b459a2b8b906b70f599972d565481015687693139fd5"
+    },
+    "system": "combined_ab",
+    "method": "unseen_experiments",
+    "configuration": "CU",
+    "model_name": "xgboost",
+    "feature_set": "F3_v2",
+    "variant": "A00",
+    "features": [
+        "endpoint_id",
+        "http_method",
+        "complexity_score",
+        "db_query_count",
+        "payload_size_kb",
+        "cpu_utilization_pct",
+        "memory_usage_mb",
+        "active_connections",
+        "event_loop_lag_ms",
+        "rolling_avg_cpu_5s",
+        "req_per_sec",
+        "instance_count",
+        "rolling_avg_latency_5s",
+        "p95_latency_5s",
+        "p99_latency_5s"
+    ],
+    "feature_count": 15,
+    "training_rows": 100000,
+    "training_mode": "100000",
+    "trial_id": "T03",
+    "search_parameters": {
+        "subsample": 0.8,
+        "reg_lambda": 5.0,
+        "reg_alpha": 0.0,
+        "n_estimators": 200,
+        "max_depth": 3,
+        "learning_rate": 0.03,
+        "colsample_bytree": 0.8
+    },
+    "baseline_model_sha256": "d15a490add0d39d3489a9f61861e8adec9c8812e12e8597636314b06d5b250b8",
+    "sampling_seed": 42,
+    "validation_mode": "full",
+    "test_data_used": false,
+    "evaluation_rows": 345373,
+    "mae": 113.45741306755167,
+    "rmse": 205.4414133776652,
+    "r2": 0.9608891915655307,
+    "underprediction_rate": 0.1588311767277697,
+    "prediction_seconds": 0.6750315000062983,
+    "batch_prediction_ms_per_row": 0.0019544999174987573,
+    "high_latency_rows": 38155,
+    "high_latency_mae": 409.2550996404564,
+    "hyperparameters": {
+        "objective": "reg:squarederror",
+        "base_score": null,
+        "booster": null,
+        "callbacks": null,
+        "colsample_bylevel": null,
+        "colsample_bynode": null,
+        "colsample_bytree": 0.8,
+        "device": null,
+        "early_stopping_rounds": null,
+        "enable_categorical": true,
+        "eval_metric": null,
+        "feature_types": null,
+        "feature_weights": null,
+        "gamma": null,
+        "grow_policy": null,
+        "importance_type": null,
+        "interaction_constraints": null,
+        "learning_rate": 0.03,
+        "max_bin": null,
+        "max_cat_threshold": null,
+        "max_cat_to_onehot": null,
+        "max_delta_step": null,
+        "max_depth": 3,
+        "max_leaves": null,
+        "min_child_weight": null,
+        "missing": null,
+        "monotone_constraints": null,
+        "multi_strategy": null,
+        "n_estimators": 200,
+        "n_jobs": 2,
+        "num_parallel_tree": null,
+        "random_state": 42,
+        "reg_alpha": 0.0,
+        "reg_lambda": 5.0,
+        "sampling_method": null,
+        "scale_pos_weight": null,
+        "subsample": 0.8,
+        "tree_method": "hist",
+        "validate_parameters": null,
+        "verbosity": null
+    },
+    "training_seconds": 1.9148937000009028,
+    "subgroup_metrics": {
+        "system_a": {
+            "evaluation_rows": 161744,
+            "mae": 111.2758925030071,
+            "rmse": 209.91565367290787,
+            "r2": 0.965713009960904,
+            "underprediction_rate": 0.18669007814818478,
+            "prediction_seconds": 0.30881310000040685,
+            "batch_prediction_ms_per_row": 0.0019092708230314995,
+            "high_latency_rows": 20187,
+            "high_latency_mae": 384.1627243098078
+        },
+        "system_b": {
+            "evaluation_rows": 183629,
+            "mae": 115.37893887334322,
+            "rmse": 201.41810484359976,
+            "r2": 0.954235212509175,
+            "underprediction_rate": 0.13429251370970816,
+            "prediction_seconds": 0.3324205000008078,
+            "batch_prediction_ms_per_row": 0.0018102832341340845,
+            "high_latency_rows": 17968,
+            "high_latency_mae": 437.4463162922711
+        }
+    },
+    "screening": {
+        "overall_screen": {
+            "mae_change_pct": 21.147806432594194,
+            "rmse_change_pct": -0.23971206121766805,
+            "high_latency_mae_change_pct": -7.018302706529475,
+            "passed": false,
+            "reasons": [
+                "mae exceeds 1.0%"
+            ]
+        },
+        "own_subgroup_screens": {
+            "system_a": {
+                "mae_change_pct": 14.391248203712765,
+                "rmse_change_pct": -0.15461541842209728,
+                "high_latency_mae_change_pct": -5.278950314175901,
+                "passed": false,
+                "reasons": [
+                    "mae exceeds 1.0%"
+                ]
+            },
+            "system_b": {
+                "mae_change_pct": 27.54760785685106,
+                "rmse_change_pct": -0.32092140702740213,
+                "high_latency_mae_change_pct": -8.67294092847775,
+                "passed": false,
+                "reasons": [
+                    "mae exceeds 1.0%"
+                ]
+            }
+        },
+        "separate_screens": {
+            "system_a": {
+                "mae_change_pct": 15.675781320995034,
+                "rmse_change_pct": -2.154375374904534,
+                "high_latency_mae_change_pct": -4.94501373361816,
+                "passed": false,
+                "reasons": [
+                    "mae exceeds 1.0%"
+                ]
+            },
+            "system_b": {
+                "mae_change_pct": 20.838578996473508,
+                "rmse_change_pct": -1.2503038922533387,
+                "high_latency_mae_change_pct": -5.783273641122621,
+                "passed": false,
+                "reasons": [
+                    "mae exceeds 1.0%"
+                ]
+            }
+        },
+        "own_baseline_eligible": false,
+        "separate_screen_passed": false,
+        "worst_subgroup_violation": 19.838578996473508
+    },
+    "model_load_verified": true,
+    "deployment_validated": false,
+    "model_size_mb": 0.04366874694824219,
+    "feature_availability": {
+        "approved": false,
+        "unapproved_features": [
+            "endpoint_id",
+            "complexity_score",
+            "db_query_count",
+            "payload_size_kb",
+            "cpu_utilization_pct",
+            "memory_usage_mb",
+            "active_connections",
+            "event_loop_lag_ms",
+            "rolling_avg_cpu_5s",
+            "req_per_sec",
+            "instance_count",
+            "rolling_avg_latency_5s",
+            "p95_latency_5s",
+            "p99_latency_5s"
+        ]
+    },
+    "model_sha256": "c7ae58fdd9dc366986f99012499f21ed06f6c5bb106830cb71d4b9e30b01a892",
+    "model_relative_path": "models/request_level_optimization/hyperparameter_tuning/combined_ab/unseen_experiments/xgboost/T03/model.joblib"
+}

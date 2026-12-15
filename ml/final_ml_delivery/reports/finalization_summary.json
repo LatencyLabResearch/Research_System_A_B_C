@@ -1,0 +1,17 @@
+{
+    "training_size_results_analyzed": 42,
+    "algorithm_winners": 12,
+    "combined_candidates_analyzed": 17,
+    "combined_passing_same_algorithm_screen": 0,
+    "combined_passing_best_separate_screen": 0,
+    "models_verified": 12,
+    "models_benchmarked": 12,
+    "selected_research_models": 6,
+    "new_models_trained": 0,
+    "full_validation_repeated": false,
+    "test_data_used": false,
+    "offline_selection_completed": true,
+    "runtime_feature_availability_verified": false,
+    "deployment_validated": false,
+    "selection_sha256": "92e229a7c1a413c072bad89995d39b04d03dc217b882004cf8af677631177082"
+}

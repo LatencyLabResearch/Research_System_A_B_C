@@ -1,0 +1,182 @@
+{
+    "tuning_version": 2,
+    "input_signature": {
+        "verification_summary_sha256": "af48681f9e373b9f75264f098ee95159941a9eca5d80f019e577f31c4af479a0",
+        "verification_results_sha256": "73955e759ee626322f9934dbde4fa6a5d3b86563afe018340f0b71d07de70f4e",
+        "combined_subgroups_sha256": "6de807f3851ff6c7960a067529adfdd20c924d2f8fbe4c410598267154a06919",
+        "readiness_sha256": "4f9a928d9eb78409d924476720497a096c51b0ecbd56e5162d597cbe1edef533",
+        "tuning_script_sha256": "7babe730f9d5f48240680a2b0965b397b954eea89e771315f3b69546a1e2b7f6"
+    },
+    "system": "combined_ab",
+    "method": "unseen_experiments",
+    "configuration": "CU",
+    "model_name": "random_forest",
+    "feature_set": "F3_v2",
+    "variant": "A00",
+    "features": [
+        "endpoint_id",
+        "http_method",
+        "complexity_score",
+        "db_query_count",
+        "payload_size_kb",
+        "cpu_utilization_pct",
+        "memory_usage_mb",
+        "active_connections",
+        "event_loop_lag_ms",
+        "rolling_avg_cpu_5s",
+        "req_per_sec",
+        "instance_count",
+        "rolling_avg_latency_5s",
+        "p95_latency_5s",
+        "p99_latency_5s"
+    ],
+    "feature_count": 15,
+    "training_rows": 50000,
+    "training_mode": "50000",
+    "trial_id": "T03",
+    "search_parameters": {
+        "n_estimators": 200,
+        "min_samples_split": 10,
+        "min_samples_leaf": 5,
+        "max_features": 1.0,
+        "max_depth": 12
+    },
+    "baseline_model_sha256": "b6fc25a6f0b15d07f661ca3e2547f36cfe4c77037386d83c9b125305ca81915d",
+    "sampling_seed": 42,
+    "validation_mode": "full",
+    "test_data_used": false,
+    "evaluation_rows": 345373,
+    "mae": 104.1948238791775,
+    "rmse": 216.0435346472567,
+    "r2": 0.9567482829916775,
+    "underprediction_rate": 0.23619101666893474,
+    "prediction_seconds": 1.9550877000001492,
+    "batch_prediction_ms_per_row": 0.0056608006416255735,
+    "high_latency_rows": 38155,
+    "high_latency_mae": 445.3545854306019,
+    "hyperparameters": {
+        "bootstrap": true,
+        "ccp_alpha": 0.0,
+        "criterion": "squared_error",
+        "max_depth": 12,
+        "max_features": 1.0,
+        "max_leaf_nodes": null,
+        "max_samples": null,
+        "min_impurity_decrease": 0.0,
+        "min_samples_leaf": 5,
+        "min_samples_split": 10,
+        "min_weight_fraction_leaf": 0.0,
+        "monotonic_cst": null,
+        "n_estimators": 200,
+        "n_jobs": 2,
+        "oob_score": false,
+        "random_state": 42,
+        "verbose": 0,
+        "warm_start": false
+    },
+    "training_seconds": 26.291506800000207,
+    "subgroup_metrics": {
+        "system_a": {
+            "evaluation_rows": 161744,
+            "mae": 114.36286254743084,
+            "rmse": 234.65276418646454,
+            "r2": 0.9571558965799424,
+            "underprediction_rate": 0.2520835394203185,
+            "prediction_seconds": 0.8853107999966596,
+            "batch_prediction_ms_per_row": 0.00547353101194888,
+            "high_latency_rows": 20187,
+            "high_latency_mae": 449.16055420474214
+        },
+        "system_b": {
+            "evaluation_rows": 183629,
+            "mae": 95.2386173630065,
+            "rmse": 198.21018700981415,
+            "r2": 0.9556813643741551,
+            "underprediction_rate": 0.22219257306852402,
+            "prediction_seconds": 1.003908099999535,
+            "batch_prediction_ms_per_row": 0.005467045510238224,
+            "high_latency_rows": 17968,
+            "high_latency_mae": 441.0785896801806
+        }
+    },
+    "screening": {
+        "overall_screen": {
+            "mae_change_pct": 3.596660897410008,
+            "rmse_change_pct": 1.4879399009376566,
+            "high_latency_mae_change_pct": 1.3479856507742807,
+            "passed": false,
+            "reasons": [
+                "mae exceeds 1.0%"
+            ]
+        },
+        "own_subgroup_screens": {
+            "system_a": {
+                "mae_change_pct": 2.9848591809881295,
+                "rmse_change_pct": 1.596420812949743,
+                "high_latency_mae_change_pct": 2.4027382415822265,
+                "passed": false,
+                "reasons": [
+                    "mae exceeds 1.0%"
+                ]
+            },
+            "system_b": {
+                "mae_change_pct": 4.251718330608758,
+                "rmse_change_pct": 1.3544997417245348,
+                "high_latency_mae_change_pct": 0.16759985564062094,
+                "passed": false,
+                "reasons": [
+                    "mae exceeds 1.0%"
+                ]
+            }
+        },
+        "separate_screens": {
+            "system_a": {
+                "mae_change_pct": 9.519391087255851,
+                "rmse_change_pct": 5.308568094571683,
+                "high_latency_mae_change_pct": 3.0071713548461396,
+                "passed": false,
+                "reasons": [
+                    "mae exceeds 1.0%",
+                    "rmse exceeds 3.0%",
+                    "high_latency_mae exceeds 3.0%"
+                ]
+            },
+            "system_b": {
+                "mae_change_pct": 8.461956194653403,
+                "rmse_change_pct": -3.8104230728203294,
+                "high_latency_mae_change_pct": -7.6282667293095585,
+                "passed": false,
+                "reasons": [
+                    "mae exceeds 1.0%"
+                ]
+            }
+        },
+        "own_baseline_eligible": false,
+        "separate_screen_passed": false,
+        "worst_subgroup_violation": 8.519391087255851
+    },
+    "model_load_verified": true,
+    "deployment_validated": false,
+    "model_size_mb": 8.536482810974121,
+    "feature_availability": {
+        "approved": false,
+        "unapproved_features": [
+            "endpoint_id",
+            "complexity_score",
+            "db_query_count",
+            "payload_size_kb",
+            "cpu_utilization_pct",
+            "memory_usage_mb",
+            "active_connections",
+            "event_loop_lag_ms",
+            "rolling_avg_cpu_5s",
+            "req_per_sec",
+            "instance_count",
+            "rolling_avg_latency_5s",
+            "p95_latency_5s",
+            "p99_latency_5s"
+        ]
+    },
+    "model_sha256": "095753ec28cfd0700370068f477005de67bae7a8b1648ca12af66eb6ea2bf8f4",
+    "model_relative_path": "models/request_level_optimization/hyperparameter_tuning_v2/combined_ab/unseen_experiments/random_forest/T03/model.joblib"
+}

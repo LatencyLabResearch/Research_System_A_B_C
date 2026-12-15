@@ -1,0 +1,23 @@
+{
+    "candidate_pool_count": 66,
+    "reference_pool_count": 24,
+    "individual_reduced_pool_count": 33,
+    "joint_reduced_pool_count": 9,
+    "selected_total_count": 43,
+    "selected_reference_count": 24,
+    "new_training_count": 19,
+    "selected_individual_count": 11,
+    "selected_joint_count": 8,
+    "maximum_reduced_candidates_per_group": 1,
+    "near_tie_mae_pct": 0.1,
+    "test_data_used": false,
+    "full_data_training_completed": false,
+    "final_features_selected": false,
+    "deployment_validated": false,
+    "input_signature": {
+        "candidate_sha256": "a4f81724b8d607bee105c4c50c01c2ab4841e1247ed5c35cd9f81040265b4398",
+        "comparison_sha256": "c0854c4cfafbb05cbfd3d06ad2fedae0220712241869107d0f5b00df0dd013c2",
+        "confirmation_sha256": "c22bc6fddd558236538ff89adf97e6acc601749714a96ac24e971b7b9008868a",
+        "joint_results_sha256": "2705de632fdad0183239564445c4a3c6bc9b11fb555b36059b3e2dc96d8cbfcf"
+    }
+}

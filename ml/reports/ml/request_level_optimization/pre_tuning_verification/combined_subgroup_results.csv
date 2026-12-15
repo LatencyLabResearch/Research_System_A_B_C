@@ -1,0 +1,9 @@
+configuration,method,model_name,feature_set,variant,training_rows,evaluation_system,evaluation_rows,mae,rmse,r2,high_latency_mae,weighted_mae_verified,weighted_rmse_verified,combined_row_coverage_verified
+CU,unseen_experiments,random_forest,F3_v2,A00,50000,system_a,161744,111.0482292804292,230.9655815715066,0.9584917673304942,438.6216246924084,True,True,True
+CU,unseen_experiments,random_forest,F3_v2,A00,50000,system_b,183629,91.35448210165762,195.56130957668483,0.9568579961672121,440.3405795046038,True,True,True
+CU,unseen_experiments,xgboost,F3_v2,A00,100000,system_a,161744,97.27657862849989,210.24071823910688,0.9656067376080756,405.5727059444754,True,True,True
+CU,unseen_experiments,xgboost,F3_v2,A00,100000,system_b,183629,90.45950826677601,202.06657975447996,0.9539400544323016,478.9887255098049,True,True,True
+CW,within_experiment,random_forest,F2_v2,A00,50000,system_a,330399,142.66457141207087,280.8603465262828,0.9764613927279469,382.39668301569503,True,True,True
+CW,within_experiment,random_forest,F2_v2,A00,50000,system_b,374876,126.02860044340505,314.65101453143734,0.9705887163843823,407.74423212926587,True,True,True
+CW,within_experiment,xgboost,F3_v2,A05,400000,system_a,330399,142.36907384627858,278.3823746259857,0.9768749128294906,378.0080279932462,True,True,True
+CW,within_experiment,xgboost,F3_v2,A05,400000,system_b,374876,120.92824244891885,293.2358569673638,0.9744559440904793,378.985244366284,True,True,True

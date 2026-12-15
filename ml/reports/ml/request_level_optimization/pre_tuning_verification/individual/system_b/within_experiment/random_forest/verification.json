@@ -1,0 +1,112 @@
+{
+    "verification_version": 1,
+    "input_signature": {
+        "selected_candidates_sha256": "4dd0d277e75c019ee26fdd4eb6ea9aacd5036ccd4699b56f7dc86617a313bd00",
+        "candidate_pool_sha256": "0e029ca354287982cf15adf5cf058d58e0eaa6e497e7a281396ef95c640e5d35",
+        "selection_summary_sha256": "e67601046209334456bba412aea07da65f2e748f889b70cad2453dfa361f0645"
+    },
+    "system": "system_b",
+    "method": "within_experiment",
+    "configuration": "BW",
+    "feature_set": "F3_v2",
+    "model_name": "random_forest",
+    "variant": "A17",
+    "features": [
+        "endpoint_id",
+        "http_method",
+        "complexity_score",
+        "db_query_count",
+        "payload_size_kb",
+        "cpu_utilization_pct",
+        "active_connections",
+        "event_loop_lag_ms",
+        "rolling_avg_cpu_5s",
+        "req_per_sec",
+        "instance_count",
+        "rolling_avg_latency_5s",
+        "p95_latency_5s",
+        "p99_latency_5s"
+    ],
+    "feature_count": 14,
+    "training_rows": 100000,
+    "training_mode": "100000",
+    "sampling_seed": 42,
+    "source_stage": "stable_individual",
+    "model_relative_path": "models/request_level_optimization/feature_ablation/system_b/within_experiment/100000/F3_v2/random_forest/A17/model.joblib",
+    "model_sha256": "5cc7af7a93d73eb9ee12df3f61130bc3bbb7564abe447d412b1aa8c2868aa9dc",
+    "metadata_sha256": "2bc84d544e4904926419708d86562fc55726ace22da3f6a56ab59faae6975e04",
+    "estimator_class": "RandomForestRegressor",
+    "hyperparameters": {
+        "bootstrap": true,
+        "ccp_alpha": 0.0,
+        "criterion": "squared_error",
+        "max_depth": 10,
+        "max_features": 1.0,
+        "max_leaf_nodes": null,
+        "max_samples": null,
+        "min_impurity_decrease": 0.0,
+        "min_samples_leaf": 5,
+        "min_samples_split": 2,
+        "min_weight_fraction_leaf": 0.0,
+        "monotonic_cst": null,
+        "n_estimators": 60,
+        "n_jobs": 2,
+        "oob_score": false,
+        "random_state": 42,
+        "verbose": 0,
+        "warm_start": false
+    },
+    "validation_mode": "full",
+    "metrics": {
+        "evaluation_rows": 374876,
+        "mae": 120.66870830702399,
+        "rmse": 294.7167359584577,
+        "r2": 0.9741972910498032,
+        "underprediction_rate": 0.3694901780855536,
+        "prediction_seconds": 1.2366179000000557,
+        "batch_prediction_ms_per_row": 0.0032987385162028394,
+        "high_latency_rows": 88376,
+        "high_latency_mae": 380.0772158199539
+    },
+    "metric_comparisons": {
+        "mae": {
+            "expected": 120.668708307024,
+            "actual": 120.66870830702399,
+            "difference": -1.4210854715202004e-14,
+            "absolute_difference": 1.4210854715202004e-14,
+            "verified": true
+        },
+        "rmse": {
+            "expected": 294.7167359584577,
+            "actual": 294.7167359584577,
+            "difference": 0.0,
+            "absolute_difference": 0.0,
+            "verified": true
+        },
+        "r2": {
+            "expected": 0.9741972910498032,
+            "actual": 0.9741972910498032,
+            "difference": 0.0,
+            "absolute_difference": 0.0,
+            "verified": true
+        },
+        "high_latency_mae": {
+            "expected": 380.0772158199539,
+            "actual": 380.0772158199539,
+            "difference": 0.0,
+            "absolute_difference": 0.0,
+            "verified": true
+        }
+    },
+    "subgroup_results": null,
+    "model_checksum_verified": true,
+    "model_load_verified": true,
+    "feature_order_verified": true,
+    "estimator_verified": true,
+    "validation_metrics_verified": true,
+    "technical_verification_passed": true,
+    "runtime_feature_availability_verified": false,
+    "test_data_used": false,
+    "new_model_trained": false,
+    "deployment_validated": false
+}

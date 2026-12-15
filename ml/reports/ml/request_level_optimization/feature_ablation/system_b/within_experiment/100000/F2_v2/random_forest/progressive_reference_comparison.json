@@ -1,0 +1,20 @@
+{
+    "system": "system_b",
+    "method": "within_experiment",
+    "feature_set": "F2_v2",
+    "model_name": "random_forest",
+    "training_mode": "100000",
+    "training_rows": 100000,
+    "validation_rows": 374876,
+    "progressive_mae": 133.2752396839717,
+    "ablation_reference_mae": 133.2752396839717,
+    "progressive_rmse": 333.0361681668608,
+    "ablation_reference_rmse": 333.0361681668608,
+    "progressive_r2": 0.9670512829809048,
+    "ablation_reference_r2": 0.9670512829809047,
+    "mae_absolute_difference": 0.0,
+    "rmse_absolute_difference": 0.0,
+    "r2_absolute_difference": 1.1102230246251565e-16,
+    "mae_tolerance_ms": 0.1,
+    "reference_consistent": true
+}
