@@ -1,0 +1,13 @@
+{
+    "exported_models": 6,
+    "completed_test_evaluations": 6,
+    "combined_test_subgroup_results": 4,
+    "new_models_trained": 0,
+    "selection_frozen_before_test": true,
+    "test_data_used": true,
+    "independent_holdout": false,
+    "offline_ml_delivery_completed": true,
+    "runtime_feature_availability_verified": false,
+    "deployment_validated": false,
+    "selection_sha256": "92e229a7c1a413c072bad89995d39b04d03dc217b882004cf8af677631177082"
+}

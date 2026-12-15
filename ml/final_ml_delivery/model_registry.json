@@ -1,0 +1,138 @@
+[
+    {
+        "configuration": "AU",
+        "model_relative_path": "models/system_a/unseen_experiments/model.joblib",
+        "metadata_relative_path": "models/system_a/unseen_experiments/metadata.json",
+        "model_sha256": "8d387c7821b5483cedc68aeeb4d40158285f9588a411d7a28084a3724484d132",
+        "features": [
+            "endpoint_id",
+            "http_method",
+            "complexity_score",
+            "db_query_count",
+            "payload_size_kb",
+            "cpu_utilization_pct",
+            "memory_usage_mb",
+            "active_connections",
+            "event_loop_lag_ms",
+            "rolling_avg_cpu_5s",
+            "req_per_sec",
+            "rolling_avg_latency_5s",
+            "p95_latency_5s",
+            "p99_latency_5s"
+        ],
+        "selection_status": "offline_research_candidate",
+        "deployment_validated": false
+    },
+    {
+        "configuration": "AW",
+        "model_relative_path": "models/system_a/within_experiment/model.joblib",
+        "metadata_relative_path": "models/system_a/within_experiment/metadata.json",
+        "model_sha256": "05df2d4ecf02900d4270bf327b423819225588641e6d50ea3a849171512ce041",
+        "features": [
+            "endpoint_id",
+            "http_method",
+            "complexity_score",
+            "db_query_count",
+            "payload_size_kb",
+            "cpu_utilization_pct",
+            "memory_usage_mb",
+            "active_connections",
+            "event_loop_lag_ms",
+            "rolling_avg_cpu_5s",
+            "req_per_sec",
+            "rolling_avg_latency_5s"
+        ],
+        "selection_status": "offline_research_candidate",
+        "deployment_validated": false
+    },
+    {
+        "configuration": "BU",
+        "model_relative_path": "models/system_b/unseen_experiments/model.joblib",
+        "metadata_relative_path": "models/system_b/unseen_experiments/metadata.json",
+        "model_sha256": "a6edf22a57b8fd4b79ac899cc64bba76fddd2a612f05f0d52e011f500471c8e3",
+        "features": [
+            "endpoint_id",
+            "http_method",
+            "complexity_score",
+            "db_query_count",
+            "payload_size_kb",
+            "cpu_utilization_pct",
+            "memory_usage_mb",
+            "active_connections",
+            "event_loop_lag_ms",
+            "rolling_avg_cpu_5s",
+            "req_per_sec",
+            "instance_count"
+        ],
+        "selection_status": "offline_research_candidate",
+        "deployment_validated": false
+    },
+    {
+        "configuration": "BW",
+        "model_relative_path": "models/system_b/within_experiment/model.joblib",
+        "metadata_relative_path": "models/system_b/within_experiment/metadata.json",
+        "model_sha256": "a03b2b9dfaccbe2bbe39261e5e6b983e4c13849d1651151e5dc543a5d6d5bd83",
+        "features": [
+            "endpoint_id",
+            "payload_size_kb",
+            "cpu_utilization_pct",
+            "active_connections",
+            "event_loop_lag_ms",
+            "rolling_avg_cpu_5s",
+            "req_per_sec",
+            "instance_count",
+            "rolling_avg_latency_5s",
+            "p95_latency_5s",
+            "p99_latency_5s"
+        ],
+        "selection_status": "offline_research_candidate",
+        "deployment_validated": false
+    },
+    {
+        "configuration": "CU",
+        "model_relative_path": "models/combined_ab/unseen_experiments/model.joblib",
+        "metadata_relative_path": "models/combined_ab/unseen_experiments/metadata.json",
+        "model_sha256": "d15a490add0d39d3489a9f61861e8adec9c8812e12e8597636314b06d5b250b8",
+        "features": [
+            "endpoint_id",
+            "http_method",
+            "complexity_score",
+            "db_query_count",
+            "payload_size_kb",
+            "cpu_utilization_pct",
+            "memory_usage_mb",
+            "active_connections",
+            "event_loop_lag_ms",
+            "rolling_avg_cpu_5s",
+            "req_per_sec",
+            "instance_count",
+            "rolling_avg_latency_5s",
+            "p95_latency_5s",
+            "p99_latency_5s"
+        ],
+        "selection_status": "experimental_only",
+        "deployment_validated": false
+    },
+    {
+        "configuration": "CW",
+        "model_relative_path": "models/combined_ab/within_experiment/model.joblib",
+        "metadata_relative_path": "models/combined_ab/within_experiment/metadata.json",
+        "model_sha256": "99531b48308e63bf0082771235365cb740696bec4c8ee00c97ba2c308719b89d",
+        "features": [
+            "endpoint_id",
+            "payload_size_kb",
+            "cpu_utilization_pct",
+            "memory_usage_mb",
+            "active_connections",
+            "event_loop_lag_ms",
+            "rolling_avg_cpu_5s",
+            "req_per_sec",
+            "instance_count",
+            "rolling_avg_latency_5s",
+            "p95_latency_5s",
+            "p99_latency_5s"
+        ],
+        "selection_status": "experimental_only",
+        "deployment_validated": false
+    }
+]
