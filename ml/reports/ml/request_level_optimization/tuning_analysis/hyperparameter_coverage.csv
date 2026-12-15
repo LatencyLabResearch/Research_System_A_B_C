@@ -1,0 +1,73 @@
+configuration,model_name,hyperparameter,available_values,observed_values,available_value_count,observed_value_count,coverage_pct
+AU,random_forest,n_estimators,"[60, 100, 200]","[""100"", ""200"", ""60""]",3,3,100.0
+AU,random_forest,max_depth,"[8, 12, 16]","[""12"", ""16"", ""8""]",3,3,100.0
+AU,random_forest,min_samples_leaf,"[2, 5, 10]","[""10"", ""2"", ""5""]",3,3,100.0
+AU,random_forest,min_samples_split,"[2, 5, 10]","[""10"", ""5""]",3,2,66.66666666666666
+AU,random_forest,max_features,"[""sqrt"", 0.8, 1.0]","[""\""sqrt\"""", ""0.8"", ""1.0""]",3,3,100.0
+AU,xgboost,n_estimators,"[200, 300, 500]","[""200"", ""300"", ""500""]",3,3,100.0
+AU,xgboost,max_depth,"[3, 5, 7]","[""3"", ""5"", ""7""]",3,3,100.0
+AU,xgboost,learning_rate,"[0.03, 0.05, 0.1]","[""0.03"", ""0.05"", ""0.1""]",3,3,100.0
+AU,xgboost,subsample,"[0.8, 1.0]","[""0.8"", ""1.0""]",2,2,100.0
+AU,xgboost,colsample_bytree,"[0.8, 1.0]","[""0.8"", ""1.0""]",2,2,100.0
+AU,xgboost,reg_alpha,"[0.0, 0.1, 1.0]","[""0.0"", ""1.0""]",3,2,66.66666666666666
+AU,xgboost,reg_lambda,"[1.0, 5.0, 10.0]","[""1.0"", ""10.0"", ""5.0""]",3,3,100.0
+AW,random_forest,n_estimators,"[60, 100, 200]","[""100"", ""200"", ""60""]",3,3,100.0
+AW,random_forest,max_depth,"[8, 12, 16]","[""12"", ""16"", ""8""]",3,3,100.0
+AW,random_forest,min_samples_leaf,"[2, 5, 10]","[""10"", ""2"", ""5""]",3,3,100.0
+AW,random_forest,min_samples_split,"[2, 5, 10]","[""10"", ""5""]",3,2,66.66666666666666
+AW,random_forest,max_features,"[""sqrt"", 0.8, 1.0]","[""\""sqrt\"""", ""0.8"", ""1.0""]",3,3,100.0
+AW,xgboost,n_estimators,"[200, 300, 500]","[""200"", ""300"", ""500""]",3,3,100.0
+AW,xgboost,max_depth,"[3, 5, 7]","[""3"", ""5"", ""7""]",3,3,100.0
+AW,xgboost,learning_rate,"[0.03, 0.05, 0.1]","[""0.03"", ""0.05"", ""0.1""]",3,3,100.0
+AW,xgboost,subsample,"[0.8, 1.0]","[""0.8"", ""1.0""]",2,2,100.0
+AW,xgboost,colsample_bytree,"[0.8, 1.0]","[""0.8"", ""1.0""]",2,2,100.0
+AW,xgboost,reg_alpha,"[0.0, 0.1, 1.0]","[""0.0"", ""1.0""]",3,2,66.66666666666666
+AW,xgboost,reg_lambda,"[1.0, 5.0, 10.0]","[""1.0"", ""10.0"", ""5.0""]",3,3,100.0
+BU,random_forest,n_estimators,"[60, 100, 200]","[""100"", ""200"", ""60""]",3,3,100.0
+BU,random_forest,max_depth,"[8, 12, 16]","[""12"", ""16"", ""8""]",3,3,100.0
+BU,random_forest,min_samples_leaf,"[2, 5, 10]","[""10"", ""2"", ""5""]",3,3,100.0
+BU,random_forest,min_samples_split,"[2, 5, 10]","[""10"", ""5""]",3,2,66.66666666666666
+BU,random_forest,max_features,"[""sqrt"", 0.8, 1.0]","[""\""sqrt\"""", ""0.8"", ""1.0""]",3,3,100.0
+BU,xgboost,n_estimators,"[200, 300, 500]","[""200"", ""300"", ""500""]",3,3,100.0
+BU,xgboost,max_depth,"[3, 5, 7]","[""3"", ""5"", ""7""]",3,3,100.0
+BU,xgboost,learning_rate,"[0.03, 0.05, 0.1]","[""0.03"", ""0.05"", ""0.1""]",3,3,100.0
+BU,xgboost,subsample,"[0.8, 1.0]","[""0.8"", ""1.0""]",2,2,100.0
+BU,xgboost,colsample_bytree,"[0.8, 1.0]","[""0.8"", ""1.0""]",2,2,100.0
+BU,xgboost,reg_alpha,"[0.0, 0.1, 1.0]","[""0.0"", ""1.0""]",3,2,66.66666666666666
+BU,xgboost,reg_lambda,"[1.0, 5.0, 10.0]","[""1.0"", ""10.0"", ""5.0""]",3,3,100.0
+BW,random_forest,n_estimators,"[60, 100, 200]","[""100"", ""200"", ""60""]",3,3,100.0
+BW,random_forest,max_depth,"[8, 12, 16]","[""12"", ""16"", ""8""]",3,3,100.0
+BW,random_forest,min_samples_leaf,"[2, 5, 10]","[""10"", ""2"", ""5""]",3,3,100.0
+BW,random_forest,min_samples_split,"[2, 5, 10]","[""10"", ""5""]",3,2,66.66666666666666
+BW,random_forest,max_features,"[""sqrt"", 0.8, 1.0]","[""\""sqrt\"""", ""0.8"", ""1.0""]",3,3,100.0
+BW,xgboost,n_estimators,"[200, 300, 500]","[""200"", ""300"", ""500""]",3,3,100.0
+BW,xgboost,max_depth,"[3, 5, 7]","[""3"", ""5"", ""7""]",3,3,100.0
+BW,xgboost,learning_rate,"[0.03, 0.05, 0.1]","[""0.03"", ""0.05"", ""0.1""]",3,3,100.0
+BW,xgboost,subsample,"[0.8, 1.0]","[""0.8"", ""1.0""]",2,2,100.0
+BW,xgboost,colsample_bytree,"[0.8, 1.0]","[""0.8"", ""1.0""]",2,2,100.0
+BW,xgboost,reg_alpha,"[0.0, 0.1, 1.0]","[""0.0"", ""1.0""]",3,2,66.66666666666666
+BW,xgboost,reg_lambda,"[1.0, 5.0, 10.0]","[""1.0"", ""10.0"", ""5.0""]",3,3,100.0
+CU,random_forest,n_estimators,"[60, 100, 200]","[""100"", ""200"", ""60""]",3,3,100.0
+CU,random_forest,max_depth,"[8, 12, 16]","[""12"", ""16"", ""8""]",3,3,100.0
+CU,random_forest,min_samples_leaf,"[2, 5, 10]","[""10"", ""2"", ""5""]",3,3,100.0
+CU,random_forest,min_samples_split,"[2, 5, 10]","[""10"", ""5""]",3,2,66.66666666666666
+CU,random_forest,max_features,"[""sqrt"", 0.8, 1.0]","[""\""sqrt\"""", ""0.8"", ""1.0""]",3,3,100.0
+CU,xgboost,n_estimators,"[200, 300, 500]","[""200"", ""300"", ""500""]",3,3,100.0
+CU,xgboost,max_depth,"[3, 5, 7]","[""3"", ""5"", ""7""]",3,3,100.0
+CU,xgboost,learning_rate,"[0.03, 0.05, 0.1]","[""0.03"", ""0.05"", ""0.1""]",3,3,100.0
+CU,xgboost,subsample,"[0.8, 1.0]","[""0.8"", ""1.0""]",2,2,100.0
+CU,xgboost,colsample_bytree,"[0.8, 1.0]","[""0.8"", ""1.0""]",2,2,100.0
+CU,xgboost,reg_alpha,"[0.0, 0.1, 1.0]","[""0.0"", ""1.0""]",3,2,66.66666666666666
+CU,xgboost,reg_lambda,"[1.0, 5.0, 10.0]","[""1.0"", ""10.0"", ""5.0""]",3,3,100.0
+CW,random_forest,n_estimators,"[60, 100, 200]","[""100"", ""200"", ""60""]",3,3,100.0
+CW,random_forest,max_depth,"[8, 12, 16]","[""12"", ""16"", ""8""]",3,3,100.0
+CW,random_forest,min_samples_leaf,"[2, 5, 10]","[""10"", ""2"", ""5""]",3,3,100.0
+CW,random_forest,min_samples_split,"[2, 5, 10]","[""10"", ""5""]",3,2,66.66666666666666
+CW,random_forest,max_features,"[""sqrt"", 0.8, 1.0]","[""\""sqrt\"""", ""0.8"", ""1.0""]",3,3,100.0
+CW,xgboost,n_estimators,"[200, 300, 500]","[""200"", ""300"", ""500""]",3,3,100.0
+CW,xgboost,max_depth,"[3, 5, 7]","[""3"", ""5"", ""7""]",3,3,100.0
+CW,xgboost,learning_rate,"[0.03, 0.05, 0.1]","[""0.03"", ""0.05"", ""0.1""]",3,3,100.0
+CW,xgboost,subsample,"[0.8, 1.0]","[""0.8"", ""1.0""]",2,2,100.0
+CW,xgboost,colsample_bytree,"[0.8, 1.0]","[""0.8"", ""1.0""]",2,2,100.0
+CW,xgboost,reg_alpha,"[0.0, 0.1, 1.0]","[""0.0"", ""1.0""]",3,2,66.66666666666666
+CW,xgboost,reg_lambda,"[1.0, 5.0, 10.0]","[""1.0"", ""10.0"", ""5.0""]",3,3,100.0

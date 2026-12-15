@@ -1,0 +1,33 @@
+{
+    "confirmation_version": 1,
+    "expected_references": 12,
+    "completed_references": 12,
+    "expected_new_training_runs": 30,
+    "completed_new_training_runs": 30,
+    "expected_total_results": 42,
+    "completed_total_results": 42,
+    "missing_runs": 0,
+    "combined_subgroup_records": 34,
+    "full_training_results": 12,
+    "provisional_selected_candidates": 12,
+    "all_training_size_runs_complete": true,
+    "training_size_confirmation_completed": true,
+    "comparison_against_updated_separate_models_completed": false,
+    "final_training_size_confirmed": false,
+    "final_features_selected": false,
+    "final_model_selected": false,
+    "test_data_used": false,
+    "deployment_validated": false,
+    "screening_thresholds_pct": {
+        "mae": 1.0,
+        "rmse": 3.0,
+        "high_latency_mae": 3.0
+    },
+    "sampling_seed": 42,
+    "input_signature": {
+        "analysis_summary_sha256": "c06d79a93387a21d00e85d49c302f781afeeedc77df100ab4e4ffb8b638128b3",
+        "training_plan_sha256": "029d3299f7cc992e11b5d7b97afb6d19e8cebdff29d71b28454a8852d89ffca9",
+        "shortlist_sha256": "70db0354e55152be622b52a4f4837738a4a16495c2eb735b4577e61163fc0597",
+        "script_sha256": "e70fff32e71687ae91e1d7cd7c7ea99d279f4c141ade6a1574b0a25ff2c382f0"
+    }
+}

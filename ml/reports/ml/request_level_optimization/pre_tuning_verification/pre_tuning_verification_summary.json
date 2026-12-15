@@ -1,0 +1,42 @@
+{
+    "verification_version": 1,
+    "expected_candidates": 12,
+    "requested_candidates": 12,
+    "technically_verified_candidates": 12,
+    "missing_or_unverified_candidates": 0,
+    "missing_candidates": [],
+    "current_run_failures": [],
+    "all_technical_verifications_complete": true,
+    "expected_combined_candidates": 4,
+    "verified_combined_candidates": 4,
+    "expected_combined_subgroup_evaluations": 8,
+    "completed_combined_subgroup_evaluations": 8,
+    "expected_combined_vs_separate_comparisons": 8,
+    "completed_combined_vs_separate_comparisons": 8,
+    "subgroup_comparisons_passed": 0,
+    "subgroup_comparisons_review_required": 8,
+    "technically_ready_candidates": 8,
+    "candidates_requiring_subgroup_review": 4,
+    "screening_thresholds_pct": {
+        "mae": 1.0,
+        "rmse": 3.0,
+        "high_latency_mae": 3.0
+    },
+    "metric_tolerances": {
+        "error_absolute_tolerance": 0.0001,
+        "r2_absolute_tolerance": 1e-08,
+        "relative_tolerance": 1e-08
+    },
+    "validation_mode": "full",
+    "new_models_trained": 0,
+    "test_data_used": false,
+    "runtime_feature_availability_verified": false,
+    "hyperparameter_tuning_completed": false,
+    "final_features_selected": false,
+    "deployment_validated": false,
+    "input_signature": {
+        "selected_candidates_sha256": "4dd0d277e75c019ee26fdd4eb6ea9aacd5036ccd4699b56f7dc86617a313bd00",
+        "candidate_pool_sha256": "0e029ca354287982cf15adf5cf058d58e0eaa6e497e7a281396ef95c640e5d35",
+        "selection_summary_sha256": "e67601046209334456bba412aea07da65f2e748f889b70cad2453dfa361f0645"
+    }
+}

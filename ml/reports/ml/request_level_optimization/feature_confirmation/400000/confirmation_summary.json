@@ -1,0 +1,24 @@
+{
+    "verified_100k_results": 412,
+    "verified_400k_results": 70,
+    "verified_400k_configurations": 24,
+    "exact_shortlist_match": true,
+    "stable_eligible_count": 57,
+    "stable_reduced_candidate_count": 33,
+    "stable_improvement_count": 29,
+    "joint_candidate_count": 10,
+    "preliminary_full_data_candidate_count": 43,
+    "thresholds": {
+        "mae_pct": 1.0,
+        "rmse_pct": 3.0,
+        "high_latency_mae_pct": 3.0,
+        "subgroup_mae_pct": 1.0
+    },
+    "maximum_joint_candidates_per_group": 1,
+    "test_data_used": false,
+    "joint_ablation_completed": false,
+    "full_data_confirmation_completed": false,
+    "hyperparameter_tuning_completed": false,
+    "final_features_selected": false,
+    "deployment_validated": false
+}

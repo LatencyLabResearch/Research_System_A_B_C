@@ -1,0 +1,26 @@
+{
+    "training_results": 544,
+    "full_data_results": 96,
+    "primary_algorithm": "xgboost",
+    "alternative_algorithm": "random_forest",
+    "baseline_algorithms": [
+        "dummy",
+        "linear_regression"
+    ],
+    "optimization_feature_families": [
+        "F2_v2",
+        "F3_v2"
+    ],
+    "experimental_feature_families": [
+        "F4_v2"
+    ],
+    "primary_training_system": "combined_ab",
+    "primary_generalization_method": "unseen_experiments",
+    "supporting_method": "within_experiment",
+    "final_model_selected": false,
+    "final_training_size_selected": false,
+    "hyperparameter_tuning_completed": false,
+    "deployment_validated": false,
+    "decision_status": "provisional",
+    "next_stage": "combined_model_comparison"
+}

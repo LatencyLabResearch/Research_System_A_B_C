@@ -1,0 +1,170 @@
+{
+    "tuning_version": 2,
+    "input_signature": {
+        "verification_summary_sha256": "af48681f9e373b9f75264f098ee95159941a9eca5d80f019e577f31c4af479a0",
+        "verification_results_sha256": "73955e759ee626322f9934dbde4fa6a5d3b86563afe018340f0b71d07de70f4e",
+        "combined_subgroups_sha256": "6de807f3851ff6c7960a067529adfdd20c924d2f8fbe4c410598267154a06919",
+        "readiness_sha256": "4f9a928d9eb78409d924476720497a096c51b0ecbd56e5162d597cbe1edef533",
+        "tuning_script_sha256": "7babe730f9d5f48240680a2b0965b397b954eea89e771315f3b69546a1e2b7f6"
+    },
+    "system": "combined_ab",
+    "method": "within_experiment",
+    "configuration": "CW",
+    "model_name": "random_forest",
+    "feature_set": "F2_v2",
+    "variant": "A00",
+    "features": [
+        "endpoint_id",
+        "http_method",
+        "complexity_score",
+        "db_query_count",
+        "payload_size_kb",
+        "cpu_utilization_pct",
+        "memory_usage_mb",
+        "active_connections",
+        "event_loop_lag_ms",
+        "rolling_avg_cpu_5s",
+        "req_per_sec",
+        "instance_count"
+    ],
+    "feature_count": 12,
+    "training_rows": 50000,
+    "training_mode": "50000",
+    "trial_id": "T07",
+    "search_parameters": {
+        "n_estimators": 200,
+        "min_samples_split": 10,
+        "min_samples_leaf": 10,
+        "max_features": 0.8,
+        "max_depth": 16
+    },
+    "baseline_model_sha256": "1abd5bfe5c57d948502d4c7ee5bc74c04234ab3a75d13c148d851862c0e05502",
+    "sampling_seed": 42,
+    "validation_mode": "full",
+    "test_data_used": false,
+    "evaluation_rows": 705275,
+    "mae": 132.89332404791807,
+    "rmse": 297.76450424679024,
+    "r2": 0.9736612772079639,
+    "underprediction_rate": 0.3652731204140229,
+    "prediction_seconds": 6.64125700000659,
+    "batch_prediction_ms_per_row": 0.009416549572870993,
+    "high_latency_rows": 181816,
+    "high_latency_mae": 392.7790514679301,
+    "hyperparameters": {
+        "bootstrap": true,
+        "ccp_alpha": 0.0,
+        "criterion": "squared_error",
+        "max_depth": 16,
+        "max_features": 0.8,
+        "max_leaf_nodes": null,
+        "max_samples": null,
+        "min_impurity_decrease": 0.0,
+        "min_samples_leaf": 10,
+        "min_samples_split": 10,
+        "min_weight_fraction_leaf": 0.0,
+        "monotonic_cst": null,
+        "n_estimators": 200,
+        "n_jobs": 2,
+        "oob_score": false,
+        "random_state": 42,
+        "verbose": 0,
+        "warm_start": false
+    },
+    "training_seconds": 17.817619100002048,
+    "subgroup_metrics": {
+        "system_a": {
+            "evaluation_rows": 330399,
+            "mae": 143.1113148389765,
+            "rmse": 283.66324091107816,
+            "r2": 0.97598923322543,
+            "underprediction_rate": 0.3768171211171947,
+            "prediction_seconds": 3.1441170000070997,
+            "batch_prediction_ms_per_row": 0.009516121416853863,
+            "high_latency_rows": 93440,
+            "high_latency_mae": 387.31226904559543
+        },
+        "system_b": {
+            "evaluation_rows": 374876,
+            "mae": 123.88764233083057,
+            "rmse": 309.66080616305396,
+            "r2": 0.9715142153643435,
+            "underprediction_rate": 0.355098752654211,
+            "prediction_seconds": 3.473632200002612,
+            "batch_prediction_ms_per_row": 0.009266083184846756,
+            "high_latency_rows": 88376,
+            "high_latency_mae": 398.5590839376383
+        }
+    },
+    "screening": {
+        "overall_screen": {
+            "mae_change_pct": -0.6939828421739623,
+            "rmse_change_pct": -0.5118688548369469,
+            "high_latency_mae_change_pct": -0.49108845682337454,
+            "passed": true,
+            "reasons": []
+        },
+        "own_subgroup_screens": {
+            "system_a": {
+                "mae_change_pct": 0.3131425149803114,
+                "rmse_change_pct": 0.9979672885339375,
+                "high_latency_mae_change_pct": 1.2854677480815495,
+                "passed": true,
+                "reasons": []
+            },
+            "system_b": {
+                "mae_change_pct": -1.6987875014417022,
+                "rmse_change_pct": -1.5859501917750203,
+                "high_latency_mae_change_pct": -2.252673972520011,
+                "passed": true,
+                "reasons": []
+            }
+        },
+        "separate_screens": {
+            "system_a": {
+                "mae_change_pct": 2.507050493291364,
+                "rmse_change_pct": 0.09073695529444588,
+                "high_latency_mae_change_pct": 0.9892198151999085,
+                "passed": false,
+                "reasons": [
+                    "mae exceeds 1.0%"
+                ]
+            },
+            "system_b": {
+                "mae_change_pct": 2.6675797470347145,
+                "rmse_change_pct": 5.070655440043524,
+                "high_latency_mae_change_pct": 4.862661414158396,
+                "passed": false,
+                "reasons": [
+                    "mae exceeds 1.0%",
+                    "rmse exceeds 3.0%",
+                    "high_latency_mae exceeds 3.0%"
+                ]
+            }
+        },
+        "own_baseline_eligible": true,
+        "separate_screen_passed": false,
+        "worst_subgroup_violation": 2.0706554400435238
+    },
+    "model_load_verified": true,
+    "deployment_validated": false,
+    "model_size_mb": 12.9111967086792,
+    "feature_availability": {
+        "approved": false,
+        "unapproved_features": [
+            "endpoint_id",
+            "complexity_score",
+            "db_query_count",
+            "payload_size_kb",
+            "cpu_utilization_pct",
+            "memory_usage_mb",
+            "active_connections",
+            "event_loop_lag_ms",
+            "rolling_avg_cpu_5s",
+            "req_per_sec",
+            "instance_count"
+        ]
+    },
+    "model_sha256": "1995e7c613446a3a836b6bab9135785e44ee455caa93099e96d6c45f1a8cec2c",
+    "model_relative_path": "models/request_level_optimization/hyperparameter_tuning_v2/combined_ab/within_experiment/random_forest/T07/model.joblib"
+}

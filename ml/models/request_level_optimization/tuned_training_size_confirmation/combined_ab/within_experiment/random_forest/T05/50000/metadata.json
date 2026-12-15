@@ -1,0 +1,152 @@
+{
+    "confirmation_version": 1,
+    "input_signature": {
+        "analysis_summary_sha256": "c06d79a93387a21d00e85d49c302f781afeeedc77df100ab4e4ffb8b638128b3",
+        "training_plan_sha256": "029d3299f7cc992e11b5d7b97afb6d19e8cebdff29d71b28454a8852d89ffca9",
+        "shortlist_sha256": "70db0354e55152be622b52a4f4837738a4a16495c2eb735b4577e61163fc0597",
+        "script_sha256": "e70fff32e71687ae91e1d7cd7c7ea99d279f4c141ade6a1574b0a25ff2c382f0"
+    },
+    "system": "combined_ab",
+    "method": "within_experiment",
+    "configuration": "CW",
+    "model_name": "random_forest",
+    "feature_set": "F2_v2",
+    "variant": "A00",
+    "source_trial_id": "T05",
+    "features": [
+        "endpoint_id",
+        "http_method",
+        "complexity_score",
+        "db_query_count",
+        "payload_size_kb",
+        "cpu_utilization_pct",
+        "memory_usage_mb",
+        "active_connections",
+        "event_loop_lag_ms",
+        "rolling_avg_cpu_5s",
+        "req_per_sec",
+        "instance_count"
+    ],
+    "feature_count": 12,
+    "reference_training_rows": 50000,
+    "training_rows": 50000,
+    "full_training_rows": 1292648,
+    "training_mode": "50000",
+    "source_model_sha256": "3c3c5e769ae53c27d9fac2f7287deb9603748d5aed59871699346c3f2aa2f9c2",
+    "source_model_relative_path": "models/request_level_optimization/hyperparameter_tuning_v2/combined_ab/within_experiment/random_forest/T05/model.joblib",
+    "source_hyperparameters": {
+        "bootstrap": true,
+        "ccp_alpha": 0.0,
+        "criterion": "squared_error",
+        "max_depth": 16,
+        "max_features": 1.0,
+        "max_leaf_nodes": null,
+        "max_samples": null,
+        "min_impurity_decrease": 0.0,
+        "min_samples_leaf": 10,
+        "min_samples_split": 5,
+        "min_weight_fraction_leaf": 0.0,
+        "monotonic_cst": null,
+        "n_estimators": 100,
+        "n_jobs": 2,
+        "oob_score": false,
+        "random_state": 42,
+        "verbose": 0,
+        "warm_start": false
+    },
+    "action": "reuse_existing_reference",
+    "sampling_seed": 42,
+    "validation_mode": "full",
+    "test_data_used": false,
+    "model_relative_path": "models/request_level_optimization/hyperparameter_tuning_v2/combined_ab/within_experiment/random_forest/T05/model.joblib",
+    "model_sha256": "3c3c5e769ae53c27d9fac2f7287deb9603748d5aed59871699346c3f2aa2f9c2",
+    "hyperparameters": {
+        "bootstrap": true,
+        "ccp_alpha": 0.0,
+        "criterion": "squared_error",
+        "max_depth": 16,
+        "max_features": 1.0,
+        "max_leaf_nodes": null,
+        "max_samples": null,
+        "min_impurity_decrease": 0.0,
+        "min_samples_leaf": 10,
+        "min_samples_split": 5,
+        "min_weight_fraction_leaf": 0.0,
+        "monotonic_cst": null,
+        "n_estimators": 100,
+        "n_jobs": 2,
+        "oob_score": false,
+        "random_state": 42,
+        "verbose": 0,
+        "warm_start": false
+    },
+    "metrics": {
+        "evaluation_rows": 705275,
+        "mae": 132.47251434345134,
+        "rmse": 298.92436721721276,
+        "r2": 0.9734556864998681,
+        "underprediction_rate": 0.36914395094112223,
+        "prediction_seconds": 7.71702880000521,
+        "batch_prediction_ms_per_row": 0.01094187203573813,
+        "high_latency_rows": 181816,
+        "high_latency_mae": 390.2909102396443
+    },
+    "subgroup_metrics": [
+        {
+            "evaluation_rows": 330399,
+            "mae": 142.5780665745794,
+            "rmse": 284.9696862307288,
+            "r2": 0.9757675549419458,
+            "underprediction_rate": 0.3870744160847944,
+            "prediction_seconds": 3.803604800003086,
+            "batch_prediction_ms_per_row": 0.011512155908471534,
+            "high_latency_rows": 93440,
+            "high_latency_mae": 384.45077185152513,
+            "evaluation_system": "system_a"
+        },
+        {
+            "evaluation_rows": 374876,
+            "mae": 123.5659309622467,
+            "rmse": 310.7042164030637,
+            "r2": 0.9713219247422996,
+            "underprediction_rate": 0.3533408380371109,
+            "prediction_seconds": 4.164261000005354,
+            "batch_prediction_ms_per_row": 0.01110836916741897,
+            "high_latency_rows": 88376,
+            "high_latency_mae": 396.4656922051761,
+            "evaluation_system": "system_b"
+        }
+    ],
+    "screening": {
+        "overall_metric_changes_pct": {
+            "mae": 0.0,
+            "rmse": -1.9015987017044634e-14,
+            "high_latency_mae": 0.0
+        },
+        "subgroup_comparisons": [
+            {
+                "evaluation_system": "system_a",
+                "metric_changes_pct": {
+                    "mae": 1.9934138618394895e-14,
+                    "rmse": 0.0,
+                    "high_latency_mae": 0.0
+                },
+                "screen_passed": true
+            },
+            {
+                "evaluation_system": "system_b",
+                "metric_changes_pct": {
+                    "mae": 0.0,
+                    "rmse": 0.0,
+                    "high_latency_mae": 0.0
+                },
+                "screen_passed": true
+            }
+        ],
+        "own_reference_eligible": true
+    },
+    "training_seconds": 0.0,
+    "new_model_trained": false,
+    "model_load_verified": true,
+    "deployment_validated": false
+}

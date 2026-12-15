@@ -1,0 +1,20 @@
+{
+    "system": "system_a",
+    "method": "within_experiment",
+    "feature_set": "F3_v2",
+    "model_name": "xgboost",
+    "training_mode": "400000",
+    "training_rows": 400000,
+    "validation_rows": 330399,
+    "progressive_mae": 139.2518672368575,
+    "ablation_reference_mae": 139.2518672368575,
+    "progressive_rmse": 274.16468938472457,
+    "ablation_reference_rmse": 274.16468938472457,
+    "progressive_r2": 0.9775703267018228,
+    "ablation_reference_r2": 0.9775703267018229,
+    "mae_absolute_difference": 0.0,
+    "rmse_absolute_difference": 0.0,
+    "r2_absolute_difference": 1.1102230246251565e-16,
+    "mae_tolerance_ms": 0.1,
+    "reference_consistent": true
+}
