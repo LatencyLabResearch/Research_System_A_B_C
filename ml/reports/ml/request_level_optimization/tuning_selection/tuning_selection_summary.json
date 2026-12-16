@@ -1,0 +1,58 @@
+{
+    "selection_version": 2,
+    "feature_parser_supports_json": true,
+    "feature_parser_supports_python_lists": true,
+    "progressive_results_verified": 544,
+    "progressive_candidates_retained": 136,
+    "stable_individual_variants": 33,
+    "individual_candidates_retained": 66,
+    "eligible_joint_variants": 9,
+    "verified_full_data_references": 24,
+    "eligible_full_data_reductions": 17,
+    "raw_candidate_count": 252,
+    "unique_candidate_count": 228,
+    "duplicate_records_removed": 24,
+    "selected_tuning_candidates": 12,
+    "selected_random_forest": 6,
+    "selected_xgboost": 6,
+    "near_tie_mae_pct": 0.1,
+    "selected_training_sizes": {
+        "50000": 5,
+        "100000": 3,
+        "652252": 1,
+        "800000": 1,
+        "640396": 1,
+        "400000": 1
+    },
+    "selected_feature_families": {
+        "F3_v2": 9,
+        "F2_v2": 3
+    },
+    "selected_source_stages": {
+        "progressive": 7,
+        "stable_individual": 3,
+        "full_data_confirmation": 2
+    },
+    "selected_model_checksums_generated": true,
+    "pre_tuning_subgroup_verification_required": true,
+    "pre_tuning_verification_completed": false,
+    "test_data_used": false,
+    "new_models_trained": 0,
+    "hyperparameter_tuning_completed": false,
+    "final_features_selected": false,
+    "deployment_validated": false,
+    "input_signature": {
+        "reports/ml/request_level_optimization/feature_confirmation/400000/confirmation_summary.json": "c22bc6fddd558236538ff89adf97e6acc601749714a96ac24e971b7b9008868a",
+        "reports/ml/request_level_optimization/joint_feature_ablation/400000/joint_ablation_summary.json": "acdd642bca5586ac77748b78ab296c820827e86c7340760869c5079b138d4781",
+        "reports/ml/request_level_optimization/full_data_confirmation/full_data_confirmation_summary.json": "e03cce0e8c7ca6bee07c2b194a8f7055b2c715c2662a54c9f6ad3ba1ebbdf6da",
+        "reports/ml/request_level_progressive/progressive_training/system_a/within_experiment/learning_curve_results.csv": "890353029fb3bc6e95462ec86658b306bcdce941f597e8d551e17aede6bbcae2",
+        "reports/ml/request_level_progressive/progressive_training/system_a/unseen_experiments/learning_curve_results.csv": "b93786f3d303fda401d82e8c938cfca5146bddcfed61923d255bca4c80078eae",
+        "reports/ml/request_level_progressive/progressive_training/system_b/within_experiment/learning_curve_results.csv": "b22344a352d0625ee57fda73a6edba0391ff9733b37a08787cef9f77d0cd7409",
+        "reports/ml/request_level_progressive/progressive_training/system_b/unseen_experiments/learning_curve_results.csv": "66e44e5fbf9510ee092594f1643a7e3e650a864fb49e22064e5ec87b6ac96873",
+        "reports/ml/request_level_progressive/progressive_training/combined_ab/within_experiment/learning_curve_results.csv": "f8c3e55abc1474c27bf8b340285357d4c32d1b3f11d04703119d17b67354da95",
+        "reports/ml/request_level_progressive/progressive_training/combined_ab/unseen_experiments/learning_curve_results.csv": "49f5d65b5ea4bd2918a345442b638fe8e287e43a03db1f8ce1800065c048f26f",
+        "reports/ml/request_level_optimization/feature_confirmation/400000/comparison_100k_vs_400k.csv": "c0854c4cfafbb05cbfd3d06ad2fedae0220712241869107d0f5b00df0dd013c2",
+        "reports/ml/request_level_optimization/joint_feature_ablation/400000/joint_ablation_results.csv": "2705de632fdad0183239564445c4a3c6bc9b11fb555b36059b3e2dc96d8cbfcf",
+        "reports/ml/request_level_optimization/full_data_confirmation/full_data_comparison.csv": "ab578cb0bfe1f907dec55a9aa08eb87999369a98886fa31986547d381f90d85e"
+    }
+}

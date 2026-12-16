@@ -1,0 +1,13 @@
+configuration,model_name,baseline_count,tuned_trial_count,unique_parameter_combinations,training_rows,validation_rows,feature_count,report_verification_passed
+AU,random_forest,1,8,8,50000,161744,14,True
+AU,xgboost,1,8,8,50000,161744,14,True
+AW,random_forest,1,8,8,100000,330399,10,True
+AW,xgboost,1,8,8,652252,330399,12,True
+BU,random_forest,1,8,8,50000,183629,12,True
+BU,xgboost,1,8,8,800000,183629,15,True
+BW,random_forest,1,8,8,100000,374876,14,True
+BW,xgboost,1,8,8,640396,374876,11,True
+CU,random_forest,1,8,8,50000,345373,15,True
+CU,xgboost,1,8,8,100000,345373,15,True
+CW,random_forest,1,8,8,50000,705275,12,True
+CW,xgboost,1,8,8,400000,705275,12,True

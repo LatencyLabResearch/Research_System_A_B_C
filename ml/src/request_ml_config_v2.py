@@ -60,7 +60,6 @@ FINAL_MODEL_ROOT = (
 # ==================================================
 # REQUEST CONTEXT FEATURES
 # ==================================================
-
 REQUEST_FEATURES = [
     "endpoint_id",
     "http_method",
@@ -68,12 +67,9 @@ REQUEST_FEATURES = [
     "db_query_count",
     "payload_size_kb",
 ]
-
-
 # ==================================================
 # DYNAMIC SYSTEM STATE FEATURES
 # ==================================================
-
 SYSTEM_STATE_FEATURES = [
     "cpu_utilization_pct",
     "memory_usage_mb",
@@ -82,47 +78,33 @@ SYSTEM_STATE_FEATURES = [
     "rolling_avg_cpu_5s",
     "req_per_sec",
 ]
-
-
 # ==================================================
 # HISTORICAL PERFORMANCE FEATURES
 # ==================================================
-
 HISTORICAL_FEATURES = [
     "rolling_avg_latency_5s",
     "p95_latency_5s",
     "p99_latency_5s",
 ]
-
-
 # ==================================================
 # SYSTEM CAPACITY FEATURES
 # ==================================================
-
 CAPACITY_FEATURES = [
     "instance_count",
 ]
-
-
 # ==================================================
 # EXPERIMENTAL WORKLOAD FEATURES
 # ==================================================
-
 WORKLOAD_FEATURES = [
     "traffic_pattern",
     "workload_type",
 ]
-
-
 # ==================================================
 # EXCLUDED FEATURES
 # ==================================================
-
 EXCLUDED_FEATURES = [
     "concurrent_users",
 ]
-
-
 # ==================================================
 # ORIGINAL FEATURE INVENTORY
 # ==================================================
@@ -231,53 +213,22 @@ def get_feature_sets(system):
 
 
     # Request-only baseline.
-
     f1 = request_features
-
-
+    
     # Request context and current system state.
-
-    f2 = (
-
-        f1
-
-        + state_features
-
-    )
-
+    f2 = (f1 + state_features)
 
     # Add historical performance.
-
-    f3 = (
-
-        f2
-
-        + HISTORICAL_FEATURES
-
-    )
-
+    f3 = (f2 + HISTORICAL_FEATURES )
 
     # Add experimental workload labels.
+    f4 = ( f3 + WORKLOAD_FEATURES )
 
-    f4 = (
-
-        f3
-
-        + WORKLOAD_FEATURES
-
-    )
-
-
-    feature_sets = {
-
+    feature_sets = { 
         "F1_v2": f1,
-
         "F2_v2": f2,
-
         "F3_v2": f3,
-
         "F4_v2": f4,
-
     }
 
 

@@ -1,0 +1,26 @@
+{
+    "expected_total_candidates": 43,
+    "expected_references": 24,
+    "expected_new_models": 19,
+    "completed_total_candidates": 43,
+    "verified_references": 24,
+    "completed_new_models": 19,
+    "missing_candidates_count": 0,
+    "missing_candidates": [],
+    "eligible_reduced_models": 17,
+    "all_full_data_runs_complete": true,
+    "validation_mode": "full",
+    "test_data_used": false,
+    "final_features_selected": false,
+    "hyperparameter_tuning_completed": false,
+    "deployment_validated": false,
+    "input_signature": {
+        "selection_sha256": "9d477a1bc0be1b8a62cb87a04af1df710dfbc59591476368d742c501a6a0b46d",
+        "selection_summary_sha256": "f699917b599a02502cf70b603684a41c65cc88f63d0fe48b547950ad9d2d5c9f"
+    },
+    "screening_thresholds_pct": {
+        "mae": 1.0,
+        "rmse": 3.0,
+        "high_latency_mae": 3.0
+    }
+}

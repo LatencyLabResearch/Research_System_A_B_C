@@ -1,0 +1,137 @@
+{
+    "ablation_version": 2,
+    "system": "system_b",
+    "method": "within_experiment",
+    "feature_set": "F2_v2",
+    "model_name": "random_forest",
+    "training_mode": "100000",
+    "full_training_rows": 640396,
+    "sampling_seed": 42,
+    "reference_feature_count": 12,
+    "reference_features": [
+        "endpoint_id",
+        "http_method",
+        "complexity_score",
+        "db_query_count",
+        "payload_size_kb",
+        "cpu_utilization_pct",
+        "memory_usage_mb",
+        "active_connections",
+        "event_loop_lag_ms",
+        "rolling_avg_cpu_5s",
+        "req_per_sec",
+        "instance_count"
+    ],
+    "reference_consistent": true,
+    "requested_applicable_variants": [
+        "A00",
+        "A01",
+        "A02",
+        "A03",
+        "A04",
+        "A05",
+        "A06",
+        "A11",
+        "A12",
+        "A13",
+        "A14",
+        "A15",
+        "A16",
+        "A17",
+        "A18"
+    ],
+    "requested_variant_count": 15,
+    "completed_requested_count": 15,
+    "completed_variants": [
+        "A00",
+        "A01",
+        "A02",
+        "A03",
+        "A04",
+        "A05",
+        "A06",
+        "A11",
+        "A12",
+        "A13",
+        "A14",
+        "A15",
+        "A16",
+        "A17",
+        "A18"
+    ],
+    "missing_requested_variants": [],
+    "skipped_variants": [
+        {
+            "variant": "A07",
+            "reason": "Features are not present in the reference family",
+            "missing_features": [
+                "p99_latency_5s"
+            ]
+        },
+        {
+            "variant": "A08",
+            "reason": "Features are not present in the reference family",
+            "missing_features": [
+                "p95_latency_5s"
+            ]
+        },
+        {
+            "variant": "A09",
+            "reason": "Features are not present in the reference family",
+            "missing_features": [
+                "p95_latency_5s",
+                "p99_latency_5s"
+            ]
+        },
+        {
+            "variant": "A10",
+            "reason": "Features are not present in the reference family",
+            "missing_features": [
+                "rolling_avg_latency_5s",
+                "p95_latency_5s",
+                "p99_latency_5s"
+            ]
+        },
+        {
+            "variant": "A19",
+            "reason": "Features are not present in the reference family",
+            "missing_features": [
+                "rolling_avg_latency_5s"
+            ]
+        }
+    ],
+    "completed_count": 15,
+    "requested_run_complete": true,
+    "all_applicable_variants": [
+        "A00",
+        "A01",
+        "A02",
+        "A03",
+        "A04",
+        "A05",
+        "A06",
+        "A11",
+        "A12",
+        "A13",
+        "A14",
+        "A15",
+        "A16",
+        "A17",
+        "A18"
+    ],
+    "expected_total_variants": 15,
+    "missing_all_variants": [],
+    "all_applicable_variants_complete": true,
+    "validation_mode": "full",
+    "test_data_used": false,
+    "final_features_selected": false,
+    "deployment_validated": false,
+    "lowest_mae_variant": {
+        "variant": "A17",
+        "mae": 130.5655050393166,
+        "rmse": 328.6410972329865,
+        "r2": 0.9679151916021984,
+        "feature_count": 11,
+        "mae_change_pct": -2.0331868478200046
+    }
+}

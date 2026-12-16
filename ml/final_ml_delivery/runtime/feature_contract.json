@@ -1,0 +1,165 @@
+{
+    "contract_version": 1,
+    "configuration": "CU",
+    "model_name": "xgboost",
+    "model_sha256": "d15a490add0d39d3489a9f61861e8adec9c8812e12e8597636314b06d5b250b8",
+    "model_relative_path": "models/combined_ab/unseen_experiments/model.joblib",
+    "feature_order": [
+        "endpoint_id",
+        "http_method",
+        "complexity_score",
+        "db_query_count",
+        "payload_size_kb",
+        "cpu_utilization_pct",
+        "memory_usage_mb",
+        "active_connections",
+        "event_loop_lag_ms",
+        "rolling_avg_cpu_5s",
+        "req_per_sec",
+        "instance_count",
+        "rolling_avg_latency_5s",
+        "p95_latency_5s",
+        "p99_latency_5s"
+    ],
+    "feature_count": 15,
+    "features": [
+        {
+            "feature_name": "endpoint_id",
+            "scope": "request",
+            "data_type": "string",
+            "required": true,
+            "proposed_source": "Canonical endpoint mapping",
+            "verification_required": "Verify exact training category values",
+            "runtime_verified": false
+        },
+        {
+            "feature_name": "http_method",
+            "scope": "request",
+            "data_type": "string",
+            "required": true,
+            "proposed_source": "Incoming HTTP method",
+            "verification_required": "Verify method encoding",
+            "runtime_verified": false
+        },
+        {
+            "feature_name": "complexity_score",
+            "scope": "request",
+            "data_type": "number",
+            "required": true,
+            "proposed_source": "Static endpoint configuration",
+            "verification_required": "Match original endpoint complexity mapping",
+            "runtime_verified": false
+        },
+        {
+            "feature_name": "db_query_count",
+            "scope": "request",
+            "data_type": "number",
+            "required": true,
+            "proposed_source": "Expected database query count",
+            "verification_required": "Verify count is known before execution",
+            "runtime_verified": false
+        },
+        {
+            "feature_name": "payload_size_kb",
+            "scope": "request",
+            "data_type": "number",
+            "required": true,
+            "proposed_source": "Incoming request size",
+            "verification_required": "Match original payload calculation",
+            "runtime_verified": false
+        },
+        {
+            "feature_name": "cpu_utilization_pct",
+            "scope": "instance",
+            "data_type": "number",
+            "required": true,
+            "proposed_source": "Cached instance CPU measurement",
+            "verification_required": "Match CPU normalization and freshness",
+            "runtime_verified": false
+        },
+        {
+            "feature_name": "memory_usage_mb",
+            "scope": "instance",
+            "data_type": "number",
+            "required": true,
+            "proposed_source": "Cached instance memory measurement",
+            "verification_required": "Match original memory units",
+            "runtime_verified": false
+        },
+        {
+            "feature_name": "active_connections",
+            "scope": "instance",
+            "data_type": "number",
+            "required": true,
+            "proposed_source": "Cached active connection count",
+            "verification_required": "Verify current request inclusion semantics",
+            "runtime_verified": false
+        },
+        {
+            "feature_name": "event_loop_lag_ms",
+            "scope": "instance",
+            "data_type": "number",
+            "required": true,
+            "proposed_source": "Cached event loop lag",
+            "verification_required": "Match original measurement method",
+            "runtime_verified": false
+        },
+        {
+            "feature_name": "rolling_avg_cpu_5s",
+            "scope": "instance",
+            "data_type": "number",
+            "required": true,
+            "proposed_source": "Five-second CPU history",
+            "verification_required": "Verify window calculation",
+            "runtime_verified": false
+        },
+        {
+            "feature_name": "req_per_sec",
+            "scope": "instance",
+            "data_type": "number",
+            "required": true,
+            "proposed_source": "Recent request arrival rate",
+            "verification_required": "Verify five-second window and current request",
+            "runtime_verified": false
+        },
+        {
+            "feature_name": "instance_count",
+            "scope": "system",
+            "data_type": "number",
+            "required": true,
+            "proposed_source": "Active instance registry",
+            "verification_required": "Match original active instance definition",
+            "runtime_verified": false
+        },
+        {
+            "feature_name": "rolling_avg_latency_5s",
+            "scope": "instance",
+            "data_type": "number",
+            "required": true,
+            "proposed_source": "Previously completed request latency history",
+            "verification_required": "Verify five-second window and freshness",
+            "runtime_verified": false
+        },
+        {
+            "feature_name": "p95_latency_5s",
+            "scope": "instance",
+            "data_type": "number",
+            "required": true,
+            "proposed_source": "Historical latency percentile",
+            "verification_required": "Match original percentile calculation",
+            "runtime_verified": false
+        },
+        {
+            "feature_name": "p99_latency_5s",
+            "scope": "instance",
+            "data_type": "number",
+            "required": true,
+            "proposed_source": "Historical latency percentile",
+            "verification_required": "Match original percentile calculation",
+            "runtime_verified": false
+        }
+    ],
+    "selection_status": "experimental_only",
+    "runtime_feature_availability_verified": false,
+    "deployment_validated": false
+}

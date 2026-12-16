@@ -1,0 +1,23 @@
+{
+    "verified_configurations": 24,
+    "verified_ablation_results": 412,
+    "training_size": 100000,
+    "screening_eligible_count": 185,
+    "shortlisted_400k_models": 70,
+    "joint_removal_proposals": 70,
+    "thresholds": {
+        "mae_tolerance_pct": 1.0,
+        "rmse_tolerance_pct": 3.0,
+        "high_latency_tolerance_pct": 3.0,
+        "subgroup_tolerance_pct": 1.0,
+        "top_k": 2
+    },
+    "protected_feature": "active_connections",
+    "preserve_at_least_one_cpu_feature": true,
+    "preserve_historical_information_in_unseen_f3": true,
+    "selection_stage": "provisional_feature_screening",
+    "test_data_used": false,
+    "final_features_selected": false,
+    "hyperparameter_tuning_completed": false,
+    "deployment_validated": false
+}

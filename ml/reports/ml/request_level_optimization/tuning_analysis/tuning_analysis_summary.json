@@ -1,0 +1,42 @@
+{
+    "analysis_version": 1,
+    "source_tuning_version": 2,
+    "comparison_models_verified": 108,
+    "baseline_models": 12,
+    "new_tuning_trials": 96,
+    "candidate_groups_verified": 12,
+    "subgroup_records_verified": 72,
+    "subgroup_comparisons": 216,
+    "combined_trials_analyzed": 36,
+    "combined_own_baseline_eligible": 9,
+    "combined_passing_updated_screen": 0,
+    "best_by_algorithm_count": 12,
+    "best_by_configuration_count": 6,
+    "training_size_confirmation_candidates": 12,
+    "candidates_requiring_larger_size_review": 10,
+    "proposed_new_training_runs": 30,
+    "screening_thresholds_pct": {
+        "mae": 1.0,
+        "rmse": 3.0,
+        "high_latency_mae": 3.0
+    },
+    "hyperparameter_tuning_completed": true,
+    "comparison_against_tuned_separate_models_completed": true,
+    "report_verification_completed": true,
+    "independent_model_reverification_completed": false,
+    "training_size_plan_approved": false,
+    "final_training_size_confirmed": false,
+    "final_features_selected": false,
+    "final_model_selected": false,
+    "new_models_trained": 0,
+    "test_data_used": false,
+    "deployment_validated": false,
+    "input_signature": {
+        "tuning_results.csv": "17845ca923ac77df33f3334a83d5b1085087c5c6e9cd1a466ed2fdada6910c1d",
+        "tuning_rankings.csv": "7e6d6c3ee52328a684b56a5882f203a2c3d0a7aa6abd92fd9c8ad5921377cd25",
+        "tuning_subgroup_results.csv": "58594cf4fc61f4850974bde1425a82c2e7768e6dad5619e621f3ff37cd796d45",
+        "selected_tuned_candidates.csv": "b91b34cf5354b9fbb988c998b2a42ba2ca78064f77c2b2d8fffab83d586005f3",
+        "missing_trials.csv": "acdf2e988c2bb47ea33f914d3451833fd1e938d360507af912f20c72dae5dbe7",
+        "tuning_summary.json": "7860d05b52f47c725d8c255bce45d42eb76233fb4dd4fd69110164d94093f0bf"
+    }
+}
