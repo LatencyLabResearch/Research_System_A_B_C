@@ -4,13 +4,13 @@ Research: Decision-Aware Machine Learning Framework for Pre-Execution Latency Pr
 
 ## Status and scope
 
-This is an integration starter, not a completed ML research result. The real model is intentionally absent. No model is trained, altered or invented. `off` mode routes safely, `synthetic` mode emits a clearly labeled fixed test value, and `model` mode requires the ML team's exact artifact, contract and adapter. When missing, the sidecar returns 503 and the gateway continues round-robin over healthy active peers. Scaling holds when fresh predictions are insufficient. No CPU-based scaling fallback is silently substituted.
+This is still an experimental integration, not a validated ML research result. The CU XGBoost artifact is mounted read-only from the ML delivery, but its selection is `experimental_only`, its combined screen failed, and runtime/deployment checks are not verified. Defaults keep inference off and reference-backend mapping disabled. Real-model inference only loads when `C_INFERENCE_MODE=model` and `C_FEATURE_MAPPING_MODE=reference_backend_experimental` are both set. Inference failure continues to fall back to round-robin over healthy active peers; scaling holds without fresh valid predictions. No CPU scaling fallback is substituted.
 
-Source: supplied combined.txt, System B compose, common-http.conf, autoscaler, app routes and metrics. Original Lua source, .env, model, deployed images and Docker runtime were not supplied. The Lua files here are System C-compatible replacements, not edits of the unavailable original Lua. Compare and merge with your actual Lua files before deployment if your repo has additional behavior. The same shared-memory key `active_pool` and POST `/internal/pool` body `{ "pool": [{"id":"instance1","host":"instance1","port":3001}, ...] }` are preserved. Additional internal telemetry, prediction and in-flight endpoints are System C-only.
+The System C configuration and Lua files preserve the local active-pool, telemetry, prediction-window and UDS inference interfaces. The shared backend app change is gated by `RESEARCH_TRUST_GATEWAY_REQUEST_ID=1`, which Compose sets only for System C. System C uses a separately tagged app image so Systems A and B retain their baseline image.
 
 ## Install
 
-Copy the `system-c/` directory into the existing `ml-framework-V3/` root next to `system-b/`, `common/`, and `load-tests/`. Do not replace A/B files. Use the original root `.env`. Copy the desired C values from `config.example.env` to the root `.env` or override using PowerShell `$env:...`. Existing app/database/load balancer images and resource settings are retained. System C adds a sidecar allocation; disclose this resource cost. Do not start A, B, and C concurrently: port 3000 and postgres container name conflict. Stop the relevant running A or B stack first (without `-v` unless you intentionally want to destroy its experiment database).
+Use the existing root `.env`; keep A/B files and images unchanged. System C builds its own app image and adds an inference sidecar allocation. Append only the desired C variables from `config.example.env` or override with PowerShell `$env:...`. Do not start A, B, and C together because gateway and PostgreSQL ports/names conflict. Coordinate any change to an already running research stack before starting C. Preserve database volumes and experiment logs; do not use `down -v`.
 
 From PowerShell in `system-c`:
 
@@ -21,7 +21,7 @@ $env:C_INFERENCE_MODE='off'
 $env:C_ROUTING_ENABLED='0'
 $env:C_SCALING_ENABLED='0'
 docker compose --env-file ../.env config
-docker compose --env-file ../.env build inference autoscaler
+docker compose --env-file ../.env build instance1 instance2 instance3 instance4 instance5 inference autoscaler
 docker compose --env-file ../.env create instance3 instance4 instance5
 docker compose --env-file ../.env up -d --wait postgres instance1 instance2 nginx inference autoscaler
 docker compose --env-file ../.env exec nginx openresty -t
@@ -31,7 +31,7 @@ Invoke-RestMethod http://localhost:3000/api/users/1 -Headers @{'x-system-type'='
 Get-Content decision_logs/requests.jsonl -Tail 5
 ```
 
-The `/lb-health` endpoint checks the gateway process only. The API request verifies backend readiness (the controller must have published health state; retry only if still starting). If the OpenResty image uses `nginx -t` instead of `openresty -t`, use the matching binary. The original images and root .env are required. Use `down -v` only before a deliberately fresh experiment, after preserving logs. It removes the database and shared socket volume; bind-mounted logs remain, so archive/clear those explicitly. Never issue a plain `up` without service names: it would start the standby containers.
+The `/lb-health` endpoint checks the gateway process only. The API request verifies backend readiness (the controller must have published health state; retry only if still starting). If the OpenResty image uses `nginx -t` instead of `openresty -t`, use the matching binary. Never issue a plain `up` without service names: it would start the standby containers.
 
 ## Smoke-test sequence (no ML model)
 
@@ -44,11 +44,15 @@ The `/lb-health` endpoint checks the gateway process only. The API request verif
 
 ## ML handoff
 
-Ask the ML team for: finalized artifact and preprocessing, Python/library versions, exact feature names/order/types/units, categorical handling including system-c/unseen categories, feature source and timestamp semantics, target definition and horizon, valid input/golden examples and expected outputs, SHA-256, and an approved adapter. Use trusted artifacts only (pickle/joblib can execute code). Model must produce one system-level scalar; do not substitute per-instance prediction. If target is a future window average, use the correct horizon and evaluate against that future window, not current request time. If system-level feature meaning differs from backend-local training data, do not silently aggregate or rename. Stop integration until the model team confirms its valid serving contract.
+The delivery metadata identifies `CU__xgboost__T00__100000`: XGBoost, F3_v2, 100,000 training rows, target `response_time_ms`, and the 15 features below. The training configuration has no numeric future horizon; it predicts the arriving request's response duration. Preprocessing is a fitted scikit-learn pipeline: median numeric imputation, most-frequent categorical imputation, one-hot encoding (`handle_unknown=ignore`), then XGBRegressor. The serving adapter verifies and reuses this fitted pipeline; it never fits anything. It obtains categorical vocabularies from the loaded fitted encoder and rejects categories outside those vocabularies.
 
-Copy `inference/bundle/contract.example.json` to `contract.json`, fill it with approved values, copy the actual artifact to the bundle, and implement `adapter.py` based on `adapter.example.py` with `load_model`, `build_features` and `predict_ms`. The adapter is the ML team's serving code and must use the existing preprocessing, not fit it again. Populate `inference/requirements-model.txt` with exact dependency pins and align Python base image. Rebuild sidecar; model mode checks contract and artifact hash, and requires exact feature keys. It does not certify training-serving parity; validate golden examples and unknown category/missing feature behavior. Keep bundle fixed throughout each experimental run.
+There is no ML-approved common aggregation for the nine backend features. The optional experiment pins one `C_REFERENCE_BACKEND_ID` (default `instance1`) and uses all nine values from that single fresh, healthy peer snapshot to build one common row. OpenResty then independently selects the execution peer. This keeps inference to once per eligible request but changes feature meaning: the training row used telemetry from the instance that served that request, while the experimental prediction uses the configured reference instance and the selected execution instance may differ. The model's per-request target and scale thresholds therefore do not become validated system-wide latency estimates. Compare reference IDs and routing outcomes in separate, clearly labeled runs before proposing a research method.
 
-Gateway `features.lua` builds **observations**, not a final feature vector. It contains source-derived endpoint classifications, header labels, raw content length, pool membership, recent `/metrics` readings (CPU, mem, lag, uptime) and gateway in-flight counts. The adapter decides whether these match training features. `k6_vu_id` is deliberately not called concurrent_users because existing scripts send `__VU` (a VU ID). Backend rolling latency, request-rate/error windows, and true concurrency are not currently exposed by `/metrics`; add only the exact required telemetry after feature contract review. Gateway in-flight differs from backend active_connections (which includes the current request and monitoring requests); no fake substitution. Existing `system_type` labels may cause out-of-distribution behavior in C; do not disguise C as A/B without documented model team approval. All actual inference occurs before selection in access phase, not in balancer phase.
+The finalization script marked CU `experimental_only` because it failed both subgroup comparison screens. It allowed at most +1% MAE and +3% RMSE and high-latency MAE versus the reference models. Against same-algorithm references, System A MAE worsened 1.123% and System B high-latency MAE worsened 3.164%. Against the best separate models, System B MAE worsened 3.019%. No combined candidate passed. This label was not set by a measured deployment budget: `MAX_P95_MS` is unset. Separately, the offline single-row pipeline benchmark for CU reports p95 6.850 ms and max 7.555 ms; that does not meet the project's 1 ms objective and is not an end-to-end UDS measurement. Runtime feature availability is separately marked false and deployment validation is false.
+
+The bundle contract deliberately records a null numeric horizon plus an explanation from the training target metadata, and labels the output as an experimental reference-backend conditional estimate. The artifact itself is mounted read-only at `/bundle/model.joblib`; it is not copied or modified. Do not interpret contract scope as model approval.
+
+Gateway `features.lua` still builds **observations**, not a final feature vector. Its collector includes request fields, pool membership, cached nested backend `/metrics` telemetry, and in-flight counts. The reference mapper selects exactly one configured healthy peer snapshot; it never averages or predicts per peer. `k6_vu_id` is deliberately not called concurrent_users because scripts send `__VU` (a VU ID). System C telemetry requests are included by the existing backend collector in active-connection, request-rate, and completed-latency windows, while `requestLogger` excludes `/health` and `/metrics` from CSV rows. This monitoring effect and the backend-local versus reference-local feature difference must be accounted for in comparison runs. Existing `system_type` labels may also be out of distribution in C. All inference remains in the pre-routing access phase, not the balancer phase.
 
 ## Policy defaults (provisional, calibrate on development/validation experiments)
 
@@ -72,7 +76,7 @@ Prediction trend is equal-weight mean of populated one-second bucket means; delt
 
 ## Experimental logging
 
-`decision_logs/requests.jsonl` logs request ID, arrival/prediction timestamps, run/experiment ID, predicted latency, model ID/source, routing policy, selected peer, pool size, reason, inference and timing fields, HTTP status, gateway actual upstream and total times. Times ending `_s` are seconds; `_ms` are milliseconds. `docker compose logs --no-color --no-log-prefix autoscaler` emits JSON events for telemetry, scaling evaluations, start/stop, drains and failures. Existing backend per-instance CSV files are unchanged. k6 summary/raw metrics remain the source for client-observed p50/p95/p99, throughput and error rate across A/B/C. Gateway request IDs are not currently identical to backend UUIDs: do not join by timestamp alone or claim exact per-request backend prediction error. If exact backend-label pairing is needed, agree on a minimal correlation ID change in the common app and use a new shared image version in all systems.
+`decision_logs/requests.jsonl` logs request ID, arrival/prediction timestamps, run/experiment ID, predicted latency, model ID/source, feature mapping mode, reference backend ID, routing policy, selected peer, pool size, reason, inference and timing fields, HTTP status, gateway actual upstream and total times. Times ending `_s` are seconds; `_ms` are milliseconds. Autoscaler logs include telemetry, scaling evaluations, start/stop, drains and failures. System C overwrites incoming IDs with Nginx request IDs and the C-only app environment records those IDs in the existing 29-column CSV; A/B continue generating UUIDs. The evaluator joins only by request ID and reports results by endpoint, experiment, routing policy, mapping mode and reference backend. k6 remains the source for client-observed latency and throughput.
 
 ```powershell
 docker compose --env-file ../.env logs --no-color --no-log-prefix autoscaler | Set-Content -Encoding utf8 decision_logs/scaling.jsonl
@@ -94,7 +98,129 @@ Recommended runs: A static; B reactive; C off (2 fixed, RR); C shadow (model pre
 
 ## Validation performed here
 
-- YAML parse and service/standby/UDS isolation checks.
-- JavaScript syntax, Python syntax, Lua syntax via LuaTeX compiler.
-- Six Node policy tests, six mocked access-phase Lua assertions, and three real local UDS HTTP tests including two requests on a persistent connection and missing model returning 503.
-- No Docker/OpenResty runtime available here; nginx config execution, live Docker scaling, actual model contract/accuracy, latency target and load tests remain unverified. Do not treat the starter as production-ready or final experimental evidence.
+- JavaScript syntax checks and all six Node autoscaler policy tests pass.
+- Python syntax checks pass; four reference-mapping unit tests and prediction output validation pass.
+- Docker Compose configuration validation passes. Docker emitted a local user-config access warning, but the command exited successfully.
+- Three UDS integration tests are skipped because local Python lacks the pinned Uvicorn/h11 runtime. The artifact reference test is skipped because the recorded Python 3.13.3 interpreter is unavailable (the local Python launcher points to a missing path).
+- The model artifact SHA-256 matches the delivery metadata, but local artifact deserialization, fitted-category extraction, and real prediction parity remain unverified. Lua/OpenResty executables and a Docker daemon are unavailable here; image builds, live UDS, scaling, and load tests were not run.
+- The measured ML delivery benchmark has single-row pipeline p95 6.850 ms, so this candidate has not met the below-1-ms research objective. Do not treat experimental shadow output as a completed System C result.
+
+## Integration status and measurement notes
+
+`/metrics` retains its existing `cpu`, `mem`, `eventLoopLagMs`, and `uptime` fields and adds `serving_features` from the existing request collector. Autoscaler probes carry that nested object unchanged into the existing internal telemetry publication; application requests still use only cached telemetry. `/health` and `/metrics` are not excluded by `metricsCollector`, so both contribute to active-connection/request-rate counters and the completed latency window. `requestLogger` excludes them from CSV output. Thus monitoring traffic affects the values reported in serving features, as it does in the existing runtime collector; this change does not alter the historical calculation to hide it. Compare this explicitly with ML training snapshots.
+
+System C overwrites the client-provided `X-Research-Request-ID` with Nginx `$request_id`, returns that ID in the response header, and trusts the valid 32-hex header in the shared application only when `RESEARCH_TRUST_GATEWAY_REQUEST_ID=1`. System A/B keep generated UUIDs. This enables exact request-ID joins without changing the 29-column CSV schema.
+
+Run prediction evaluation after a model-approved run has produced matching IDs:
+
+```powershell
+python tools/evaluate_predictions.py decision_logs/requests.jsonl experiment_logs/raw/request-instance-1.csv experiment_logs/raw/request-instance-2.csv --target-column response_time_ms
+```
+
+The evaluator excludes synthetic predictions, requires unique IDs on both sides, reports duplicates and unmatched records, and measures against backend middleware `response_time_ms`. It does not use gateway upstream duration or k6 client latency. The XGBoost delivery metadata identifies CU / unseen experiments / F3_v2 / 100,000 training rows and the 15-feature order in `ml/final_ml_delivery/runtime/feature_contract.json`; however, selection status is `experimental_only`, the combined screen failed, and runtime feature availability/deployment remain unverified. The reported test MAE/RMSE/R² do not validate System C serving. The checked-in contract and mapper are expressly for a reference-backend experiment; no approved system aggregation exists for CPU, connections, rate, or historical latency features. Do not describe this conditional estimate as system-wide latency or a final research method.
+
+## PowerShell deployment and verification sequence
+
+Commands below are run from the repository root unless noted. They do not start any workload or change the root `.env` automatically. Preserve existing `.env` values and append/adjust only the System C variables for each mode. Do not run A/B and C together because they share the gateway and PostgreSQL ports/names.
+
+```powershell
+Set-Location system-c
+New-Item -ItemType Directory -Force experiment_logs, decision_logs | Out-Null
+# Keep the safe defaults for baseline telemetry verification.
+$env:C_INFERENCE_MODE = 'off'
+$env:C_ROUTING_ENABLED = '0'
+$env:C_SCALING_ENABLED = '0'
+$env:C_APP_IMAGE = 'research-common-app:system-c-telemetry-v1'
+# 1-5. Validate configuration and build only the System C app, inference, and controller images.
+docker compose --env-file ../.env config --quiet
+docker compose --env-file ../.env build instance1 instance2 instance3 instance4 instance5 inference autoscaler
+# 6. Create standby containers without starting them.
+docker compose --env-file ../.env create instance3 instance4 instance5
+# 7. Start base pool and System C services. Existing running stacks must be stopped manually first.
+docker compose --env-file ../.env up -d --wait postgres instance1 instance2 nginx inference autoscaler
+# 8. Check exposed metrics and cached telemetry/controller events.
+Invoke-RestMethod http://localhost:3000/metrics | ConvertTo-Json -Depth 6
+docker compose --env-file ../.env logs --tail 50 autoscaler
+# 9. With inference off, confirm the sidecar reports disabled; the frozen artifact is mounted read-only for optional experimental use.
+docker compose --env-file ../.env logs inference
+# 10. After pinned-runtime reference tests pass and the research team approves the experimental mapping, enable shadow mode.
+$env:C_INFERENCE_MODE = 'model'; $env:C_ROUTING_ENABLED = '0'; $env:C_SCALING_ENABLED = '0'
+docker compose --env-file ../.env up -d --force-recreate nginx inference autoscaler
+# 11. Send an eligible API request and inspect real-model records only after MODEL_READY appears.
+Invoke-RestMethod http://localhost:3000/api/users/1 -Headers @{'x-experiment-id'='C-shadow-check'}
+Get-Content decision_logs/requests.jsonl -Tail 10
+# 12. Compare response ID with gateway log and backend CSV using the same 32-hex ID.
+$response = Invoke-WebRequest http://localhost:3000/api/users/1 -Headers @{'x-experiment-id'='C-id-check'}
+$response.Headers['X-Research-Request-ID']
+Select-String -Path decision_logs/requests.jsonl, experiment_logs/raw/request-instance-*.csv -Pattern $response.Headers['X-Research-Request-ID']
+# 13. Existing overhead analysis (after requests):
+python tools/analyze_decisions.py decision_logs/requests.jsonl --run-id dev-001
+# Predicted-versus-actual (after real model traffic and CSV rows exist):
+python tools/evaluate_predictions.py decision_logs/requests.jsonl experiment_logs/raw/request-instance-1.csv experiment_logs/raw/request-instance-2.csv
+# 14. Adaptive routing only; requires approved model and real predictions.
+$env:C_INFERENCE_MODE = 'model'; $env:C_ROUTING_ENABLED = '1'; $env:C_SCALING_ENABLED = '0'
+docker compose --env-file ../.env up -d --force-recreate nginx inference autoscaler
+# 15. Predictive scaling only; requires approved model and fresh prediction volume.
+$env:C_INFERENCE_MODE = 'model'; $env:C_ROUTING_ENABLED = '0'; $env:C_SCALING_ENABLED = '1'
+docker compose --env-file ../.env up -d --force-recreate nginx inference autoscaler
+# 16. Complete System C; requires the same approved model and validated contract.
+$env:C_INFERENCE_MODE = 'model'; $env:C_ROUTING_ENABLED = '1'; $env:C_SCALING_ENABLED = '1'
+docker compose --env-file ../.env up -d --force-recreate nginx inference autoscaler
+```
+
+For experimental shadow mode, add these settings before recreating the services in step 10; keep both intervention switches off:
+
+```powershell
+$env:C_INFERENCE_MODE = 'model'
+$env:C_FEATURE_MAPPING_MODE = 'reference_backend_experimental'
+$env:C_REFERENCE_BACKEND_ID = 'instance1'
+$env:C_ROUTING_ENABLED = '0'
+$env:C_SCALING_ENABLED = '0'
+```
+
+The inference log must show `MODEL_READY`; request decisions must include `feature_mapping_mode=reference_backend_experimental` and `reference_backend_id=instance1`. A missing, unhealthy, stale, or unknown reference input returns an inference failure and preserves round-robin fallback. The four intervention combinations remain `0/0`, `1/0`, `0/1`, and `1/1` for routing/scaling. Do not enable scaling or adaptive routing until the reference-mapping experiment and model parity checks have been reviewed by the research team. Synthetic mode remains a plumbing test only. Neither the offline benchmark nor this experimental mapping establishes the below-1-ms requirement; measure live UDS and full pre-route timing, including failures and timeouts.
+
+## Runtime verification commands
+
+Run these manually only when System C may use the gateway and database. They are instructions; no containers are started by the integration work.
+
+```powershell
+# Image and Compose checks after building the images in the sequence above.
+docker compose --env-file ../.env config --quiet
+docker compose --env-file ../.env images
+docker image inspect $env:C_APP_IMAGE --format '{{.Id}}'
+
+# Backend telemetry and round-robin while inference stays off.
+Invoke-RestMethod http://localhost:3000/metrics | ConvertTo-Json -Depth 6
+1..8 | ForEach-Object { Invoke-RestMethod http://localhost:3000/api/users/1 | Out-Null }
+Get-Content decision_logs/requests.jsonl -Tail 8
+
+# UDS health exchange inside the sidecar; inference is not exposed over TCP.
+docker compose --env-file ../.env exec inference python -c "import socket; s=socket.socket(socket.AF_UNIX); s.settimeout(2); s.connect('/run/ml/predict.sock'); s.sendall(b'GET /health HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n'); print(s.recv(4096).decode()); s.close()"
+
+# Exact request ID in the gateway response, JSONL decision log, and backend CSV.
+$response = Invoke-WebRequest http://localhost:3000/api/users/1 -Headers @{'x-experiment-id'='C-id-check'}
+$requestId = $response.Headers['X-Research-Request-ID']
+Select-String -Path decision_logs/requests.jsonl, experiment_logs/raw/request-instance-*.csv -Pattern $requestId
+
+# Artifact load, fitted category extraction, single-row prediction and pipeline parity.
+# Run from an activated Python 3.13.3 environment with the exact pinned ML packages.
+py -3.13 -m unittest system-c.tests.model_reference_test -v
+
+# After the model reference test passes, explicitly opt into shadow inference only.
+$env:C_INFERENCE_MODE = 'model'
+$env:C_FEATURE_MAPPING_MODE = 'reference_backend_experimental'
+$env:C_REFERENCE_BACKEND_ID = 'instance1'
+$env:C_ROUTING_ENABLED = '0'
+$env:C_SCALING_ENABLED = '0'
+docker compose --env-file ../.env up -d --force-recreate inference nginx autoscaler
+docker compose --env-file ../.env logs --tail 50 inference | Select-String 'MODEL_READY|CATEGORICAL_VOCABULARY|MODEL_UNAVAILABLE|MODEL_DISABLED'
+Invoke-RestMethod http://localhost:3000/api/users/1 -Headers @{'x-experiment-id'='C-reference-shadow'}
+Select-String -Path decision_logs/requests.jsonl -Pattern 'reference_backend_experimental'
+
+# Overhead and matched prediction-versus-backend-response evaluation.
+python tools/analyze_decisions.py decision_logs/requests.jsonl --run-id C-dev-001
+python tools/evaluate_predictions.py decision_logs/requests.jsonl experiment_logs/raw/request-instance-1.csv experiment_logs/raw/request-instance-2.csv --target-column response_time_ms
+```
+
+The parity test checks the adapter against the same fitted pipeline's `predict` result with the ML evaluation's nonnegative postprocessing. It does not validate the reference-backend experiment as a system-level estimate. Keep scaling and adaptive routing off until the research team reviews reference-ID, accuracy, and overhead results.

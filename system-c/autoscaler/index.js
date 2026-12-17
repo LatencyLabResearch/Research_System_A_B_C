@@ -7,6 +7,8 @@ const project=env('COMPOSE_PROJECT_NAME','system-c');
 const poolURL=env('NGINX_POOL_URL','http://nginx:3100/internal/pool');
 const root=new URL(poolURL).origin;
 const mode=env('C_INFERENCE_MODE','off');
+const featureMappingMode=env('C_FEATURE_MAPPING_MODE','disabled');
+const referenceBackendId=env('C_REFERENCE_BACKEND_ID','instance1');
 const enabled=env('C_SCALING_ENABLED','0')==='1' && ['model','synthetic'].includes(mode);
 const config={upMs:num('C_SCALE_UP_MS',400),downMs:num('C_SCALE_DOWN_MS',150),windowSeconds:num('C_WINDOW_SECONDS',10),
   upHoldMs:num('C_UP_HOLD_MS',10000),downHoldMs:num('C_DOWN_HOLD_MS',30000),cooldownMs:num('C_COOLDOWN_MS',30000),minSamples:num('C_MIN_SAMPLES',20)};
@@ -15,7 +17,9 @@ const docker=new Docker({socketPath:'/var/run/docker.sock'});
 const peers=Array.from({length:5},(_,i)=>({id:`instance${i+1}`,host:`instance${i+1}`,port:3001+i}));
 const base=peers.slice(0,2);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const log=(event,details={})=>console.log(JSON.stringify({ts:new Date().toISOString(),event,mode,run_id:env('C_RUN_ID','dev'),...details}));
+const log=(event,details={})=>console.log(JSON.stringify({ts:new Date().toISOString(),event,mode,
+  feature_mapping_mode:featureMappingMode,reference_backend_id:referenceBackendId,
+  run_id:env('C_RUN_ID','dev'),...details}));
 let pool=[...base], telemetry={};
 let monitorBusy=false;
 const state={highSince:null,lowSince:null,lastChange:Date.now()};
@@ -39,7 +43,8 @@ async function probe(p) {
     await getJSON(`${url}/health`,{},750);
     let m={};
     try {m=await getJSON(`${url}/metrics`,{},750);} catch {}
-    return {healthy:true,ip:address,observed_at_ms:Date.now(),cpu:m.cpu,mem:m.mem,event_loop_lag_ms:m.eventLoopLagMs,uptime:m.uptime};
+    return {healthy:true,ip:address,observed_at_ms:Date.now(),cpu:m.cpu,mem:m.mem,event_loop_lag_ms:m.eventLoopLagMs,uptime:m.uptime,
+      serving_features:m.serving_features??null};
   } catch {return {healthy:false,observed_at_ms:Date.now()};}
 }
 async function monitor() {

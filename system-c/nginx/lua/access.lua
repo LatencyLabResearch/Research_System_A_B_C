@@ -28,11 +28,17 @@ if context then
             local elapsed=clock.ms()-begin
             d:incr('pending',-1); ngx.ctx.pending=false
             ngx.var.c_rpc=string.format('%.6f',elapsed)
-            if ok and res and res.source==mode and finite(res.predicted_latency_ms) and finite(res.inference_ms)
+            local mapping_valid = res and (
+                (mode=='model' and res.mapping_mode=='reference_backend_experimental'
+                    and type(res.reference_backend_id)=='string'
+                    and res.reference_backend_id:match('^instance[1-5]$'))
+                or (mode=='synthetic' and res.mapping_mode=='synthetic'))
+            if ok and res and res.source==mode and mapping_valid and finite(res.predicted_latency_ms) and finite(res.inference_ms)
                 and finite(res.feature_build_ms) and finite(res.server_ms) and type(res.model_id)=='string' then
                 prediction=res.predicted_latency_ms
                 ngx.var.c_pred_at=tostring(ngx.now()*1000)
                 ngx.var.c_prediction=tostring(prediction); ngx.var.c_source=res.source; ngx.var.c_model=res.model_id
+                ngx.var.c_mapping=res.mapping_mode; ngx.var.c_reference=res.reference_backend_id or ''
                 ngx.var.c_inference=tostring(res.inference_ms); ngx.var.c_features=tostring(res.feature_build_ms)
                 ngx.var.c_server=tostring(res.server_ms)
                 ngx.var.c_residual=string.format('%.6f',elapsed-res.server_ms)

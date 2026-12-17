@@ -5,10 +5,13 @@ import json
 import math
 import os
 from pathlib import Path
+import sys
 import time
 
-BUNDLE = Path('/bundle')
+BUNDLE = Path(os.getenv('C_MODEL_BUNDLE', '/bundle')).resolve()
 MODE = os.getenv('C_INFERENCE_MODE', 'off')
+FEATURE_MAPPING_MODE = os.getenv('C_FEATURE_MAPPING_MODE', 'disabled')
+REFERENCE_BACKEND_ID = os.getenv('C_REFERENCE_BACKEND_ID', 'instance1')
 ADAPTER = MODEL = CONTRACT = None
 LOAD_ERROR = None
 
@@ -23,11 +26,17 @@ def finite_ms(value):
 def load_bundle(path):
     contract = json.loads((path / 'contract.json').read_text())
     names = contract['feature_names']
-    if (contract['scope'] != 'system' or contract['unit'] != 'ms'
+    if (contract['scope'] != 'reference_backend_conditional_request_estimate_experimental'
+            or contract.get('feature_mapping_mode') != 'reference_backend_experimental'
+            or FEATURE_MAPPING_MODE != contract.get('feature_mapping_mode')
+            or contract['unit'] != 'ms'
             or not contract['model_id'] or not contract['target_definition']
-            or type(contract['prediction_horizon_ms']) not in (int, float)
-            or not math.isfinite(contract['prediction_horizon_ms'])
-            or contract['prediction_horizon_ms'] < 0
+            or (contract['prediction_horizon_ms'] is None
+                and not contract.get('prediction_horizon_status'))
+            or (contract['prediction_horizon_ms'] is not None
+                and (type(contract['prediction_horizon_ms']) not in (int, float)
+                     or not math.isfinite(contract['prediction_horizon_ms'])
+                     or contract['prediction_horizon_ms'] < 0))
             or not isinstance(names, list) or not names
             or not all(isinstance(x, str) and x for x in names)
             or len(names) != len(set(names))):
@@ -39,6 +48,7 @@ def load_bundle(path):
         digest = hashlib.file_digest(f, 'sha256').hexdigest()
     if digest != contract['artifact_sha256']:
         raise ValueError('artifact checksum mismatch')
+    sys.path.insert(0, str(path.resolve()))
     spec = importlib.util.spec_from_file_location('approved_adapter', path / 'adapter.py')
     adapter = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(adapter)
@@ -49,9 +59,15 @@ def load_bundle(path):
 def initialize():
     global ADAPTER, MODEL, CONTRACT, LOAD_ERROR
     if MODE == 'model':
+        if FEATURE_MAPPING_MODE != 'reference_backend_experimental':
+            LOAD_ERROR = 'experimental_mapping_disabled'
+            print('MODEL_DISABLED', LOAD_ERROR, flush=True)
+            return
         try:
             ADAPTER, MODEL, CONTRACT = load_bundle(BUNDLE)
-            print('MODEL_READY', CONTRACT['model_id'], flush=True)
+            print('MODEL_READY', CONTRACT['model_id'],
+                  'CATEGORICAL_VOCABULARY',
+                  json.dumps(CONTRACT['_categorical_vocabulary'], sort_keys=True), flush=True)
         except Exception as exc:
             LOAD_ERROR = type(exc).__name__
             print('MODEL_UNAVAILABLE', repr(exc), flush=True)
@@ -64,7 +80,8 @@ def prediction(context):
     if MODE == 'synthetic':
         value = finite_ms(os.getenv('C_SYNTHETIC_MS', '450'))
         return dict(predicted_latency_ms=value, source='synthetic', model_id='SYNTHETIC_NOT_ML',
-                    feature_build_ms=0.0, inference_ms=0.0)
+                    feature_build_ms=0.0, inference_ms=0.0,
+                    mapping_mode='synthetic', reference_backend_id='')
     if MODE != 'model' or ADAPTER is None:
         raise RuntimeError('model unavailable')
     features = ADAPTER.build_features(context, CONTRACT)
@@ -77,7 +94,9 @@ def prediction(context):
     value = finite_ms(result)
     end = time.perf_counter_ns()
     return dict(predicted_latency_ms=value, source='model', model_id=CONTRACT['model_id'],
-                feature_build_ms=(built-start)/1e6, inference_ms=(end-built)/1e6)
+                feature_build_ms=(built-start)/1e6, inference_ms=(end-built)/1e6,
+                mapping_mode=CONTRACT['feature_mapping_mode'],
+                reference_backend_id=REFERENCE_BACKEND_ID)
 
 
 async def app(scope, receive, send):
@@ -97,7 +116,8 @@ async def app(scope, receive, send):
     if scope['path'] == '/health' and scope['method'] == 'GET':
         ready = MODE == 'synthetic' or (MODE == 'model' and ADAPTER is not None)
         status = 200 if ready else 503
-        result = {'ready':ready, 'mode':MODE, 'error':LOAD_ERROR}
+        result = {'ready':ready, 'mode':MODE, 'feature_mapping_mode':FEATURE_MAPPING_MODE,
+                  'reference_backend_id':REFERENCE_BACKEND_ID, 'error':LOAD_ERROR}
     elif scope['path'] != '/predict' or scope['method'] != 'POST':
         status, result = 404, {'error':'not_found'}
     else:

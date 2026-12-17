@@ -1,6 +1,8 @@
-import json, os, pathlib, socket, subprocess, sys, tempfile, time, unittest
+import importlib.util, json, os, pathlib, socket, subprocess, sys, tempfile, time, unittest
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 
+@unittest.skipUnless(importlib.util.find_spec('uvicorn') and importlib.util.find_spec('h11'),
+                     'UDS integration tests require the pinned inference runtime dependencies')
 class UdsTests(unittest.TestCase):
     def check_mode(self,mode,expected):
         with tempfile.TemporaryDirectory() as tmp:
