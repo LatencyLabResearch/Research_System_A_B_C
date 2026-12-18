@@ -144,6 +144,7 @@ services:
       NGINX_POOL_URL: http://nginx:3100/internal/pool
       C_SCALING_ENABLED: ${C_SCALING_ENABLED:-0}
       C_INFERENCE_MODE: ${C_INFERENCE_MODE:-off}
+      C_MODEL_VARIANT: ${C_MODEL_VARIANT:-CU}
       C_FEATURE_MAPPING_MODE: ${C_FEATURE_MAPPING_MODE:-disabled}
       C_REFERENCE_BACKEND_ID: ${C_REFERENCE_BACKEND_ID:-instance1}
       C_SCALE_UP_MS: ${C_SCALE_UP_MS:-400}
@@ -167,6 +168,7 @@ services:
     environment:
       C_RUN_ID: ${C_RUN_ID:-dev}
       C_INFERENCE_MODE: ${C_INFERENCE_MODE:-off}
+      C_MODEL_VARIANT: ${C_MODEL_VARIANT:-CU}
       C_SYNTHETIC_MS: ${C_SYNTHETIC_MS:-450}
       C_FEATURE_MAPPING_MODE: ${C_FEATURE_MAPPING_MODE:-disabled}
       C_REFERENCE_BACKEND_ID: ${C_REFERENCE_BACKEND_ID:-instance1}
@@ -190,9 +192,11 @@ services:
     volumes:
       - inference_socket:/run/ml
       - ./inference/bundle/contract.json:/bundle/contract.json:ro
+      - ./inference/bundle/contract.cw.json:/bundle/contract.cw.json:ro
       - ./inference/bundle/adapter.py:/bundle/adapter.py:ro
       - ./inference/bundle/feature_mapping.py:/bundle/feature_mapping.py:ro
       - ../ml/final_ml_delivery/models/combined_ab/unseen_experiments/model.joblib:/bundle/model.joblib:ro
+      - ../ml/final_ml_delivery/models/combined_ab/within_experiment/model.joblib:/bundle/model-cw.joblib:ro
     cpus: ${C_INFERENCE_CPUS:-0.5}
     mem_limit: ${C_INFERENCE_MEM:-512m}
     restart: unless-stopped

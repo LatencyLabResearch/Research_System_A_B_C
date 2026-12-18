@@ -32,6 +32,14 @@ SUPPORTED = (
 )
 TOLERANCE_ABS = 1e-9
 TOLERANCE_REL = 1e-7
+MODEL_IDENTITIES = {
+    "CU": {"model_variant":"CU", "model_id":"CU__xgboost__T00__100000",
+           "artifact_sha256":"d15a490add0d39d3489a9f61861e8adec9c8812e12e8597636314b06d5b250b8",
+           "feature_count":15},
+    "CW": {"model_variant":"CW", "model_id":"CW__xgboost__T00__400000",
+           "artifact_sha256":"99531b48308e63bf0082771235365cb740696bec4c8ee00c97ba2c308719b89d",
+           "feature_count":12},
+}
 
 
 def percentile(values, p):
@@ -117,8 +125,10 @@ def representative_rows(contract):
     """Mapped valid rows across all endpoints and mapper boundary cases."""
     vocab = contract.get("_categorical_vocabulary", {})
     for endpoint, method in SUPPORTED:
-        if endpoint not in vocab.get("endpoint_id", []) or method not in vocab.get("http_method", []):
-            raise ValueError(f"required endpoint/method is absent from fitted vocabulary: {endpoint}")
+        if endpoint not in vocab.get("endpoint_id", []):
+            raise ValueError(f"required endpoint is absent from fitted vocabulary: {endpoint}")
+        if "http_method" in contract["feature_names"] and method not in vocab.get("http_method", []):
+            raise ValueError(f"required method is absent from fitted vocabulary: {method}")
     numeric_cases = (
         (0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1),
         (0.001, 100.0, 0.0, 0.0, 0.0, 0.0, 2),
@@ -176,8 +186,17 @@ def expanded_rows(contract, count=256):
 
 def model_benchmark(args):
     bundle = Path(args.bundle).resolve()
-    contract = json.loads((bundle / "contract.json").read_text(encoding="utf-8"))
-    artifact = Path(args.artifact).resolve() if args.artifact else (bundle / contract["artifact"]).resolve()
+    contract_name, artifact_name = {"CU":("contract.json", "model.joblib"),
+                                    "CW":("contract.cw.json", "model-cw.joblib")}[args.variant]
+    contract = json.loads((bundle / contract_name).read_text(encoding="utf-8"))
+    artifact = Path(args.artifact).resolve() if args.artifact else (bundle / artifact_name).resolve()
+    expected_identity = MODEL_IDENTITIES[args.variant]
+    if (contract.get("configuration") != args.variant
+            or contract.get("model_id") != expected_identity["model_id"]
+            or contract.get("artifact_sha256") != expected_identity["artifact_sha256"]
+            or contract.get("selection_status") != "experimental_only"
+            or len(contract.get("feature_names", [])) != expected_identity["feature_count"]):
+        raise ValueError("selected model variant does not match its runtime contract")
     if not artifact.is_file():
         raise FileNotFoundError(f"model artifact is missing: {artifact}")
     with artifact.open("rb") as stream:
@@ -244,7 +263,8 @@ def model_benchmark(args):
             except Exception as exc:
                 optimizer_parity = {"passed":False, "error":repr(exc)}
 
-        output = {"mode": "model_only", "model_id": contract["model_id"],
+        output = {"mode": "model_only", "model_variant":args.variant,
+                  "model_id": contract["model_id"],
                   "selection_status": contract["selection_status"],
                   "artifact_sha256": digest, "feature_count": len(contract["feature_names"]),
                   "input_rows": len(rows), "warmup_per_path": args.warmup,
@@ -416,6 +436,7 @@ def decision_log_stages(path, experiment_id):
               "queue_wait_ms", "server_ms", "response_construction_ms",
               "response_serialization_ms", "server_processing_ms", "rpc_ms", "pre_route_ms")
     samples = []
+    identities = Counter()
     with Path(path).open(encoding="utf-8-sig") as stream:
         for line in stream:
             if not line.strip():
@@ -423,6 +444,10 @@ def decision_log_stages(path, experiment_id):
             row = json.loads(line)
             if row.get("experiment_id") != experiment_id:
                 continue
+            identity = (row.get("model_variant"), row.get("model_id"),
+                        row.get("artifact_sha256"))
+            if identity[1]:
+                identities[identity] += 1
             sample = {}
             for name in fields:
                 try:
@@ -432,7 +457,10 @@ def decision_log_stages(path, experiment_id):
                 except (TypeError, ValueError):
                     pass
             samples.append(sample)
-    return {"rows": len(samples), "stages": stage_distributions(samples)}
+    return {"rows": len(samples), "stages": stage_distributions(samples),
+            "model_identities":[{"model_variant":key[0], "model_id":key[1],
+                                 "artifact_sha256":key[2], "count":count}
+                                for key,count in identities.items()]}
 
 
 def service_benchmark(args):
@@ -454,9 +482,23 @@ def service_benchmark(args):
     statuses = Counter(str(result[0]) if result[0] is not None else "client_error" for result in results)
     latencies = [result[1] for result in results]
     output = {"mode": args.mode, "requests": args.requests,
+              "model_variant":args.variant,
+              "expected_model_identity":MODEL_IDENTITIES[args.variant],
               "concurrency": args.concurrency, "timeout_s": args.timeout,
               "statuses": dict(statuses), "latency": distribution(latencies, elapsed)}
     if args.mode == "uds":
+        identities = Counter(
+            (body.get("model_variant"), body.get("model_id"), body.get("artifact_sha256"),
+             body.get("feature_count"))
+            for status, _, body in results if status == 200 and isinstance(body, dict))
+        output["prediction_model_identities"] = [
+            {"model_variant":key[0], "model_id":key[1], "artifact_sha256":key[2],
+             "feature_count":key[3], "count":count} for key,count in identities.items()]
+        expected = MODEL_IDENTITIES[args.variant]
+        output["model_identity_mismatches"] = sum(
+            count for key,count in identities.items()
+            if key != (expected["model_variant"], expected["model_id"],
+                       expected["artifact_sha256"], expected["feature_count"]))
         output["response_stages"] = stage_distributions(
             [result[2] for result in results if isinstance(result[2], dict)])
         output["errors"] = [result[2] for result in results if result[0] != 200]
@@ -464,7 +506,14 @@ def service_benchmark(args):
         output["client_errors"] = [result[2] for result in results if result[2]]
         if args.decision_log:
             time.sleep(1.1)  # allow Nginx's configured access-log flush interval
-            output["gateway_log_stages"] = decision_log_stages(args.decision_log, args.experiment_id)
+            gateway = decision_log_stages(args.decision_log, args.experiment_id)
+            expected = MODEL_IDENTITIES[args.variant]
+            gateway["model_identity_mismatches"] = sum(
+                item["count"] for item in gateway["model_identities"]
+                if (item["model_variant"], item["model_id"], item["artifact_sha256"])
+                != (expected["model_variant"], expected["model_id"],
+                    expected["artifact_sha256"]))
+            output["gateway_log_stages"] = gateway
     return output
 
 
@@ -473,6 +522,8 @@ def main():
     parser.add_argument("--mode", choices=("model", "uds", "http"), required=True)
     parser.add_argument("--bundle", default=os.getenv("C_MODEL_BUNDLE", "/bundle"))
     parser.add_argument("--artifact")
+    parser.add_argument("--variant", choices=("CU", "CW"),
+                        default=os.getenv("C_MODEL_VARIANT", "CU"))
     parser.add_argument("--threads", type=int, choices=(1, 2), default=None,
                         help="optional in-memory estimator n_jobs override")
     parser.add_argument("--native-threads", type=int, choices=(1, 2), default=None,

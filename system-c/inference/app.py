@@ -23,6 +23,7 @@ MAX_CONCURRENCY = None
 QUEUE_CAPACITY = None
 COORDINATOR = None
 REQUESTED_IMPLEMENTATION = os.getenv('C_INFERENCE_IMPLEMENTATION', 'pipeline')
+MODEL_VARIANT = os.getenv('C_MODEL_VARIANT', 'CU')
 EFFECTIVE_IMPLEMENTATION = 'pipeline'
 SINGLE_ROW_PREPROCESSOR = None
 IMPLEMENTATION_FALLBACK_REASON = None
@@ -159,6 +160,9 @@ def request_budget(scope):
 
 
 def runtime_config():
+    variant = os.getenv('C_MODEL_VARIANT', 'CU')
+    if variant not in ('CU', 'CW'):
+        raise ValueError('C_MODEL_VARIANT must be CU or CW')
     mode = os.getenv('C_INFERENCE_MODE', 'off')
     mapping = os.getenv('C_FEATURE_MAPPING_MODE', 'disabled')
     if mode not in ('off', 'model', 'synthetic'):
@@ -221,14 +225,39 @@ def finite_ms(value):
     return result
 
 
+def bundle_selection(variant):
+    if variant not in ('CU', 'CW'):
+        raise ValueError('C_MODEL_VARIANT must be CU or CW')
+    return {
+        'CU': ('contract.json', 'model.joblib', 'CU__xgboost__T00__100000',
+               'd15a490add0d39d3489a9f61861e8adec9c8812e12e8597636314b06d5b250b8'),
+        'CW': ('contract.cw.json', 'model-cw.joblib', 'CW__xgboost__T00__400000',
+               '99531b48308e63bf0082771235365cb740696bec4c8ee00c97ba2c308719b89d'),
+    }[variant]
+
+
+def validate_contract_identity(contract, variant):
+    contract_name, artifact_name, expected_id, expected_sha = bundle_selection(variant)
+    if (contract.get('configuration') != variant or contract.get('model_id') != expected_id
+            or contract.get('artifact_sha256') != expected_sha
+            or contract.get('selection_status') != 'experimental_only'):
+        raise ValueError('model variant and runtime contract identity mismatch')
+    expected_count = 15 if variant == 'CU' else 12
+    if len(contract.get('feature_names', [])) != expected_count:
+        raise ValueError('model variant and runtime contract feature count mismatch')
+    return contract_name, artifact_name
+
 def load_bundle(path):
-    contract = json.loads((path / 'contract.json').read_text())
+    variant = os.getenv('C_MODEL_VARIANT', 'CU')
+    contract_name, artifact_name, expected_id, expected_sha = bundle_selection(variant)
+    contract = json.loads((path / contract_name).read_text())
+    validate_contract_identity(contract, variant)
     names = contract['feature_names']
     if (contract['scope'] != 'reference_backend_conditional_request_estimate_experimental'
             or contract.get('feature_mapping_mode') != 'reference_backend_experimental'
             or FEATURE_MAPPING_MODE != contract.get('feature_mapping_mode')
             or contract['unit'] != 'ms'
-            or not contract['model_id'] or not contract['target_definition']
+            or not contract['target_definition']
             or (contract['prediction_horizon_ms'] is None
                 and not contract.get('prediction_horizon_status'))
             or (contract['prediction_horizon_ms'] is not None
@@ -239,7 +268,7 @@ def load_bundle(path):
             or not all(isinstance(x, str) and x for x in names)
             or len(names) != len(set(names))):
         raise ValueError('invalid model contract')
-    artifact = (path / contract['artifact']).resolve()
+    artifact = (path / artifact_name).resolve()
     if not artifact.is_relative_to(path.resolve()):
         raise ValueError('artifact outside bundle')
     with artifact.open('rb') as f:
@@ -266,9 +295,13 @@ def initialize():
             return
         try:
             ADAPTER, MODEL, CONTRACT = load_bundle(BUNDLE)
-            print('MODEL_READY', CONTRACT['model_id'],
-                  'CATEGORICAL_VOCABULARY',
-                  json.dumps(CONTRACT['_categorical_vocabulary'], sort_keys=True), flush=True)
+            print('MODEL_READY', json.dumps({
+                'variant':MODEL_VARIANT, 'model_id':CONTRACT['model_id'],
+                'artifact_sha256':CONTRACT['artifact_sha256'],
+                'feature_count':len(CONTRACT['feature_names']),
+                'selection_status':CONTRACT['selection_status'],
+                'categorical_vocabulary':CONTRACT['_categorical_vocabulary'],
+            }, sort_keys=True), flush=True)
             estimator = MODEL.named_steps['model']
             try:
                 from threadpoolctl import threadpool_info
@@ -356,6 +389,9 @@ def prediction(context):
             raise InferenceInternalError('pipeline_transform_or_prediction', exc) from exc
     try:
         result = dict(predicted_latency_ms=value, source='model', model_id=CONTRACT['model_id'],
+                      model_variant=CONTRACT.get('configuration', MODEL_VARIANT),
+                      artifact_sha256=CONTRACT.get('artifact_sha256'),
+                      feature_count=len(CONTRACT.get('feature_names', [])),
                       feature_build_ms=feature_mapping_ms+feature_validation_ms,
                       feature_mapping_ms=feature_mapping_ms,
                       feature_validation_ms=feature_validation_ms,
@@ -392,6 +428,7 @@ async def app(scope, receive, send):
                     COORDINATOR = InferenceQueue(EXECUTOR, QUEUE_CAPACITY)
                     print('INFERENCE_CONFIG', json.dumps({
                         'mode': mode, 'feature_mapping_mode': mapping,
+                        'model_variant': os.getenv('C_MODEL_VARIANT', 'CU'),
                         'workers': WORKERS, 'max_concurrency_per_worker': MAX_CONCURRENCY,
                         'queue_capacity_per_worker': QUEUE_CAPACITY,
                         'inference_implementation_requested': REQUESTED_IMPLEMENTATION,
@@ -405,6 +442,10 @@ async def app(scope, receive, send):
                     }, sort_keys=True), flush=True)
                     initialize()
                     print('INFERENCE_IMPLEMENTATION', json.dumps({
+                        'model_variant':MODEL_VARIANT,
+                        'model_id':CONTRACT.get('model_id') if CONTRACT else None,
+                        'artifact_sha256':CONTRACT.get('artifact_sha256') if CONTRACT else None,
+                        'feature_count':len(CONTRACT.get('feature_names', [])) if CONTRACT else None,
                         'requested':REQUESTED_IMPLEMENTATION,
                         'effective':EFFECTIVE_IMPLEMENTATION,
                         'fallback_reason':IMPLEMENTATION_FALLBACK_REASON,

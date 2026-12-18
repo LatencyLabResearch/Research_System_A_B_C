@@ -30,6 +30,19 @@ BACKEND_FEATURES = (
     "p99_latency_5s",
 )
 EXPERIMENTAL_MODE = "reference_backend_experimental"
+CU_FEATURES = [
+    "endpoint_id", "http_method", "complexity_score", "db_query_count",
+    "payload_size_kb", "cpu_utilization_pct", "memory_usage_mb",
+    "active_connections", "event_loop_lag_ms", "rolling_avg_cpu_5s",
+    "req_per_sec", "instance_count", "rolling_avg_latency_5s",
+    "p95_latency_5s", "p99_latency_5s",
+]
+CW_FEATURES = [
+    "endpoint_id", "payload_size_kb", "cpu_utilization_pct", "memory_usage_mb",
+    "active_connections", "event_loop_lag_ms", "rolling_avg_cpu_5s",
+    "req_per_sec", "instance_count", "rolling_avg_latency_5s",
+    "p95_latency_5s", "p99_latency_5s",
+]
 
 
 class FeatureMappingError(ValueError):
@@ -95,23 +108,21 @@ def build_features(context, contract):
             or any(not isinstance(name, str) or not name for name in names)
             or len(names) != len(set(names))):
         raise FeatureMappingError("invalid contract feature names")
-    if names != [
-        "endpoint_id", "http_method", "complexity_score", "db_query_count",
-        "payload_size_kb", "cpu_utilization_pct", "memory_usage_mb",
-        "active_connections", "event_loop_lag_ms", "rolling_avg_cpu_5s",
-        "req_per_sec", "instance_count", "rolling_avg_latency_5s",
-        "p95_latency_5s", "p99_latency_5s",
-    ]:
-        raise FeatureMappingError("feature order does not match the verified CU candidate")
+    expected = {"CU": CU_FEATURES, "CW": CW_FEATURES}.get(contract.get("configuration"))
+    if expected is None or names != expected:
+        raise FeatureMappingError("feature order does not match the selected verified candidate")
 
     request = context.get("request")
     pool = context.get("pool")
     if not isinstance(request, dict) or not isinstance(pool, dict):
         raise FeatureMappingError("request or pool observations are missing")
     endpoint = request.get("endpoint_id")
-    method = request.get("http_method")
-    if not isinstance(endpoint, str) or not endpoint or not isinstance(method, str) or not method:
-        raise FeatureMappingError("endpoint_id and http_method must be non-empty strings")
+    if not isinstance(endpoint, str) or not endpoint:
+        raise FeatureMappingError("endpoint_id must be a non-empty string")
+    if "http_method" in names:
+        method = request.get("http_method")
+        if not isinstance(method, str) or not method:
+            raise FeatureMappingError("endpoint_id and http_method must be non-empty strings")
     content_length = request.get("content_length_bytes")
     if content_length is None:
         payload_kb = 0.0
@@ -138,18 +149,25 @@ def build_features(context, contract):
     backend = _reference_snapshot(context, reference_id, max_age_ms)
 
     vocabulary = contract.get("_categorical_vocabulary", {})
-    for name, value in (("endpoint_id", endpoint), ("http_method", method)):
+    categorical_values = {"endpoint_id": endpoint}
+    if "http_method" in names:
+        categorical_values["http_method"] = method
+    for name, value in categorical_values.items():
         categories = vocabulary.get(name)
         if not isinstance(categories, list) or value not in categories:
             raise FeatureMappingError(f"{name} is not in the fitted model vocabulary")
 
     values = {
         "endpoint_id": endpoint,
-        "http_method": method,
-        "complexity_score": _number(request.get("complexity_score"), "complexity_score"),
-        "db_query_count": _number(request.get("db_query_count"), "db_query_count"),
         "payload_size_kb": payload_kb,
         **backend,
         "instance_count": count,
     }
+    if "http_method" in names:
+        values["http_method"] = method
+    if "complexity_score" in names:
+        values["complexity_score"] = _number(request.get("complexity_score"), "complexity_score")
+    if "db_query_count" in names:
+        values["db_query_count"] = _number(request.get("db_query_count"), "db_query_count")
+    values["endpoint_id"] = endpoint
     return {name: values[name] for name in names}

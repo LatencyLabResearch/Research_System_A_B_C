@@ -35,6 +35,35 @@ class ModelReferenceTests(unittest.TestCase):
             if actual != version:
                 raise unittest.SkipTest(f"{package} must be {version}, found {actual}")
 
+    def test_cw_artifact_metadata_order_and_single_row_parity(self):
+        import benchmark
+        contract = json.loads((BUNDLE / "contract.cw.json").read_text(encoding="utf-8"))
+        artifact = ROOT / contract["artifact_source"]
+        with artifact.open("rb") as stream:
+            self.assertEqual(hashlib.file_digest(stream, "sha256").hexdigest(),
+                             contract["artifact_sha256"])
+        model = adapter.load_model(artifact, contract)
+        self.assertEqual(list(model.feature_names_in_), contract["feature_names"])
+        self.assertEqual(len(contract["feature_names"]), 12)
+        self.assertEqual(set(contract["_categorical_vocabulary"]), {"endpoint_id"})
+        rows = benchmark.expanded_rows(contract)
+        optimizer = adapter.build_single_row_preprocessor(model, contract)
+        parity = adapter.verify_single_row_preprocessor(model, optimizer, rows, contract)
+        self.assertTrue(parity["passed"], parity)
+        self.assertEqual(parity["max_abs_matrix_difference"], 0.0)
+        self.assertTrue(parity["prediction_parity"], parity)
+
+        context = benchmark.make_context("cw-model-reference")
+        for name in ("http_method", "complexity_score", "db_query_count"):
+            context["request"].pop(name)
+        with patch.dict(os.environ, {"C_FEATURE_MAPPING_MODE":"reference_backend_experimental",
+                                     "C_REFERENCE_BACKEND_ID":"instance1"}):
+            mapped = adapter.build_features(context, contract)
+        self.assertEqual(list(mapped), contract["feature_names"])
+        self.assertEqual(adapter.predict_ms(model, mapped, contract),
+                         adapter._single_finite_nonnegative(model.predict(
+                             adapter._dataframe(mapped, contract))))
+
     def test_artifact_order_preprocessing_single_row_and_parity(self):
         import joblib
         import pandas as pd

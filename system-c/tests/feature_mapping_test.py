@@ -7,6 +7,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "inference" / "bundle"))
 from feature_mapping import EXPERIMENTAL_MODE, FeatureMappingError, build_features  # noqa: E402
+from feature_mapping import CW_FEATURES  # noqa: E402
 
 
 FEATURE_NAMES = [
@@ -51,6 +52,7 @@ class FeatureMappingTests(unittest.TestCase):
         }
         self.contract = {
             "feature_mapping_mode": EXPERIMENTAL_MODE,
+            "configuration": "CU",
             "feature_names": FEATURE_NAMES,
             "_categorical_vocabulary": {
                 "endpoint_id": ["GET /api/users/:id"],
@@ -86,6 +88,49 @@ class FeatureMappingTests(unittest.TestCase):
         with patch.dict(os.environ, {**env, "C_REFERENCE_BACKEND_ID": "instance1"}):
             with self.assertRaisesRegex(FeatureMappingError, "unhealthy"):
                 build_features(context, self.contract)
+
+    def test_cw_maps_only_its_exact_ordered_features(self):
+        context = copy.deepcopy(self.context)
+        for name in ("http_method", "complexity_score", "db_query_count"):
+            context["request"].pop(name)
+        context["request"]["http_method"] = "GET"
+        contract = {"feature_mapping_mode":EXPERIMENTAL_MODE, "configuration":"CW",
+                    "feature_names":CW_FEATURES,
+                    "categorical_features":["endpoint_id"],
+                    "_categorical_vocabulary":{"endpoint_id":["GET /api/users/:id"]}}
+        with patch.dict(os.environ, {"C_FEATURE_MAPPING_MODE":EXPERIMENTAL_MODE,
+                                     "C_REFERENCE_BACKEND_ID":"instance1"}):
+            result = build_features(context, contract)
+        self.assertEqual(list(result), CW_FEATURES)
+        self.assertEqual(result["payload_size_kb"], 0.063)
+        self.assertNotIn("http_method", result)
+        self.assertNotIn("complexity_score", result)
+        self.assertNotIn("db_query_count", result)
+
+    def test_cw_does_not_require_cu_only_fields_but_cu_still_does(self):
+        context = copy.deepcopy(self.context)
+        for name in ("http_method", "complexity_score", "db_query_count"):
+            context["request"].pop(name)
+        context["request"]["http_method"] = "GET"
+        cw = {"feature_mapping_mode":EXPERIMENTAL_MODE, "configuration":"CW",
+              "feature_names":CW_FEATURES, "categorical_features":["endpoint_id"],
+              "_categorical_vocabulary":{"endpoint_id":["GET /api/users/:id"]}}
+        with patch.dict(os.environ, {"C_FEATURE_MAPPING_MODE":EXPERIMENTAL_MODE,
+                                     "C_REFERENCE_BACKEND_ID":"instance1"}):
+            build_features(context, cw)
+            with self.assertRaisesRegex(FeatureMappingError, "complexity_score"):
+                build_features(context, self.contract)
+
+    def test_cw_still_rejects_unavailable_required_telemetry(self):
+        context = copy.deepcopy(self.context)
+        context["pool"]["peers"][0]["telemetry"]["serving_features"].pop("p99_latency_5s")
+        contract = {"feature_mapping_mode":EXPERIMENTAL_MODE, "configuration":"CW",
+                    "feature_names":CW_FEATURES, "categorical_features":["endpoint_id"],
+                    "_categorical_vocabulary":{"endpoint_id":["GET /api/users/:id"]}}
+        with patch.dict(os.environ, {"C_FEATURE_MAPPING_MODE":EXPERIMENTAL_MODE,
+                                     "C_REFERENCE_BACKEND_ID":"instance1"}):
+            with self.assertRaisesRegex(FeatureMappingError, "p99_latency_5s"):
+                build_features(context, contract)
 
     def test_stale_invalid_or_unknown_inputs_fail_closed(self):
         env = {"C_FEATURE_MAPPING_MODE": EXPERIMENTAL_MODE,

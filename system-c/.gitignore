@@ -6,5 +6,6 @@ inference/bundle/*
 !inference/bundle/contract.example.json
 !inference/bundle/adapter.example.py
 !inference/bundle/contract.json
+!inference/bundle/contract.cw.json
 !inference/bundle/adapter.py
 !inference/bundle/feature_mapping.py

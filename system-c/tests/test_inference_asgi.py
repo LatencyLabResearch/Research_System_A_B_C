@@ -108,6 +108,11 @@ class InferenceAsgiIntegrationTests(unittest.IsolatedAsyncioTestCase):
         single_status, single = await self.request("single_row", "req-single")
         self.assertEqual((pipeline_status, single_status), (200, 200))
         self.assertEqual(pipeline["predicted_latency_ms"], single["predicted_latency_ms"])
+        self.assertEqual(pipeline["model_id"], "CU__xgboost__T00__100000")
+        self.assertEqual(pipeline["model_variant"], "CU")
+        self.assertEqual(pipeline["artifact_sha256"],
+                         "d15a490add0d39d3489a9f61861e8adec9c8812e12e8597636314b06d5b250b8")
+        self.assertEqual(pipeline["feature_count"], 15)
         self.assertEqual(pipeline["inference_implementation"], "pipeline")
         self.assertEqual(single["inference_implementation"], "single_row")
         self.assertIn("dataframe_build_ms", pipeline)
@@ -122,6 +127,22 @@ class InferenceAsgiIntegrationTests(unittest.IsolatedAsyncioTestCase):
                 break
             await asyncio.sleep(0.001)
         self.assertEqual(inference_app.COORDINATOR.snapshot()["active_inference_count"], 0)
+
+    async def test_cw_model_identity_survives_pipeline_and_single_row_asgi_paths(self):
+        path = Path(__file__).resolve().parents[1] / "inference" / "bundle" / "contract.cw.json"
+        inference_app.CONTRACT = json.loads(path.read_text(encoding="utf-8"))
+        inference_app.CONTRACT["_categorical_vocabulary"] = {
+            "endpoint_id":[endpoint for endpoint, _ in benchmark.SUPPORTED]}
+        context = benchmark.make_context("req-cw")
+        for name in ("http_method", "complexity_score", "db_query_count"):
+            context["request"].pop(name)
+        for implementation in ("pipeline", "single_row"):
+            status, body = await self.request(implementation, "req-cw-" + implementation, context)
+            self.assertEqual(status, 200)
+            self.assertEqual(body["model_id"], "CW__xgboost__T00__400000")
+            self.assertEqual(body["model_variant"], "CW")
+            self.assertEqual(body["feature_count"], 12)
+            self.assertEqual(body["inference_implementation"], implementation)
 
     async def test_internal_adapter_keyerror_is_500_and_logged_not_misreported_as_422(self):
         def fail(*args, **kwargs):

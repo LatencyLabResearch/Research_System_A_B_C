@@ -65,12 +65,23 @@ if context then
                     and valid_mapping and finite(res.predicted_latency_ms) and finite(res.inference_ms)
                     and (mode=='synthetic' or finite(res.feature_build_ms))
                     and finite(res.server_ms) and type(res.model_id)=='string'
-                    and ((mode=='model' and res.model_id=='CU__xgboost__T00__100000')
+                    and ((mode=='model' and ((os.getenv('C_MODEL_VARIANT') or 'CU')=='CU'
+                            and res.model_id=='CU__xgboost__T00__100000'
+                            and res.model_variant=='CU'
+                            and res.artifact_sha256=='d15a490add0d39d3489a9f61861e8adec9c8812e12e8597636314b06d5b250b8'
+                            and res.feature_count==15)
+                        or ((os.getenv('C_MODEL_VARIANT') or 'CU')=='CW'
+                            and res.model_id=='CW__xgboost__T00__400000'
+                            and res.model_variant=='CW'
+                            and res.artifact_sha256=='99531b48308e63bf0082771235365cb740696bec4c8ee00c97ba2c308719b89d'
+                            and res.feature_count==12))
                         or (mode=='synthetic' and res.model_id=='SYNTHETIC_NOT_ML'))
                 if valid then
                     prediction=res.predicted_latency_ms;circuit.complete(token,true,false);ngx.ctx.circuit_token=nil
                     ngx.var.c_success='1';ngx.var.c_pred_at=tostring(ngx.now()*1000)
                     ngx.var.c_prediction=tostring(prediction);ngx.var.c_source=res.source;ngx.var.c_model=res.model_id
+                    ngx.var.c_variant=res.model_variant or '';ngx.var.c_artifact_sha256=res.artifact_sha256 or ''
+                    ngx.var.c_feature_count=tostring(res.feature_count or '')
                     ngx.var.c_mapping=res.mapping_mode;ngx.var.c_reference=res.reference_backend_id or ''
                     ngx.var.c_inference=tostring(res.inference_ms);ngx.var.c_features=tostring(res.feature_build_ms)
                     ngx.var.c_server=tostring(res.server_ms);ngx.var.c_residual=string.format('%.6f',elapsed-res.server_ms)

@@ -34,6 +34,17 @@ class BenchmarkUtilityTests(unittest.TestCase):
         row = benchmark.expanded_rows(contract)[18]
         self.assertIsNone(row["complexity_score"])
 
+    def test_cw_parity_fixture_uses_only_its_categorical_vocabulary(self):
+        contract = json.loads((BENCHMARK.parent / "bundle" / "contract.cw.json").read_text())
+        contract["_categorical_vocabulary"] = {
+            "endpoint_id":[endpoint for endpoint, _ in benchmark.SUPPORTED]}
+        rows = benchmark.expanded_rows(contract, count=8)
+        self.assertEqual(list(rows[0]), contract["feature_names"])
+        self.assertTrue(all("http_method" not in row for row in rows))
+        self.assertTrue(any(row["endpoint_id"] == "__parity_unknown_category__" for row in rows))
+        self.assertTrue(any(all(row[name] is None for name in contract["feature_names"]
+                                if name != "endpoint_id") for row in rows))
+
     def test_distribution_reports_tail_latency_and_throughput(self):
         result = benchmark.distribution([1, 2, 3, 4, 5], elapsed_s=2.0)
         self.assertEqual(result["mean_ms"], 3)

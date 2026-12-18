@@ -8,10 +8,12 @@ local function number(name,default,min,max,integer)
 end
 function M.validate()
     local mode=os.getenv('C_INFERENCE_MODE') or 'off'
+    local variant=os.getenv('C_MODEL_VARIANT') or 'CU'
     local mapping=os.getenv('C_FEATURE_MAPPING_MODE') or 'disabled'
     local routing=os.getenv('C_ROUTING_ENABLED') or '0'
     local scaling=os.getenv('C_SCALING_ENABLED') or '0'
     if mode~='off' and mode~='model' and mode~='synthetic' then error('unsupported C_INFERENCE_MODE') end
+    if variant~='CU' and variant~='CW' then error('C_MODEL_VARIANT must be CU or CW') end
     if mapping~='disabled' and mapping~='reference_backend_experimental' and mapping~='synthetic' then error('unsupported C_FEATURE_MAPPING_MODE') end
     if (routing~='0' and routing~='1') or (scaling~='0' and scaling~='1') then error('routing/scaling flags must be 0 or 1') end
     if mode=='model' and mapping~='reference_backend_experimental' then error('model inference requires experimental reference mapping') end
