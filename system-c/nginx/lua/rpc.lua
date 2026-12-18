@@ -2,6 +2,7 @@
 -- ASGI sidecar always returns small Content-Length JSON bodies; no chunked responses.
 local json=require 'cjson.safe'
 local clock=require 'clock'
+local prediction_validation=require 'prediction_validation'
 local M={}
 function M.predict(context)
     local budget=tonumber(os.getenv('C_RPC_TIMEOUT_MS')) or 50
@@ -66,8 +67,7 @@ function M.predict(context)
     for k,v in pairs(response_timings) do response[k]=v end
     if clock.ms()>deadline then return nil,'rpc_deadline_exceeded' end
     if response.request_id~=context.request_id then return nil,'stale_or_mismatched_request' end
-    if type(response.predicted_latency_ms)~='number' or response.predicted_latency_ms~=response.predicted_latency_ms
-        or response.predicted_latency_ms<0 or response.predicted_latency_ms>=math.huge then
+    if not prediction_validation.nonnegative_finite(response.predicted_latency_ms) then
         return nil,'invalid_prediction_value'
     end
     return response

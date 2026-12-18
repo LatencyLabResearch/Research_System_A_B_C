@@ -7,6 +7,8 @@ local context=require('features').context(pool,tele,state)
 local routing_enabled=os.getenv('C_ROUTING_ENABLED')=='1'
 local d=ngx.shared.routing_state
 local circuit=require 'circuit'
+local model_identity=require 'model_identity'
+local model_variant=os.getenv('C_MODEL_VARIANT') or 'CU'
 local function finite(n) return type(n)=='number' and n==n and n>=0 and n<math.huge end
 local prediction,reason
 ngx.var.c_capacity_rejection='0';ngx.var.c_queued_expiry='0';ngx.var.c_service_failure='0'
@@ -57,10 +59,27 @@ if context then
                     ngx.var.c_response_serialization=tostring(metrics.response_serialization_ms or '')
                     ngx.var.c_server_processing=tostring(metrics.server_processing_ms or '')
                 end
-                local valid_mapping=res and (
+                local valid_mapping=type(res)=='table' and (
                     (mode=='model' and res.mapping_mode=='reference_backend_experimental'
                         and type(res.reference_backend_id)=='string' and res.reference_backend_id:match('^instance[1-5]$'))
                     or (mode=='synthetic' and res.mapping_mode=='synthetic'))
+                local validation_error
+                if ok then
+                    if res==nil then validation_error=nil
+                    elseif type(res)~='table' then validation_error='invalid_prediction_response_type'
+                    elseif res.request_id~=ngx.var.request_id then validation_error='prediction_request_id_mismatch'
+                    elseif res.source~=mode then validation_error='prediction_source_mismatch'
+                    elseif not valid_mapping then validation_error='prediction_mapping_mismatch'
+                    elseif not finite(res.predicted_latency_ms) then validation_error='invalid_prediction_value'
+                    elseif not finite(res.inference_ms) or (mode~='synthetic' and not finite(res.feature_build_ms))
+                        or not finite(res.server_ms) then validation_error='invalid_prediction_metrics'
+                    elseif mode=='model' then
+                        local identity_valid,identity_error=model_identity.validate(res,model_variant)
+                        if not identity_valid then validation_error=identity_error end
+                    elseif res.model_id~='SYNTHETIC_NOT_ML' then
+                        validation_error='synthetic_model_identity_mismatch'
+                    end
+                end
                 local valid=ok and res and res.request_id==ngx.var.request_id and res.source==mode
                     and valid_mapping and finite(res.predicted_latency_ms) and finite(res.inference_ms)
                     and (mode=='synthetic' or finite(res.feature_build_ms))
@@ -94,7 +113,11 @@ if context then
                     require('trend').record(state.signature(pool),mode,prediction)
                     reason=routing_enabled and 'prediction_ok' or 'shadow_prediction'
                 else
-                    reason=ok and (err or 'invalid_prediction_response') or (type(res)=='table' and res.error or err or 'rpc_exception')
+                    reason=ok and (validation_error or err or 'invalid_prediction_response') or (type(res)=='table' and res.error or err or 'rpc_exception')
+                    if ok and validation_error then
+                        ngx.log(ngx.WARN,'prediction response rejected reason=',validation_error,
+                            ' model_variant=',model_variant)
+                    end
                     if reason=='inference_overloaded' then
                         ngx.var.c_capacity_rejection='1';d:incr('capacity_rejections',1,0)
                     elseif reason=='inference_queued_expired' then ngx.var.c_queued_expiry='1'
