@@ -17,6 +17,13 @@ local function locked(fn)
     return unpack(result,2,result.n)
 end
 local function current() return d:get('circuit_state') or 'CLOSED' end
+function M.is_service_failure(reason)
+    if reason=='local_admission_rejected' or reason=='circuit_lock_busy' or reason=='circuit_open'
+        or reason=='circuit_probe_busy' or reason=='inference_overloaded' or reason=='inference_queued_expired'
+        or reason=='invalid_features' or reason=='unsupported_endpoint'
+        or reason=='stale_telemetry' or reason=='missing_telemetry' then return false end
+    return true
+end
 local function next_token(probe)
     local sequence=d:incr('circuit_sequence',1,0)
     if not sequence then return nil end

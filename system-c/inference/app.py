@@ -1,6 +1,7 @@
 """UDS-only ASGI inference service. Does not train or create a model."""
 import hashlib
 import asyncio
+from collections import deque
 from concurrent.futures import ThreadPoolExecutor
 import importlib.util
 import json
@@ -17,9 +18,130 @@ REFERENCE_BACKEND_ID = os.getenv('C_REFERENCE_BACKEND_ID', 'instance1')
 ADAPTER = MODEL = CONTRACT = None
 LOAD_ERROR = None
 EXECUTOR = None
-CAPACITY = None
 WORKERS = None
 MAX_CONCURRENCY = None
+QUEUE_CAPACITY = None
+COORDINATOR = None
+
+
+class CapacityRejected(Exception):
+    pass
+
+
+class DeadlineExceeded(Exception):
+    def __init__(self, queue_wait_ms=0.0, queued=True):
+        self.queue_wait_ms = queue_wait_ms
+        self.queued = queued
+
+
+class InferenceQueue:
+    """One active synchronous execution and a strictly bounded FIFO wait queue."""
+    def __init__(self, executor, capacity):
+        self.executor = executor
+        self.capacity = capacity
+        self.queue = deque()
+        self.active = 0
+        self.lock = asyncio.Lock()
+        self.stats = {'capacity_rejections': 0, 'queued_expiries': 0, 'queue_wait_ms': 0.0,
+                      'completed': 0}
+
+    def snapshot(self):
+        return {'active_inference_count': self.active, 'queue_length': len(self.queue),
+                'queue_capacity': self.capacity,
+                'capacity_rejections': self.stats['capacity_rejections'],
+                'queued_expiries': self.stats['queued_expiries'],
+                'total_queue_wait_ms': self.stats['queue_wait_ms'],
+                'completed': self.stats['completed']}
+
+    async def submit(self, context, budget_ms):
+        loop = asyncio.get_running_loop()
+        item = {'context': context, 'future': loop.create_future(), 'deadline': loop.time()+budget_ms/1000,
+                'queued_at': loop.time(), 'cancelled': False, 'started': False,
+                'execution_started': False}
+        async with self.lock:
+            if self.active == 0 and not self.queue:
+                self.active = 1
+                asyncio.create_task(self._run(item))
+            elif len(self.queue) < self.capacity:
+                self.queue.append(item)
+            else:
+                self.stats['capacity_rejections'] += 1
+                raise CapacityRejected
+        try:
+            remaining = item['deadline'] - loop.time()
+            if remaining <= 0:
+                raise DeadlineExceeded((loop.time()-item['queued_at'])*1000,
+                                       not item['execution_started'])
+            return await asyncio.wait_for(asyncio.shield(item['future']), timeout=remaining)
+        except asyncio.TimeoutError:
+            queued_expiry = not item['execution_started']
+            item['cancelled'] = True
+            item['future'].cancel()
+            if not item['started']:
+                async with self.lock:
+                    try:
+                        self.queue.remove(item)
+                    except ValueError:
+                        pass
+                self.stats['queued_expiries'] += 1
+            raise DeadlineExceeded((loop.time()-item['queued_at'])*1000, queued_expiry) from None
+        except asyncio.CancelledError:
+            item['cancelled'] = True
+            item['future'].cancel()
+            if not item['started']:
+                async with self.lock:
+                    try:
+                        self.queue.remove(item)
+                    except ValueError:
+                        pass
+            raise
+
+    async def _run(self, item):
+        loop = asyncio.get_running_loop()
+        while True:
+            item['started'] = True
+            item['queue_wait_ms'] = (loop.time()-item['queued_at'])*1000
+            item['queue_length_at_start'] = len(self.queue)
+            self.stats['queue_wait_ms'] += item['queue_wait_ms']
+            if item['cancelled'] or loop.time() >= item['deadline']:
+                if not item['cancelled'] and not item['future'].done():
+                    self.stats['queued_expiries'] += 1
+                    item['future'].set_exception(DeadlineExceeded(item['queue_wait_ms'], True))
+            else:
+                try:
+                    item['execution_started'] = True
+                    result = await loop.run_in_executor(self.executor, prediction, item['context'])
+                    if not item['future'].done():
+                        result['_queue_wait_ms'] = item['queue_wait_ms']
+                        result['active_inference_count'] = 1
+                        result['queue_length'] = item['queue_length_at_start']
+                        result['queue_capacity'] = self.capacity
+                        result['capacity_rejections'] = self.stats['capacity_rejections']
+                        result['queued_expiries'] = self.stats['queued_expiries']
+                        item['future'].set_result(result)
+                    self.stats['completed'] += 1
+                except Exception as exc:
+                    if not item['future'].done():
+                        item['future'].set_exception(exc)
+            async with self.lock:
+                if self.queue:
+                    item = self.queue.popleft()
+                else:
+                    self.active = 0
+                    return
+
+
+def request_budget(scope):
+    """Interpret the gateway's relative budget on this process's own monotonic clock."""
+    raw = next((v.decode('latin1') for k, v in scope.get('headers', [])
+                if k.lower() == b'x-inference-budget-ms'), None)
+    try:
+        value = float(raw) if raw is not None else float(os.getenv('C_RPC_TIMEOUT_MS', '50'))
+    except (TypeError, ValueError):
+        value = 0
+    if not math.isfinite(value) or value <= 0:
+        return 0.0
+    return min(value, float(os.getenv('C_RPC_TIMEOUT_MS', '50')))
 
 
 def runtime_config():
@@ -41,6 +163,7 @@ def runtime_config():
         raise ValueError('C_SYNTHETIC_MS must be finite and non-negative')
     workers = int(os.getenv('C_INFERENCE_WORKERS', '1'))
     concurrency = int(os.getenv('C_INFERENCE_MAX_CONCURRENCY', '1'))
+    queue_capacity = int(os.getenv('C_INFERENCE_QUEUE_CAPACITY', '0'))
     if workers not in (1, 2):
         raise ValueError('C_INFERENCE_WORKERS must be 1 or 2')
     cpus = float(os.getenv('C_INFERENCE_CPUS', '0.5'))
@@ -52,6 +175,8 @@ def runtime_config():
     # demonstrated safe; retain one execution slot per worker for now.
     if concurrency != 1:
         raise ValueError('C_INFERENCE_MAX_CONCURRENCY must be 1 until model thread-safety is verified')
+    if queue_capacity not in (0, 2):
+        raise ValueError('C_INFERENCE_QUEUE_CAPACITY must be 0 or 2')
     for name, default, low, high in (
         ('C_RPC_TIMEOUT_MS', 50, 1, 10000),
         ('C_MAX_PENDING', 32, 1, 100000),
@@ -67,7 +192,7 @@ def runtime_config():
             raise ValueError(f'{name} must be 0 or 1')
         if mode == 'off' and os.getenv(name, '0') == '1':
             raise ValueError(f'{name} requires inference enabled')
-    return mode, mapping, workers, concurrency
+    return mode, mapping, workers, concurrency, queue_capacity
 
 
 def finite_ms(value):
@@ -168,20 +293,20 @@ def prediction(context):
 
 
 async def app(scope, receive, send):
-    global EXECUTOR, CAPACITY, WORKERS, MAX_CONCURRENCY
+    global EXECUTOR, WORKERS, MAX_CONCURRENCY, QUEUE_CAPACITY, COORDINATOR
     if scope['type'] == 'lifespan':
         while True:
             message = await receive()
             if message['type'] == 'lifespan.startup':
                 try:
-                    mode, mapping, WORKERS, MAX_CONCURRENCY = runtime_config()
+                    mode, mapping, WORKERS, MAX_CONCURRENCY, QUEUE_CAPACITY = runtime_config()
                     EXECUTOR = ThreadPoolExecutor(max_workers=MAX_CONCURRENCY,
                                                   thread_name_prefix='model-inference')
-                    CAPACITY = asyncio.Semaphore(MAX_CONCURRENCY)
+                    COORDINATOR = InferenceQueue(EXECUTOR, QUEUE_CAPACITY)
                     print('INFERENCE_CONFIG', json.dumps({
                         'mode': mode, 'feature_mapping_mode': mapping,
                         'workers': WORKERS, 'max_concurrency_per_worker': MAX_CONCURRENCY,
-                        'queue_capacity_per_worker': 0,
+                        'queue_capacity_per_worker': QUEUE_CAPACITY,
                         'cpus': os.getenv('C_INFERENCE_CPUS', '0.5'),
                         'memory_limit': os.getenv('C_INFERENCE_MEM', '512m'),
                         'run_id': os.getenv('C_RUN_ID', 'dev'),
@@ -208,7 +333,8 @@ async def app(scope, receive, send):
         ready = MODE == 'synthetic' or (MODE == 'model' and ADAPTER is not None)
         status = 200 if ready else 503
         result = {'ready':ready, 'mode':MODE, 'feature_mapping_mode':FEATURE_MAPPING_MODE,
-                  'reference_backend_id':REFERENCE_BACKEND_ID, 'error':LOAD_ERROR}
+                  'reference_backend_id':REFERENCE_BACKEND_ID, 'error':LOAD_ERROR,
+                  **(COORDINATOR.snapshot() if COORDINATOR else {})}
     elif scope['path'] != '/predict' or scope['method'] != 'POST':
         status, result = 404, {'error':'not_found'}
     else:
@@ -223,40 +349,32 @@ async def app(scope, receive, send):
                     raise ValueError('request too large')
                 if not message.get('more_body', False):
                     break
-            if CAPACITY is None or not CAPACITY.locked():
-                # There is exactly one slot per worker and no executor backlog.
-                if CAPACITY is None:
-                    raise RuntimeError('inference_not_initialized')
-                await CAPACITY.acquire()
-            else:
-                status, result = 429, {'error':'inference_overloaded'}
-                raise AdmissionRejected
-            loop = asyncio.get_running_loop()
+            if COORDINATOR is None:
+                raise RuntimeError('inference_not_initialized')
             context = json.loads(data)
-            try:
-                future = EXECUTOR.submit(prediction, context)
-            except Exception:
-                CAPACITY.release()
-                raise
-            # Release only when synchronous execution truly ends, including when
-            # the HTTP coroutine is cancelled while its thread is still running.
-            future.add_done_callback(lambda _: loop.call_soon_threadsafe(CAPACITY.release))
-            wrapped = asyncio.wrap_future(future, loop=loop)
             disconnected = asyncio.create_task(receive())
             try:
-                done, _ = await asyncio.wait((wrapped, disconnected), return_when=asyncio.FIRST_COMPLETED)
+                inference = asyncio.create_task(COORDINATOR.submit(context, request_budget(scope)))
+                done, _ = await asyncio.wait((inference, disconnected), return_when=asyncio.FIRST_COMPLETED)
             except BaseException:
-                wrapped.cancel()
+                if 'inference' in locals(): inference.cancel()
                 disconnected.cancel()
                 raise
             if disconnected in done and disconnected.result().get('type') == 'http.disconnect':
-                wrapped.cancel()  # Does not release the slot while an active thread is running.
+                inference.cancel()  # Active synchronous work retains its permit until it exits.
                 return
             disconnected.cancel()
-            result = await wrapped
+            try:
+                result = await inference
+            except CapacityRejected:
+                status, result = 429, {'error':'inference_overloaded', 'queue_wait_ms':0.0}
+            except DeadlineExceeded as exc:
+                status, result = 504, {
+                    'error':'inference_queued_expired' if exc.queued else 'inference_active_deadline_exceeded',
+                    'queue_wait_ms':exc.queue_wait_ms, 'queued_request_expiry':exc.queued}
+            if status == 200:
+                result['queue_wait_ms'] = result.pop('_queue_wait_ms', 0.0)
             result['request_id'] = context.get('request_id')
-        except AdmissionRejected:
-            pass
         except RuntimeError:
             status, result = 503, {'error':'model_unavailable'}
         except FeatureRequestError as exc:
@@ -267,15 +385,17 @@ async def app(scope, receive, send):
             status, result = 500, {'error':'inference_failure'}
     # Server application time, excluding response serialization and socket write.
     result['server_ms'] = (time.perf_counter_ns()-start)/1e6
+    if COORDINATOR is not None:
+        result.update({k: v for k, v in COORDINATOR.snapshot().items()
+                       if k not in result})
+    result.setdefault('capacity_rejection', status == 429)
+    result.setdefault('queued_request_expiry', False)
+    result.setdefault('service_failure', status >= 500 and not result['queued_request_expiry'])
     result['inference_worker_pid'] = os.getpid()
     body = json.dumps(result, allow_nan=False, separators=(',', ':')).encode()
     await send({'type':'http.response.start','status':status,
                 'headers':[(b'content-type',b'application/json'),(b'content-length',str(len(body)).encode())]})
     await send({'type':'http.response.body','body':body})
-
-
-class AdmissionRejected(Exception):
-    pass
 
 
 class FeatureRequestError(ValueError):

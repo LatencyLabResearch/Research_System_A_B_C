@@ -244,9 +244,27 @@ Inference modes and interventions are independent:
 
 The incoming `x-system-type` label is recorded only as request metadata by the feature context. It does not select the inference mode. The active system configuration is set by Compose environment values.
 
-The circuit is shared across OpenResty workers and uses a shared-dictionary lock to serialize state changes. In CLOSED, consecutive service failures open the circuit at the configured threshold; one failure does not. OPEN bypasses RPC until cooldown. HALF_OPEN admits only the configured bounded probe count (diagnostic default one); success closes it and a service failure reopens it. Request feature errors, local admission rejection, unsupported endpoints, and stale/missing telemetry are logged distinctly and do not count as service failures. Connection, send, status, header, body, deadline, model availability, server overload, invalid response, and stale response failures remain distinguishable. Bypass always continues with safe round-robin among healthy active backends.
+The circuit is shared across OpenResty workers and uses a shared-dictionary lock to serialize state changes. In CLOSED, consecutive service failures open the circuit at the configured threshold; one failure does not. OPEN bypasses RPC until cooldown. HALF_OPEN admits only the configured bounded probe count (diagnostic default one); success closes it and a service failure reopens it. Expected 429 capacity rejections do not increment the service-failure count or open the circuit. An overloaded half-open probe releases its probe permit and leaves the circuit HALF_OPEN; a later probe must succeed before recovery is declared. Gateway logs distinguish capacity rejection, queued expiry, actual service failure, circuit state, and the service-failure count. Connection failures, transport timeouts, unavailable models, invalid service responses, and relevant server failures remain circuit-protected. Request feature errors, local admission rejection, unsupported endpoints, and stale/missing telemetry do not count as service failures. Bypass always continues with safe round-robin among healthy active backends.
 
-Each inference worker has one execution slot and zero queued executor work. Excess arrivals receive an explicit 429 overload response. The semaphore remains held until the synchronous thread actually finishes, even if the HTTP coroutine is cancelled. Limits are per process: total sidecar slots equal `C_INFERENCE_WORKERS × C_INFERENCE_MAX_CONCURRENCY`. `C_INFERENCE_MAX_CONCURRENCY` is currently validated as one because concurrent use of this fitted pipeline has not been established safe. One or two Uvicorn workers can be selected for later experiments, with one model copy per process and corresponding memory use; the two-worker UDS configuration has not been runtime-verified and is not the diagnostic recommendation. The frozen estimator records `n_jobs=2`; Compose also sets `OMP_NUM_THREADS`, `OPENBLAS_NUM_THREADS`, and `MKL_NUM_THREADS` to one. Confirm effective XGBoost threading and CPU throttling under the container CPU quota before benchmarking additional workers. The 50ms gateway RPC deadline is an overall budget recalculated for socket operations; it includes admission and server work from the gateway perspective and is not a per-stage timeout.
+Inference uses one active synchronous prediction per worker. `C_INFERENCE_QUEUE_CAPACITY` accepts only `0` or `2` and defaults to `0`; queued work is FIFO, expires against a relative gateway budget translated into the sidecar's own monotonic clock, and never causes an active thread permit to be released early. The bounded queue can reduce immediate rejections for short bursts, but does not guarantee completion when work cannot finish before the RPC deadline. `/health` remains independent of inference queue wait.
+
+For a controlled shadow-mode comparison, both profiles keep the same model, one worker, one execution slot, 50ms RPC deadline, predictive routing off, and scaling off. Build the changed inference image once, then run each profile separately and save its distinct run ID. These commands are provided for the operator to run; this change did not start, stop, or recreate containers:
+
+```powershell
+Set-Location system-c
+docker compose --env-file ../.env --env-file config.breaker-only.env build inference
+docker compose --env-file ../.env --env-file config.breaker-only.env up -d --no-deps inference nginx
+docker compose --env-file ../.env --env-file config.breaker-only.env exec -T nginx openresty -t
+# Run and save the same concurrent workload as the baseline; inspect C-breaker-only rows.
+
+docker compose --env-file ../.env --env-file config.breaker-queue2.env up -d --no-deps inference nginx
+docker compose --env-file ../.env --env-file config.breaker-queue2.env exec -T nginx openresty -t
+# Repeat the identical workload; inspect C-breaker-queue2 rows.
+```
+
+Use the same request set, concurrency levels, warm-up, and analysis command for both profiles. Compare prediction coverage, capacity rejections, queued expiries, service failures, circuit transitions, queue wait, RPC duration, and all-request pre-route overhead. The queued profile has not been shown to improve runtime performance; measure it in Docker before drawing that conclusion. The two Compose `up` commands recreate only the explicitly named inference and nginx services when run, and do not target the database or application services.
+
+Each inference worker has one synchronous execution slot and a FIFO waiting queue bounded by `C_INFERENCE_QUEUE_CAPACITY`; overload receives an explicit 429 when both the slot and configured queue are occupied. Active permits remain held until synchronous model work finishes, including after client cancellation or an active deadline response. Limits are per process: total active sidecar slots equal `C_INFERENCE_WORKERS × C_INFERENCE_MAX_CONCURRENCY`, and waiting slots equal `C_INFERENCE_WORKERS × C_INFERENCE_QUEUE_CAPACITY`. `C_INFERENCE_MAX_CONCURRENCY` is currently validated as one because concurrent use of this fitted pipeline has not been established safe. One or two Uvicorn workers can be selected for later experiments, with one model copy per process and corresponding memory use; the two-worker UDS configuration has not been runtime-verified and is not the diagnostic recommendation. The frozen estimator records `n_jobs=2`; Compose also sets `OMP_NUM_THREADS`, `OPENBLAS_NUM_THREADS`, and `MKL_NUM_THREADS` to one. Confirm effective XGBoost threading and CPU throttling under the container CPU quota before benchmarking additional workers. The 50ms gateway RPC deadline is an overall budget recalculated for socket operations; it includes admission and server work from the gateway perspective and is not a per-stage timeout.
 
 Key configuration defaults and supported values:
 
@@ -263,7 +281,8 @@ Key configuration defaults and supported values:
 | `C_CIRCUIT_OPEN_MS` | `250` | Integer 1–60000 monotonic cooldown. |
 | `C_CIRCUIT_HALF_OPEN_MAX_PROBES` | `1` | Integer 1–16 recovery probes. |
 | `C_INFERENCE_WORKERS` | `1` | `1` or `2` Uvicorn processes; each loads its own model copy. |
-| `C_INFERENCE_MAX_CONCURRENCY` | `1` | Currently only `1` is accepted; no executor queue. |
+| `C_INFERENCE_MAX_CONCURRENCY` | `1` | Currently only `1` is accepted; active model work per worker. |
+| `C_INFERENCE_QUEUE_CAPACITY` | `0` | `0` or `2` waiting requests per worker; bounded, deadline-aware FIFO. |
 | `C_INFERENCE_CPUS` | `0.5` Compose fallback | Resource limit; diagnostic uses `1.0`, benchmark `0.5`, `1.0`, or `2.0` only when host capacity permits. |
 | `C_INFERENCE_MEM` | `512m` | Docker memory limit. |
 | `C_SYNTHETIC_MS` | `450` | Finite non-negative latency used only in synthetic mode. |

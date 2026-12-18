@@ -14,12 +14,13 @@ function M.predict(context)
         if remaining<=0 then return false end
         sock:settimeout(math.max(1,math.ceil(remaining))); return true
     end
+    local function remaining_ms() return math.max(0,math.floor(deadline-clock.ms())) end
     local function fail(reason) sock:close(); return nil,reason end
     if not timeout() then return fail('deadline') end
     local ok; ok,err=sock:connect('unix:/run/ml/predict.sock')
     if not ok then return fail('rpc_connection_failure:'..tostring(err)) end
     if not timeout() then return fail('deadline') end
-    ok,err=sock:send('POST /predict HTTP/1.1\r\nHost: localhost\r\nContent-Type: application/json\r\nConnection: keep-alive\r\nContent-Length: '..#body..'\r\n\r\n'..body)
+    ok,err=sock:send('POST /predict HTTP/1.1\r\nHost: localhost\r\nContent-Type: application/json\r\nX-Inference-Budget-Ms: '..remaining_ms()..'\r\nConnection: keep-alive\r\nContent-Length: '..#body..'\r\n\r\n'..body)
     if not ok then return fail('rpc_send_failure:'..tostring(err)) end
     if not timeout() then return fail('deadline') end
     local line; line,err=sock:receive('*l')
@@ -46,7 +47,10 @@ function M.predict(context)
     if status~=200 then
         local rejected=json.decode(payload)
         if status==422 and type(rejected)=='table' and type(rejected.error)=='string' then return nil,rejected.error end
-        if status==429 then return nil,'inference_overloaded' end
+        if status==429 then return nil,'inference_overloaded',rejected end
+        if status==504 then
+            return nil,(type(rejected)=='table' and rejected.error) or 'inference_active_deadline_exceeded',rejected
+        end
         if status==422 then return nil,'invalid_features' end
         if status==503 then return nil,'model_unavailable' end
         if status==404 then return nil,'unsupported_endpoint' end

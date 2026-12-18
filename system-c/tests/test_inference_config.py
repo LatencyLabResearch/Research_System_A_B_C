@@ -11,14 +11,22 @@ import app
 class RuntimeConfigTests(unittest.TestCase):
     def test_safe_off_defaults(self):
         with patch.dict(os.environ, {}, clear=True):
-            self.assertEqual(app.runtime_config(), ("off", "disabled", 1, 1))
+            self.assertEqual(app.runtime_config(), ("off", "disabled", 1, 1, 0))
 
     def test_experimental_model_mode(self):
         with patch.dict(os.environ, {
             "C_INFERENCE_MODE": "model",
             "C_FEATURE_MAPPING_MODE": "reference_backend_experimental",
         }, clear=True):
-            self.assertEqual(app.runtime_config(), ("model", "reference_backend_experimental", 1, 1))
+            self.assertEqual(app.runtime_config(), ("model", "reference_backend_experimental", 1, 1, 0))
+
+    def test_bounded_queue_accepts_only_zero_or_two(self):
+        for capacity in ("0", "2"):
+            with patch.dict(os.environ, {"C_INFERENCE_QUEUE_CAPACITY": capacity}, clear=True):
+                self.assertEqual(app.runtime_config()[-1], int(capacity))
+        with patch.dict(os.environ, {"C_INFERENCE_QUEUE_CAPACITY": "3"}, clear=True):
+            with self.assertRaises(ValueError):
+                app.runtime_config()
 
     def test_rejects_unknown_mode_and_unsupported_mapping(self):
         for env in ({"C_INFERENCE_MODE": "automatic"},

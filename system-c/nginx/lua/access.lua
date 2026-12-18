@@ -8,14 +8,8 @@ local routing_enabled=os.getenv('C_ROUTING_ENABLED')=='1'
 local d=ngx.shared.routing_state
 local circuit=require 'circuit'
 local function finite(n) return type(n)=='number' and n==n and n>=0 and n<math.huge end
-local function service_failure(reason)
-    if reason=='inference_overloaded' then return true end
-    if reason=='local_admission_rejected' or reason=='circuit_lock_busy' or reason=='circuit_open'
-        or reason=='circuit_probe_busy' or reason=='invalid_features' or reason=='unsupported_endpoint'
-        or reason=='stale_telemetry' or reason=='missing_telemetry' then return false end
-    return true
-end
 local prediction,reason
+ngx.var.c_capacity_rejection='0';ngx.var.c_queued_expiry='0';ngx.var.c_service_failure='0'
 ngx.var.c_clock=clock.resolution
 ngx.var.c_run=os.getenv('C_RUN_ID') or 'dev'
 ngx.var.c_arrival=tostring(ngx.now()*1000)
@@ -38,10 +32,22 @@ if context then
                 ngx.var.c_attempted='1';ngx.var.c_pending=tostring(pending)
                 ngx.ctx.pending=true
                 local begin=clock.ms();ngx.var.c_pred_start=tostring(ngx.now()*1000)
-                local ok,res,err=pcall(require('rpc').predict,context)
+                local ok,res,err,meta=pcall(require('rpc').predict,context)
                 local elapsed=clock.ms()-begin
                 d:incr('pending',-1);ngx.ctx.pending=false
                 ngx.var.c_rpc=string.format('%.6f',elapsed)
+                local metrics=type(res)=='table' and res or (type(meta)=='table' and meta or nil)
+                if metrics then
+                    ngx.var.c_active=tostring(metrics.active_inference_count or '')
+                    ngx.var.c_queue_length=tostring(metrics.queue_length or '')
+                    ngx.var.c_queue_capacity=tostring(metrics.queue_capacity or '')
+                    ngx.var.c_queue_wait=tonumber(metrics.queue_wait_ms) and tostring(metrics.queue_wait_ms) or ''
+                    ngx.var.c_capacity_rejection=metrics.capacity_rejection and '1' or '0'
+                    ngx.var.c_queued_expiry=metrics.queued_request_expiry and '1' or '0'
+                    ngx.var.c_capacity_rejections=tostring(metrics.capacity_rejections or '')
+                    ngx.var.c_queued_expiries=tostring(metrics.queued_expiries or '')
+                    ngx.var.c_service_failure=metrics.service_failure and '1' or '0'
+                end
                 local valid_mapping=res and (
                     (mode=='model' and res.mapping_mode=='reference_backend_experimental'
                         and type(res.reference_backend_id)=='string' and res.reference_backend_id:match('^instance[1-5]$'))
@@ -68,7 +74,11 @@ if context then
                     reason=routing_enabled and 'prediction_ok' or 'shadow_prediction'
                 else
                     reason=ok and (err or 'invalid_prediction_response') or (type(res)=='table' and res.error or err or 'rpc_exception')
-                    circuit.complete(token,false,service_failure(reason));ngx.ctx.circuit_token=nil
+                    if reason=='inference_overloaded' then
+                        ngx.var.c_capacity_rejection='1';d:incr('capacity_rejections',1,0)
+                    elseif reason=='inference_queued_expired' then ngx.var.c_queued_expiry='1'
+                    elseif circuit.is_service_failure(reason) then ngx.var.c_service_failure='1' end
+                    circuit.complete(token,false,circuit.is_service_failure(reason));ngx.ctx.circuit_token=nil
                 end
             end
         end
