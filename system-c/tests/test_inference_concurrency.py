@@ -16,12 +16,13 @@ class InferenceAdmissionTests(unittest.IsolatedAsyncioTestCase):
         self.env = patch.dict('os.environ', {'C_RPC_TIMEOUT_MS': '5000'})
         self.env.start()
         self.old = (app.MODE, app.EXECUTOR, app.COORDINATOR,
-                    app.QUEUE_CAPACITY, app.prediction)
+                    app.QUEUE_CAPACITY, app.prediction, app.ADAPTER, app.MODEL, app.CONTRACT)
+        self.original_prediction = app.prediction
         app.MODE = "synthetic"
         app.EXECUTOR = ThreadPoolExecutor(max_workers=1)
         app.QUEUE_CAPACITY = 0
         app.COORDINATOR = app.InferenceQueue(app.EXECUTOR, 0)
-        app.ADAPTER = app.CONTRACT = app.LOAD_ERROR = None
+        app.ADAPTER = app.MODEL = app.CONTRACT = app.LOAD_ERROR = None
         self.started = threading.Event()
         self.finish = threading.Event()
         self.active = 0
@@ -46,7 +47,7 @@ class InferenceAdmissionTests(unittest.IsolatedAsyncioTestCase):
         self.finish.set()
         app.EXECUTOR.shutdown(wait=True, cancel_futures=True)
         (app.MODE, app.EXECUTOR, app.COORDINATOR,
-         app.QUEUE_CAPACITY, app.prediction) = self.old
+         app.QUEUE_CAPACITY, app.prediction, app.ADAPTER, app.MODEL, app.CONTRACT) = self.old
         self.env.stop()
 
     async def call(self, path="/predict", budget=1000):
@@ -65,7 +66,13 @@ class InferenceAdmissionTests(unittest.IsolatedAsyncioTestCase):
         await app.app(scope, receive, send)
         status = next(m['status'] for m in output if m['type']=='http.response.start')
         body = next(m['body'] for m in output if m['type']=='http.response.body')
-        return status, json.loads(body)
+        result = json.loads(body)
+        response_headers = dict(next(m['headers'] for m in output if m['type']=='http.response.start'))
+        for header, field in ((b'x-inference-response-construction-ms', 'response_construction_ms'),
+                              (b'x-inference-response-serialization-ms', 'response_serialization_ms'),
+                              (b'x-inference-server-processing-ms', 'server_processing_ms')):
+            result[field] = float(response_headers[header])
+        return status, result
 
     def coordinator(self, capacity):
         app.COORDINATOR = app.InferenceQueue(app.EXECUTOR, capacity)
@@ -77,6 +84,8 @@ class InferenceAdmissionTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(status, 429)
         self.assertEqual(result['error'], 'inference_overloaded')
         self.assertTrue(result['capacity_rejection'])
+        self.assertGreater(result['response_serialization_ms'], 0)
+        self.assertGreater(result['server_processing_ms'], 0)
         health_status, health = await self.call('/health')
         self.assertEqual(health_status, 200)
         self.assertEqual(health['active_inference_count'], 1)
@@ -183,6 +192,32 @@ class InferenceAdmissionTests(unittest.IsolatedAsyncioTestCase):
             'inference_ms': 0.0, 'server_ms': 0.0,
             'mapping_mode': 'synthetic', 'reference_backend_id': ''}
         self.assertEqual((await self.call())[0], 200)
+
+    async def test_live_model_path_reports_timing_without_split_stage_fallbacks(self):
+        app.MODE = 'model'
+        app.CONTRACT = {'model_id':'CU__xgboost__T00__100000',
+                        'feature_mapping_mode':'reference_backend_experimental'}
+        class TimedAdapter:
+            @staticmethod
+            def build_features(context, contract):
+                return {'endpoint_id':'GET /api/users/:id'}
+            @staticmethod
+            def validate_ordered_features(features, contract):
+                return features
+            @staticmethod
+            def predict_pipeline_profiled(model, features, contract, validate=True):
+                return 1.5, {'dataframe_build_ms':0.02, 'pipeline_predict_ms':0.5,
+                             'output_validation_ms':0.01, 'inference_ms':0.53}
+        app.ADAPTER = TimedAdapter
+        app.MODEL = object()
+        context = {'schema_version':1}
+        result = self.original_prediction(context)
+        self.assertGreaterEqual(result['feature_mapping_ms'], 0)
+        self.assertGreaterEqual(result['feature_validation_ms'], 0)
+        self.assertEqual(result['pipeline_predict_ms'], 0.5)
+        self.assertEqual(result['inference_ms'], 0.53)
+        self.assertNotIn('preprocessing_ms', result)
+        self.assertNotIn('estimator_prediction_ms', result)
 
 
 if __name__ == "__main__":

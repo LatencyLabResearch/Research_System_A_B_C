@@ -27,6 +27,7 @@ function M.predict(context)
     if not line then return fail(err=='timeout' and 'rpc_status_timeout' or 'rpc_status_read_failure:'..tostring(err)) end
     local status=tonumber(line:match('^HTTP/1%.[01] (%d%d%d)'))
     local length,close,chunked
+    local response_timings={}
     for _=1,24 do
         if not timeout() then return fail('deadline') end
         line,err=sock:receive('*l'); if not line then return fail(err=='timeout' and 'rpc_header_timeout' or 'rpc_header_read_failure:'..tostring(err)) end
@@ -37,6 +38,9 @@ function M.predict(context)
         if key=='content-length' then length=tonumber(value) end
         if key=='connection' and value:lower()=='close' then close=true end
         if key=='transfer-encoding' then chunked=true end
+        if key=='x-inference-response-construction-ms' then response_timings.response_construction_ms=tonumber(value) end
+        if key=='x-inference-response-serialization-ms' then response_timings.response_serialization_ms=tonumber(value) end
+        if key=='x-inference-server-processing-ms' then response_timings.server_processing_ms=tonumber(value) end
     end
     if line~='' or chunked or not length or length<1 or length>16384 or length%1~=0 then return fail('bad_length') end
     if not timeout() then return fail('deadline') end
@@ -46,18 +50,20 @@ function M.predict(context)
     if clock.ms()>deadline then return nil,'rpc_deadline_exceeded' end
     if status~=200 then
         local rejected=json.decode(payload)
-        if status==422 and type(rejected)=='table' and type(rejected.error)=='string' then return nil,rejected.error end
+        if type(rejected)=='table' then for k,v in pairs(response_timings) do rejected[k]=v end end
+        if status==422 and type(rejected)=='table' and type(rejected.error)=='string' then return nil,rejected.error,rejected end
         if status==429 then return nil,'inference_overloaded',rejected end
         if status==504 then
             return nil,(type(rejected)=='table' and rejected.error) or 'inference_active_deadline_exceeded',rejected
         end
-        if status==422 then return nil,'invalid_features' end
-        if status==503 then return nil,'model_unavailable' end
-        if status==404 then return nil,'unsupported_endpoint' end
-        return nil,'inference_http_'..tostring(status)
+        if status==422 then return nil,'invalid_features',rejected end
+        if status==503 then return nil,'model_unavailable',rejected end
+        if status==404 then return nil,'unsupported_endpoint',rejected end
+        return nil,'inference_http_'..tostring(status),rejected
     end
     local response=json.decode(payload)
     if type(response)~='table' then return nil,'invalid_json' end
+    for k,v in pairs(response_timings) do response[k]=v end
     if clock.ms()>deadline then return nil,'rpc_deadline_exceeded' end
     if response.request_id~=context.request_id then return nil,'stale_or_mismatched_request' end
     if type(response.predicted_latency_ms)~='number' or response.predicted_latency_ms~=response.predicted_latency_ms

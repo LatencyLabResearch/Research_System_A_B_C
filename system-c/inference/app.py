@@ -141,7 +141,10 @@ def request_budget(scope):
         value = 0
     if not math.isfinite(value) or value <= 0:
         return 0.0
-    return min(value, float(os.getenv('C_RPC_TIMEOUT_MS', '50')))
+    budget = min(value, float(os.getenv('C_RPC_TIMEOUT_MS', '50')))
+    # Reserve part of the unchanged gateway deadline for ASGI response assembly,
+    # serialization, and delivery so a deadline expiry can remain structured.
+    return max(0.0, budget - min(5.0, budget * 0.1))
 
 
 def runtime_config():
@@ -247,6 +250,21 @@ def initialize():
             print('MODEL_READY', CONTRACT['model_id'],
                   'CATEGORICAL_VOCABULARY',
                   json.dumps(CONTRACT['_categorical_vocabulary'], sort_keys=True), flush=True)
+            estimator = MODEL.named_steps['model']
+            try:
+                from threadpoolctl import threadpool_info
+                pools = [{'user_api':pool.get('user_api'), 'internal_api':pool.get('internal_api'),
+                          'prefix':pool.get('prefix'), 'num_threads':pool.get('num_threads')}
+                         for pool in threadpool_info()]
+            except Exception:
+                pools = None
+            print('MODEL_THREADING', json.dumps({
+                'estimator_n_jobs': estimator.get_params().get('n_jobs'),
+                'OMP_NUM_THREADS': os.getenv('OMP_NUM_THREADS'),
+                'OPENBLAS_NUM_THREADS': os.getenv('OPENBLAS_NUM_THREADS'),
+                'MKL_NUM_THREADS': os.getenv('MKL_NUM_THREADS'),
+                'detected_native_pools': pools,
+            }, sort_keys=True), flush=True)
         except Exception as exc:
             LOAD_ERROR = type(exc).__name__
             print('MODEL_UNAVAILABLE', repr(exc), flush=True)
@@ -255,17 +273,15 @@ def initialize():
 def prediction(context):
     if not isinstance(context, dict) or context.get('schema_version') != 1:
         raise ValueError('invalid observation context')
-    start = time.perf_counter_ns()
     if MODE == 'synthetic':
+        inference_start = time.perf_counter_ns()
         value = finite_ms(os.getenv('C_SYNTHETIC_MS', '450'))
         return dict(predicted_latency_ms=value, source='synthetic', model_id='SYNTHETIC_NOT_ML',
-                    feature_build_ms=0.0, inference_ms=0.0,
-                    feature_validation_ms=0.0, dataframe_build_ms=0.0,
-                    preprocessing_ms=0.0, estimator_prediction_ms=0.0,
-                    output_validation_ms=0.0,
+                    inference_ms=(time.perf_counter_ns()-inference_start)/1e6,
                     mapping_mode='synthetic', reference_backend_id='')
     if MODE != 'model' or ADAPTER is None:
         raise RuntimeError('model unavailable')
+    feature_mapping_start = time.perf_counter_ns()
     try:
         features = ADAPTER.build_features(context, CONTRACT)
     except ValueError as exc:
@@ -275,21 +291,28 @@ def prediction(context):
         if 'telemetry' in message or 'reference backend' in message or 'serving_features' in message:
             raise FeatureRequestError('missing_telemetry') from None
         raise FeatureRequestError('invalid_features') from None
-    if not isinstance(features, dict) or set(features) != set(CONTRACT['feature_names']):
-        raise ValueError('feature contract mismatch')
-    ordered = {name: features[name] for name in CONTRACT['feature_names']}
-    built = time.perf_counter_ns()
-    # Keep the frozen end-to-end Pipeline.predict path active until the optional
-    # split-stage parity check runs in the model's pinned dependency environment.
-    inference_start = time.perf_counter_ns()
-    result = ADAPTER.predict_ms(MODEL, ordered, CONTRACT)
-    inference_ms = (time.perf_counter_ns()-inference_start)/1e6
-    value = finite_ms(result)
-    end = time.perf_counter_ns()
-    return dict(predicted_latency_ms=value, source='model', model_id=CONTRACT['model_id'],
-                feature_build_ms=(built-start)/1e6, inference_ms=inference_ms,
-                mapping_mode=CONTRACT['feature_mapping_mode'],
-                reference_backend_id=REFERENCE_BACKEND_ID)
+    feature_mapping_ms = (time.perf_counter_ns()-feature_mapping_start)/1e6
+    feature_validation_start = time.perf_counter_ns()
+    ordered = ADAPTER.validate_ordered_features(features, CONTRACT)
+    feature_validation_ms = (time.perf_counter_ns()-feature_validation_start)/1e6
+    # This remains the live default: time DataFrame creation and the fitted
+    # Pipeline.predict call without changing its preprocessing semantics.
+    value, timings = ADAPTER.predict_pipeline_profiled(MODEL, ordered, CONTRACT, validate=False)
+    result = dict(predicted_latency_ms=value, source='model', model_id=CONTRACT['model_id'],
+                  feature_build_ms=feature_mapping_ms+feature_validation_ms,
+                  feature_mapping_ms=feature_mapping_ms,
+                  feature_validation_ms=feature_validation_ms,
+                  dataframe_build_ms=timings['dataframe_build_ms'],
+                  pipeline_predict_ms=timings['pipeline_predict_ms'],
+                  output_validation_ms=timings['output_validation_ms'],
+                  model_path_ms=timings['inference_ms'],
+                  inference_ms=timings['inference_ms'],
+                  mapping_mode=CONTRACT['feature_mapping_mode'],
+                  reference_backend_id=REFERENCE_BACKEND_ID)
+    for name in ('preprocessing_ms', 'estimator_prediction_ms'):
+        if name in timings:
+            result[name] = timings[name]
+    return result
 
 
 async def app(scope, receive, send):
@@ -383,8 +406,10 @@ async def app(scope, receive, send):
             status, result = 422, {'error':'invalid_or_unavailable_features'}
         except Exception:
             status, result = 500, {'error':'inference_failure'}
-    # Server application time, excluding response serialization and socket write.
+    # Preserve legacy server_ms: request handling through inference, before final
+    # response construction and serialization.
     result['server_ms'] = (time.perf_counter_ns()-start)/1e6
+    response_construction_start = time.perf_counter_ns()
     if COORDINATOR is not None:
         result.update({k: v for k, v in COORDINATOR.snapshot().items()
                        if k not in result})
@@ -392,9 +417,16 @@ async def app(scope, receive, send):
     result.setdefault('queued_request_expiry', False)
     result.setdefault('service_failure', status >= 500 and not result['queued_request_expiry'])
     result['inference_worker_pid'] = os.getpid()
+    response_construction_ms = (time.perf_counter_ns()-response_construction_start)/1e6
+    serialization_start = time.perf_counter_ns()
     body = json.dumps(result, allow_nan=False, separators=(',', ':')).encode()
+    response_serialization_ms = (time.perf_counter_ns()-serialization_start)/1e6
+    server_processing_ms = (time.perf_counter_ns()-start)/1e6
     await send({'type':'http.response.start','status':status,
-                'headers':[(b'content-type',b'application/json'),(b'content-length',str(len(body)).encode())]})
+                'headers':[(b'content-type',b'application/json'),(b'content-length',str(len(body)).encode()),
+                           (b'x-inference-response-construction-ms',f'{response_construction_ms:.6f}'.encode()),
+                           (b'x-inference-response-serialization-ms',f'{response_serialization_ms:.6f}'.encode()),
+                           (b'x-inference-server-processing-ms',f'{server_processing_ms:.6f}'.encode())]})
     await send({'type':'http.response.body','body':body})
 
 

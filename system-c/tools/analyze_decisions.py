@@ -22,9 +22,18 @@ def analyze(rows):
          'http_statuses':dict(collections.Counter(r.get('status') for r in rows))}
     eligible=[r for r in rows if r.get('source')=='model' and r.get('clock')=='monotonic_ns']
     out['valid_real_model_high_resolution_rows']=len(eligible)
-    for name in ('inference_ms','feature_build_ms','server_ms','rpc_ms','rpc_residual_ms','pre_route_ms'):
+    for name in ('inference_ms','feature_build_ms','feature_mapping_ms','feature_validation_ms',
+                 'dataframe_build_ms','preprocessing_ms','estimator_prediction_ms',
+                 'pipeline_predict_ms','output_validation_ms','model_path_ms','queue_wait_ms',
+                 'server_ms','response_construction_ms','response_serialization_ms',
+                 'server_processing_ms','rpc_ms','rpc_residual_ms','pre_route_ms'):
         vals=[v for r in eligible if (v:=number(r,name)) is not None]
         out[name]=summary(vals)
+    attempts=[r for r in rows if r.get('prediction_attempted')=='1' and r.get('clock')=='monotonic_ns']
+    out['inference_attempts']=len(attempts)
+    out['attempt_timing_ms']={name:summary([v for r in attempts if (v:=number(r,name)) is not None])
+        for name in ('queue_wait_ms','server_ms','response_construction_ms',
+                     'response_serialization_ms','server_processing_ms','rpc_ms','pre_route_ms')}
     vals=[v for r in eligible if (v:=number(r,'pre_route_ms')) is not None]
     out['real_model_pre_route_under_1ms_fraction']=sum(v<1 for v in vals)/len(vals) if vals else None
     out['real_model_pre_route_p95_under_1ms']=out['pre_route_ms'].get('p95',math.inf)<1 if vals else None

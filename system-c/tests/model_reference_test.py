@@ -2,8 +2,10 @@
 import hashlib
 import importlib.metadata
 import json
+import math
 import os
 import sys
+from types import SimpleNamespace
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -73,6 +75,79 @@ class ModelReferenceTests(unittest.TestCase):
         })
         self.assertGreaterEqual(actual, 0.0)
 
+    def test_pipeline_split_stage_parity_for_all_supported_endpoints_and_edges(self):
+        contract = json.loads((BUNDLE / "contract.json").read_text(encoding="utf-8"))
+        artifact = ROOT / contract["artifact_source"]
+        with artifact.open("rb") as file:
+            digest_before = hashlib.file_digest(file, "sha256").hexdigest()
+        model = adapter.load_model(artifact, contract)
+        endpoint_methods = (
+            ("GET /api/users/:id", "GET"),
+            ("GET /api/orders/:id", "GET"),
+            ("POST /api/orders", "POST"),
+            ("PATCH /api/orders/:id/status", "PATCH"),
+            ("GET /api/reports/user-orders", "GET"),
+            ("GET /api/analytics/order-summary", "GET"),
+        )
+        vocabulary = contract["_categorical_vocabulary"]
+        with patch.dict(os.environ, {"C_FEATURE_MAPPING_MODE": "reference_backend_experimental",
+                                     "C_REFERENCE_BACKEND_ID": "instance1",
+                                     "C_HEALTH_TTL_MS": "5000"}):
+            for endpoint, method in endpoint_methods:
+                self.assertIn(endpoint, vocabulary["endpoint_id"])
+                self.assertIn(method, vocabulary["http_method"])
+                for content_length, telemetry in self.edge_inputs():
+                    context = self.context_for_endpoint(endpoint, method, content_length, telemetry)
+                    features = adapter.build_features(context, contract)
+                    self.assertEqual(list(features), contract["feature_names"])
+                    reference = adapter.predict_ms(model, features, contract)
+                    pipeline_profiled, pipeline_stages = adapter.predict_pipeline_profiled(
+                        model, features, contract)
+                    candidate, candidate_stages = adapter.predict_profiled(model, features, contract)
+                    tolerance = max(1e-9, abs(reference)*1e-7)
+                    self.assertAlmostEqual(pipeline_profiled, reference, delta=tolerance)
+                    self.assertAlmostEqual(candidate, reference, delta=tolerance,
+                                           msg=f"parity failed for {endpoint}, payload={content_length}")
+                    self.assertTrue(all(math.isfinite(value) and value >= 0
+                                        for value in pipeline_stages.values()))
+                    self.assertTrue(all(math.isfinite(value) and value >= 0
+                                        for value in candidate_stages.values()))
+        with artifact.open("rb") as file:
+            self.assertEqual(hashlib.file_digest(file, "sha256").hexdigest(), digest_before)
+
+    @staticmethod
+    def edge_inputs():
+        base = {"cpu_utilization_pct": 35, "memory_usage_mb": 256,
+                "active_connections": 2, "event_loop_lag_ms": .5,
+                "rolling_avg_cpu_5s": 34, "req_per_sec": 3,
+                "rolling_avg_latency_5s": 12, "p95_latency_5s": 18,
+                "p99_latency_5s": 22}
+        zeros = {name: 0 for name in base}
+        boundary = dict(base, cpu_utilization_pct=100, rolling_avg_cpu_5s=100,
+                        memory_usage_mb=0, active_connections=0, req_per_sec=0,
+                        event_loop_lag_ms=0, rolling_avg_latency_5s=0,
+                        p95_latency_5s=0, p99_latency_5s=0)
+        return ((None, zeros), (0, base), (1, boundary), (32768, base))
+
+    @staticmethod
+    def context_for_endpoint(endpoint, method, content_length, telemetry):
+        now = 10000
+        instance_count = 2
+        serving = dict(telemetry, observed_at_ms=now)
+        peers = [{"id": f"instance{i}", "telemetry": {
+            "healthy": True, "observed_at_ms": now,
+            "serving_features": serving if i == 1 else dict(serving)}}
+            for i in range(1, instance_count+1)]
+        complexity, queries = {
+            "light": (1, 1), "moderate": (2, 2), "heavy": (3, 1),
+        }["light" if "users" in endpoint or "orders/:id" in endpoint
+          else "moderate" if endpoint.startswith(("POST", "PATCH")) else "heavy"]
+        return {"schema_version": 1, "observed_at_ms": now,
+                "request": {"endpoint_id": endpoint, "http_method": method,
+                            "complexity_score": complexity, "db_query_count": queries,
+                            "content_length_bytes": content_length},
+                "pool": {"instance_count": instance_count, "peers": peers}}
+
     @staticmethod
     def context_from_real_row(row):
         now = 10000
@@ -111,6 +186,36 @@ class PredictionValidationTests(unittest.TestCase):
         for invalid in ([], [1, 2], [float("nan")], [float("inf")]):
             with self.assertRaises(ValueError):
                 adapter._single_finite_nonnegative(invalid)
+
+    def test_pipeline_component_timers_restore_original_methods(self):
+        class Preprocessor:
+            def transform(self, frame):
+                return frame
+
+        class Estimator:
+            def predict(self, frame):
+                return [5.0]
+
+        class Pipeline:
+            def __init__(self):
+                self.named_steps = {"preprocessor":Preprocessor(), "model":Estimator()}
+
+            def predict(self, frame):
+                transformed = self.named_steps["preprocessor"].transform(frame)
+                return self.named_steps["model"].predict(transformed)
+
+        fake_pandas = SimpleNamespace(DataFrame=lambda data, columns: (data, columns))
+        contract = {"feature_names":["x"], "categorical_features":[]}
+        row = {"x":1.0}
+        model = Pipeline()
+        with patch.dict(sys.modules, {"pandas":fake_pandas}):
+            value, timings = adapter.predict_pipeline_profiled(model, row, contract)
+            self.assertEqual(value, 5.0)
+            self.assertIn("preprocessing_ms", timings)
+            self.assertIn("estimator_prediction_ms", timings)
+            self.assertNotIn("transform", model.named_steps["preprocessor"].__dict__)
+            self.assertNotIn("predict", model.named_steps["model"].__dict__)
+            self.assertEqual(adapter.predict_ms(model, row, contract), value)
 
 
 if __name__ == "__main__":

@@ -47,6 +47,13 @@ if context then
                     ngx.var.c_capacity_rejections=tostring(metrics.capacity_rejections or '')
                     ngx.var.c_queued_expiries=tostring(metrics.queued_expiries or '')
                     ngx.var.c_service_failure=metrics.service_failure and '1' or '0'
+                    ngx.var.c_server=tostring(metrics.server_ms or '')
+                    ngx.var.c_feature_mapping=tostring(metrics.feature_mapping_ms or '')
+                    ngx.var.c_pipeline_predict=tostring(metrics.pipeline_predict_ms or '')
+                    ngx.var.c_model_path=tostring(metrics.model_path_ms or '')
+                    ngx.var.c_response_construction=tostring(metrics.response_construction_ms or '')
+                    ngx.var.c_response_serialization=tostring(metrics.response_serialization_ms or '')
+                    ngx.var.c_server_processing=tostring(metrics.server_processing_ms or '')
                 end
                 local valid_mapping=res and (
                     (mode=='model' and res.mapping_mode=='reference_backend_experimental'
@@ -54,7 +61,8 @@ if context then
                     or (mode=='synthetic' and res.mapping_mode=='synthetic'))
                 local valid=ok and res and res.request_id==ngx.var.request_id and res.source==mode
                     and valid_mapping and finite(res.predicted_latency_ms) and finite(res.inference_ms)
-                    and finite(res.feature_build_ms) and finite(res.server_ms) and type(res.model_id)=='string'
+                    and (mode=='synthetic' or finite(res.feature_build_ms))
+                    and finite(res.server_ms) and type(res.model_id)=='string'
                     and ((mode=='model' and res.model_id=='CU__xgboost__T00__100000')
                         or (mode=='synthetic' and res.model_id=='SYNTHETIC_NOT_ML'))
                 if valid then
