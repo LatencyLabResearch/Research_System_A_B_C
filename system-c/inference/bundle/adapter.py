@@ -132,9 +132,11 @@ def _is_missing(value, sentinel):
         return value is None
     try:
         if math.isnan(float(sentinel)):
-            if value is None:
-                return True
-            return isinstance(value, (int, float)) and math.isnan(float(value))
+            # sklearn's object-column mask for missing_values=np.nan uses NaN
+            # identity/equality semantics. Python None is distinct: with
+            # OneHotEncoder(handle_unknown="ignore") it remains an unknown
+            # category instead of receiving the imputer statistic.
+            return bool(value != value)
     except (TypeError, ValueError):
         pass
     try:
@@ -142,6 +144,28 @@ def _is_missing(value, sentinel):
         return bool(equal)
     except (TypeError, ValueError):
         return False
+
+
+def _is_numeric_missing(value, sentinel):
+    """Numeric DataFrame columns coerce Python None to the NaN sentinel."""
+    if value is None:
+        try:
+            if math.isnan(float(sentinel)):
+                return True
+        except (TypeError, ValueError):
+            pass
+    return _is_missing(value, sentinel)
+
+
+def _numeric_input_value(feature, value, statistic, missing_sentinel):
+    if _is_numeric_missing(value, missing_sentinel):
+        value = statistic
+    try:
+        return float(value)
+    except (TypeError, ValueError) as exc:
+        raise ValueError(
+            f"numeric conversion failed feature={feature!r} value={value!r} "
+            f"value_type={type(value).__name__} operation=float(value)") from exc
 
 
 class SingleRowPreprocessor:
@@ -297,10 +321,10 @@ class SingleRowPreprocessor:
             imputer = branch["imputer"]
             if branch["kind"] == "numeric":
                 filled = []
-                for value, statistic in zip(values, branch["statistics"]):
-                    if _is_missing(value, imputer.missing_values):
-                        value = statistic
-                    filled.append(float(value))
+                for column, value, statistic in zip(
+                        branch["columns"], values, branch["statistics"]):
+                    filled.append(_numeric_input_value(
+                        column, value, statistic, imputer.missing_values))
                 chunk = np.asarray([filled], dtype=branch["dtype"])
             else:
                 encoder = branch["encoder"]
@@ -393,8 +417,100 @@ def _matrix_equal(reference, candidate):
                             "infinity_count":infinity_count}
 
 
+def _display_matrix_value(value):
+    value = _scalar(value)
+    try:
+        numeric = float(value)
+        if math.isnan(numeric):
+            return "NaN"
+        if math.isinf(numeric):
+            return "Infinity" if numeric > 0 else "-Infinity"
+    except (TypeError, ValueError):
+        pass
+    return value
+
+
+def _matrix_mismatches(reference, candidate, feature_names, fixture, row, contract,
+                       *, max_columns=8):
+    """Describe exact mismatched transformed cells for one single-row fixture."""
+    import numpy as np
+    from scipy import sparse
+
+    left = reference.toarray() if sparse.issparse(reference) else np.asarray(reference)
+    right = candidate.toarray() if sparse.issparse(candidate) else np.asarray(candidate)
+    if left.shape != right.shape:
+        return {"fixture":fixture, "reason":"shape_mismatch",
+                "reference_shape":list(left.shape), "candidate_shape":list(right.shape),
+                "mismatching_columns":[], "mismatching_column_count":None}
+    if left.ndim != 2 or left.shape[0] != 1:
+        return {"fixture":fixture, "reason":"unexpected_row_shape",
+                "reference_shape":list(left.shape), "candidate_shape":list(right.shape),
+                "mismatching_columns":[], "mismatching_column_count":None}
+    mismatches = []
+    for column in range(left.shape[1]):
+        a, b = left[0, column], right[0, column]
+        a_nan, b_nan = bool(np.isnan(a)), bool(np.isnan(b))
+        a_inf, b_inf = bool(np.isinf(a)), bool(np.isinf(b))
+        if a_nan != b_nan:
+            differs = True
+        elif a_nan:
+            differs = False
+        elif a_inf or b_inf:
+            differs = True
+        else:
+            differs = bool(a != b)
+        if differs:
+            a_value, b_value = _display_matrix_value(a), _display_matrix_value(b)
+            delta = None
+            if not isinstance(a_value, str) and not isinstance(b_value, str):
+                delta = float(a)-float(b)
+                if not math.isfinite(delta):
+                    delta = "non_finite_difference"
+            name = feature_names[column] if column < len(feature_names) else f"column_{column}"
+            raw_feature = name.split("__", 1)[-1]
+            categorical_name = next((feature for feature in contract.get("categorical_features", ())
+                                     if raw_feature.startswith(feature + "_")), None)
+            if categorical_name:
+                if categorical_name in fixture["missing_features"]:
+                    origin = "categorical_imputation"
+                elif categorical_name in fixture["unknown_categories"]:
+                    origin = "unknown_category_handling"
+                else:
+                    origin = "one_hot_encoding_or_category_offset"
+            elif raw_feature in fixture["missing_features"]:
+                origin = "numerical_imputation"
+            else:
+                origin = "numeric_value_or_transformed_feature_order"
+            mismatches.append({"index":column, "feature_name":name,
+                               "expected":a_value, "actual":b_value, "difference":delta,
+                               "likely_origin":origin})
+    return {"fixture":fixture, "mismatching_columns":mismatches[:max_columns],
+            "mismatching_column_count":len(mismatches),
+            "all_mismatching_column_indices":[item["index"] for item in mismatches],
+            "additional_columns_omitted":max(0, len(mismatches)-max_columns)}
+
+
+def _fixture_identity(row, index, contract):
+    missing, unknown = [], []
+    categorical = set(contract.get("categorical_features", ()))
+    vocab = contract.get("_categorical_vocabulary", {})
+    for name, value in row.items():
+        try:
+            actual_nan = bool(value != value)
+        except (TypeError, ValueError):
+            actual_nan = False
+        if value is None or actual_nan:
+            missing.append(name)
+        elif name in categorical and value not in vocab.get(name, ()):
+            unknown.append(name)
+    return {"id":f"row-{index:03d}", "row_index":index,
+            "endpoint_id":row.get("endpoint_id"), "http_method":row.get("http_method"),
+            "missing_features":missing, "unknown_categories":unknown}
+
+
 def verify_single_row_preprocessor(model, optimizer, rows, contract,
-                                   abs_tolerance=1e-9, rel_tolerance=1e-7):
+                                   abs_tolerance=1e-9, rel_tolerance=1e-7,
+                                   max_mismatch_examples=12):
     """Compare transformed representation and final prediction to fitted pipeline."""
     max_matrix_difference = 0.0
     max_prediction_difference = 0.0
@@ -402,17 +518,51 @@ def verify_single_row_preprocessor(model, optimizer, rows, contract,
     prediction_parity = True
     matrix_nan_mask_mismatch_count = 0
     transformed_infinity_count = 0
+    mismatching_rows = 0
+    mismatching_cells = 0
+    mismatching_columns = set()
+    mismatch_examples = []
+    structure_mismatch_counts = {}
     for row_index, row in enumerate(rows):
         validate_ordered_features(row, contract)
         reference_frame = _dataframe(row, contract)
         reference_matrix = model.named_steps["preprocessor"].transform(reference_frame)
-        candidate_matrix = optimizer.transform(row)
+        try:
+            candidate_matrix = optimizer.transform(row)
+        except Exception as exc:
+            fixture = _fixture_identity(row, row_index, contract)
+            raise ValueError(
+                f"single-row transform failed fixture={fixture!r}; cause={type(exc).__name__}: {exc}") from exc
         equal, matrix_difference, matrix_details = _matrix_equal(reference_matrix, candidate_matrix)
         matrix_exact = matrix_exact and equal
         matrix_nan_mask_mismatch_count += matrix_details["nan_mask_mismatch_count"]
         transformed_infinity_count += matrix_details["infinity_count"]
         if matrix_difference is not None:
             max_matrix_difference = max(max_matrix_difference, matrix_difference)
+        if not equal:
+            reason = matrix_details.get("reason")
+            if reason:
+                structure_mismatch_counts[reason] = structure_mismatch_counts.get(reason, 0) + 1
+            mismatch = _matrix_mismatches(
+                reference_matrix, candidate_matrix, optimizer.transformed_feature_names,
+                _fixture_identity(row, row_index, contract), row, contract)
+            if not mismatch.get("mismatching_column_count") and matrix_details.get("reason"):
+                mismatch["matrix_comparison_reason"] = matrix_details["reason"]
+            if not mismatch.get("mismatching_column_count") and matrix_details.get("reason"):
+                mismatch["reference_dtype"] = str(getattr(reference_matrix, "dtype", "unknown"))
+                mismatch["candidate_dtype"] = str(getattr(candidate_matrix, "dtype", "unknown"))
+                mismatch["reference_representation"] = (
+                    f"sparse:{reference_matrix.format}" if hasattr(reference_matrix, "format") else "dense")
+                mismatch["candidate_representation"] = (
+                    f"sparse:{candidate_matrix.format}" if hasattr(candidate_matrix, "format") else "dense")
+                mismatch["reference_shape"] = list(reference_matrix.shape)
+                mismatch["candidate_shape"] = list(candidate_matrix.shape)
+            mismatching_rows += 1
+            if mismatch.get("mismatching_column_count") is not None:
+                mismatching_cells += mismatch["mismatching_column_count"]
+                mismatching_columns.update(mismatch.get("all_mismatching_column_indices", ()))
+            if len(mismatch_examples) < max_mismatch_examples:
+                mismatch_examples.append(mismatch)
         reference_prediction = _single_finite_nonnegative(model.predict(reference_frame))
         candidate_prediction = _single_finite_nonnegative(
             model.named_steps["model"].predict(candidate_matrix))
@@ -427,6 +577,16 @@ def verify_single_row_preprocessor(model, optimizer, rows, contract,
             "max_abs_matrix_difference":max_matrix_difference,
             "nan_mask_mismatch_count":matrix_nan_mask_mismatch_count,
             "transformed_infinity_count":transformed_infinity_count,
+            "mismatching_row_count":mismatching_rows,
+            "mismatching_column_count":len(mismatching_columns),
+            "mismatching_cell_count":mismatching_cells,
+            "mismatching_column_indices":sorted(mismatching_columns),
+            "mismatching_transformed_features":[
+                {"index":index, "feature_name":optimizer.transformed_feature_names[index]}
+                for index in sorted(mismatching_columns)],
+            "matrix_structure_mismatch_counts":structure_mismatch_counts,
+            "mismatch_examples":mismatch_examples,
+            "mismatch_examples_limit":max_mismatch_examples,
             "prediction_parity":prediction_parity,
             "max_abs_prediction_difference":max_prediction_difference,
             "prediction_tolerance":f"max({abs_tolerance}, abs(reference) * {rel_tolerance})",

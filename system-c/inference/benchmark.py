@@ -305,7 +305,13 @@ def model_benchmark(args):
                         if not math.isfinite(value):
                             raise ValueError("non-finite model prediction")
             elapsed_s = (time.perf_counter_ns()-run_start)/1e9
-            return {name:{"latency":distribution(durations[name], elapsed_s),
+            output["interleaved_benchmark_wall_elapsed_s"] = elapsed_s
+            output["throughput_note"] = (
+                "Per-path throughput is omitted: implementations shared an interleaved wall-clock interval. "
+                "Each path reports measured call latency and summed call time.")
+            return {name:{"latency":distribution(durations[name]),
+                          "measured_call_count":len(durations[name]),
+                          "measured_call_time_ms_total":sum(durations[name]),
                           "stages":stage_distributions(stages[name])} for name in names}
 
         output["benchmarks"] = {}

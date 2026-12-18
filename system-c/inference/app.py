@@ -38,6 +38,13 @@ class DeadlineExceeded(Exception):
         self.queued = queued
 
 
+class InferenceInternalError(Exception):
+    def __init__(self, stage, cause):
+        self.stage = stage
+        self.cause = cause
+        super().__init__(str(cause))
+
+
 class InferenceQueue:
     """One active synchronous execution and a strictly bounded FIFO wait queue."""
     def __init__(self, executor, capacity):
@@ -315,39 +322,59 @@ def prediction(context):
     try:
         features = ADAPTER.build_features(context, CONTRACT)
     except ValueError as exc:
+        if type(exc).__name__ != 'FeatureMappingError':
+            raise InferenceInternalError('feature_mapping', exc) from exc
         message = str(exc).lower()
         if 'stale' in message:
             raise FeatureRequestError('stale_telemetry') from None
         if 'telemetry' in message or 'reference backend' in message or 'serving_features' in message:
             raise FeatureRequestError('missing_telemetry') from None
         raise FeatureRequestError('invalid_features') from None
+    except Exception as exc:
+        raise InferenceInternalError('feature_mapping', exc) from exc
     feature_mapping_ms = (time.perf_counter_ns()-feature_mapping_start)/1e6
     feature_validation_start = time.perf_counter_ns()
-    ordered = ADAPTER.validate_ordered_features(features, CONTRACT)
+    try:
+        ordered = ADAPTER.validate_ordered_features(features, CONTRACT)
+    except (ValueError, KeyError, TypeError) as exc:
+        raise FeatureRequestError('invalid_features') from exc
+    except Exception as exc:
+        raise InferenceInternalError('feature_validation', exc) from exc
     feature_validation_ms = (time.perf_counter_ns()-feature_validation_start)/1e6
     if EFFECTIVE_IMPLEMENTATION == 'single_row' and SINGLE_ROW_PREPROCESSOR is not None:
-        value, timings = ADAPTER.predict_single_row_profiled(
-            MODEL, SINGLE_ROW_PREPROCESSOR, ordered, CONTRACT, validate=False)
+        try:
+            value, timings = ADAPTER.predict_single_row_profiled(
+                MODEL, SINGLE_ROW_PREPROCESSOR, ordered, CONTRACT, validate=False)
+        except Exception as exc:
+            raise InferenceInternalError('single_row_transform_or_prediction', exc) from exc
     else:
         # Default reference route remains the fitted Pipeline.predict call.
-        value, timings = ADAPTER.predict_pipeline_profiled(MODEL, ordered, CONTRACT, validate=False)
-    result = dict(predicted_latency_ms=value, source='model', model_id=CONTRACT['model_id'],
-                  feature_build_ms=feature_mapping_ms+feature_validation_ms,
-                  feature_mapping_ms=feature_mapping_ms,
-                  feature_validation_ms=feature_validation_ms,
-                  dataframe_build_ms=timings['dataframe_build_ms'],
-                  pipeline_predict_ms=timings['pipeline_predict_ms'],
-                  output_validation_ms=timings['output_validation_ms'],
-                  model_path_ms=timings['inference_ms'],
-                  inference_ms=timings['inference_ms'],
-                  mapping_mode=CONTRACT['feature_mapping_mode'],
-                  reference_backend_id=REFERENCE_BACKEND_ID,
-                  inference_implementation=EFFECTIVE_IMPLEMENTATION,
-                  dataframe_construction_avoided=timings.get('dataframe_construction_avoided', False))
-    for name in ('preprocessing_ms', 'estimator_prediction_ms'):
-        if name in timings:
-            result[name] = timings[name]
-    return result
+        try:
+            value, timings = ADAPTER.predict_pipeline_profiled(
+                MODEL, ordered, CONTRACT, validate=False)
+        except Exception as exc:
+            raise InferenceInternalError('pipeline_transform_or_prediction', exc) from exc
+    try:
+        result = dict(predicted_latency_ms=value, source='model', model_id=CONTRACT['model_id'],
+                      feature_build_ms=feature_mapping_ms+feature_validation_ms,
+                      feature_mapping_ms=feature_mapping_ms,
+                      feature_validation_ms=feature_validation_ms,
+                      output_validation_ms=timings['output_validation_ms'],
+                      model_path_ms=timings['inference_ms'],
+                      inference_ms=timings['inference_ms'],
+                      mapping_mode=CONTRACT['feature_mapping_mode'],
+                      reference_backend_id=REFERENCE_BACKEND_ID,
+                      inference_implementation=EFFECTIVE_IMPLEMENTATION,
+                      dataframe_construction_avoided=timings.get('dataframe_construction_avoided', False))
+        # These measurements do not exist on the single-row path. Do not emit
+        # fabricated zeroes or access pipeline-only timing keys.
+        for name in ('dataframe_build_ms', 'pipeline_predict_ms',
+                     'preprocessing_ms', 'estimator_prediction_ms'):
+            if name in timings:
+                result[name] = timings[name]
+        return result
+    except Exception as exc:
+        raise InferenceInternalError('result_construction', exc) from exc
 
 
 async def app(scope, receive, send):
@@ -448,10 +475,17 @@ async def app(scope, receive, send):
             status, result = 503, {'error':'model_unavailable'}
         except FeatureRequestError as exc:
             status, result = 422, {'error':str(exc)}
+        except InferenceInternalError as exc:
+            request_id = context.get('request_id') if isinstance(context, dict) else None
+            log_internal_exception(request_id, exc.stage, exc)
+            status, result = 500, {'error':'internal_inference_error'}
         except (ValueError, KeyError, TypeError):
             status, result = 422, {'error':'invalid_or_unavailable_features'}
-        except Exception:
-            status, result = 500, {'error':'inference_failure'}
+        except Exception as exc:
+            context_value = locals().get('context')
+            request_id = context_value.get('request_id') if isinstance(context_value, dict) else None
+            log_internal_exception(request_id, 'request_handler', exc)
+            status, result = 500, {'error':'internal_inference_error'}
     # Preserve legacy server_ms: request handling through inference, before final
     # response construction and serialization.
     result.setdefault('inference_implementation', EFFECTIVE_IMPLEMENTATION)
@@ -479,3 +513,28 @@ async def app(scope, receive, send):
 
 class FeatureRequestError(ValueError):
     pass
+
+
+def sanitized_exception_message(exc, limit=240):
+    """Keep diagnostic messages single-line and bounded; never log request bodies."""
+    message = ' '.join(str(exc).split())
+    for token in ('authorization', 'password', 'secret', 'token'):
+        marker = token + '='
+        lower_message = message.lower()
+        if marker in lower_message:
+            message = message[:lower_message.find(marker)] + marker + '<redacted>'
+            break
+    return message[:limit]
+
+
+def log_internal_exception(request_id, stage, exc):
+    cause = exc.cause if isinstance(exc, InferenceInternalError) else exc
+    record = {
+        'request_id':request_id,
+        'worker_pid':os.getpid(),
+        'implementation':EFFECTIVE_IMPLEMENTATION,
+        'stage':stage,
+        'exception_type':type(cause).__name__,
+        'message':sanitized_exception_message(cause),
+    }
+    print('INFERENCE_ERROR', json.dumps(record, sort_keys=True), flush=True)

@@ -26,6 +26,14 @@ class BenchmarkUtilityTests(unittest.TestCase):
         self.assertTrue(any(row["endpoint_id"] is None for row in first))
         self.assertTrue(any(row["endpoint_id"] == "__parity_unknown_category__" for row in first))
 
+    def test_first_missing_numeric_parity_fixture_retains_python_none(self):
+        contract = json.loads((BENCHMARK.parent / "bundle" / "contract.json").read_text())
+        contract["_categorical_vocabulary"] = {
+            "endpoint_id":[endpoint for endpoint, _ in benchmark.SUPPORTED],
+            "http_method":["GET", "POST", "PATCH"]}
+        row = benchmark.expanded_rows(contract)[18]
+        self.assertIsNone(row["complexity_score"])
+
     def test_distribution_reports_tail_latency_and_throughput(self):
         result = benchmark.distribution([1, 2, 3, 4, 5], elapsed_s=2.0)
         self.assertEqual(result["mean_ms"], 3)

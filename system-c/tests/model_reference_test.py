@@ -12,6 +12,7 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
 BUNDLE = ROOT / "system-c" / "inference" / "bundle"
+sys.path.insert(0, str(BUNDLE.parent))
 sys.path.insert(0, str(BUNDLE))
 import adapter  # noqa: E402
 
@@ -129,6 +130,64 @@ class ModelReferenceTests(unittest.TestCase):
         self.assertTrue(result["prediction_parity"], result)
         self.assertEqual(len(optimizer.audit()["transformed_feature_order"]), optimizer.output_width)
 
+    def test_categorical_missing_and_unknown_semantics_match_fitted_transform(self):
+        import numpy as np
+        import benchmark
+        contract = json.loads((BUNDLE / "contract.json").read_text(encoding="utf-8"))
+        artifact = ROOT / contract["artifact_source"]
+        model = adapter.load_model(artifact, contract)
+        optimizer = adapter.build_single_row_preprocessor(model, contract)
+        base = benchmark.representative_rows(contract)[0]
+        endpoint, method = "endpoint_id", "http_method"
+        numeric = [name for name in contract["feature_names"]
+                   if name not in contract["categorical_features"]]
+        cases = [("known_categories", dict(base), True)]
+        for name, value in ((endpoint, None), (method, None)):
+            row = dict(base); row[name] = value; cases.append((f"none_{name}", row, True))
+        row = dict(base); row[endpoint] = None; row[method] = None
+        cases.append(("none_both", row, True))
+        for name, value in ((endpoint, np.nan), (method, np.nan)):
+            row = dict(base); row[name] = value; cases.append((f"nan_{name}", row, False))
+        row = dict(base); row[endpoint] = np.nan; row[method] = np.nan
+        cases.append(("nan_both", row, False))
+        for name in (endpoint, method):
+            row = dict(base); row[name] = "__unknown_category__"
+            cases.append((f"unknown_{name}", row, True))
+        row = dict(base); row[numeric[0]] = None
+        cases.append(("numeric_none", row, True))
+        row = dict(base); row[numeric[0]] = np.nan
+        cases.append(("numeric_nan", row, False))
+        row = dict(base)
+        for name in numeric[:4]:
+            row[name] = None
+        cases.append(("multiple_numeric_none", row, True))
+        row = dict(base); row[numeric[0]] = None; row[endpoint] = None
+        cases.append(("mixed_numeric_and_categorical_none", row, True))
+        row = dict(base); row[numeric[0]] = np.nan; row[endpoint] = np.nan
+        cases.append(("mixed_numeric_and_categorical_nan", row, False))
+
+        for fixture_id, row, validation_allowed in cases:
+            frame = adapter._dataframe(row, contract)
+            expected_matrix = model.named_steps["preprocessor"].transform(frame)
+            actual_matrix = optimizer.transform(row)
+            equal, difference, details = adapter._matrix_equal(expected_matrix, actual_matrix)
+            self.assertTrue(equal, f"{fixture_id}: {difference=}, {details=}")
+            expected_prediction = adapter._single_finite_nonnegative(model.predict(frame))
+            actual_prediction = adapter._single_finite_nonnegative(
+                model.named_steps["model"].predict(actual_matrix))
+            self.assertAlmostEqual(actual_prediction, expected_prediction,
+                                   delta=max(1e-9, abs(expected_prediction)*1e-7),
+                                   msg=fixture_id)
+            if validation_allowed:
+                adapter.validate_ordered_features(row, contract)
+            else:
+                with self.assertRaises(ValueError, msg=fixture_id):
+                    adapter.validate_ordered_features(row, contract)
+
+        missing_key = dict(base); missing_key.pop(endpoint)
+        with self.assertRaises(ValueError):
+            adapter.validate_ordered_features(missing_key, contract)
+
     @staticmethod
     def edge_inputs():
         base = {"cpu_utilization_pct": 35, "memory_usage_mb": 256,
@@ -197,6 +256,21 @@ class PredictionValidationTests(unittest.TestCase):
     def test_audit_encodes_nan_missing_sentinel_as_json_text(self):
         self.assertEqual(adapter._audit_missing_sentinel(float("nan")), "NaN")
         self.assertEqual(adapter._audit_missing_sentinel(-1), -1)
+
+    def test_nan_sentinel_does_not_treat_none_as_missing(self):
+        self.assertFalse(adapter._is_missing(None, float("nan")))
+        self.assertTrue(adapter._is_missing(float("nan"), float("nan")))
+        self.assertFalse(adapter._is_missing("__unknown__", float("nan")))
+
+    def test_numeric_nan_sentinel_matches_dataframe_none_coercion(self):
+        sentinel = float("nan")
+        self.assertTrue(adapter._is_numeric_missing(None, sentinel))
+        self.assertTrue(adapter._is_numeric_missing(float("nan"), sentinel))
+        self.assertFalse(adapter._is_numeric_missing(0.0, sentinel))
+        self.assertEqual(adapter._numeric_input_value("complexity_score", None, 2.5, sentinel), 2.5)
+        with self.assertRaisesRegex(ValueError,
+                                    r"feature='complexity_score'.*value_type=str.*float\(value\)"):
+            adapter._numeric_input_value("complexity_score", "not-numeric", 2.5, sentinel)
 
     def test_single_prediction_finite_and_nonnegative(self):
         self.assertEqual(adapter._single_finite_nonnegative([12.5]), 12.5)
