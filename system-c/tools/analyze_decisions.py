@@ -1,11 +1,23 @@
 """Analyze one System C gateway JSONL log; never substitutes for k6 baseline metrics."""
 import argparse, collections, json, math, pathlib
 
+FIELD_ALIASES={
+    # Current Nginx JSONL field plus the earlier sidecar metric name.
+    'queue_wait_ms':('inference_queue_wait_ms','queue_wait_ms'),
+}
+
 
 def number(row,key):
     try:
         n=float(row.get(key,'')); return n if math.isfinite(n) else None
     except (ValueError,TypeError): return None
+
+
+def metric_number(row,key):
+    for field in FIELD_ALIASES.get(key,(key,)):
+        value=number(row,field)
+        if value is not None:return value
+    return None
 
 
 def summary(values):
@@ -27,11 +39,11 @@ def analyze(rows):
                  'pipeline_predict_ms','output_validation_ms','model_path_ms','queue_wait_ms',
                  'server_ms','response_construction_ms','response_serialization_ms',
                  'server_processing_ms','rpc_ms','rpc_residual_ms','pre_route_ms'):
-        vals=[v for r in eligible if (v:=number(r,name)) is not None]
+        vals=[v for r in eligible if (v:=metric_number(r,name)) is not None]
         out[name]=summary(vals)
     attempts=[r for r in rows if r.get('prediction_attempted')=='1' and r.get('clock')=='monotonic_ns']
     out['inference_attempts']=len(attempts)
-    out['attempt_timing_ms']={name:summary([v for r in attempts if (v:=number(r,name)) is not None])
+    out['attempt_timing_ms']={name:summary([v for r in attempts if (v:=metric_number(r,name)) is not None])
         for name in ('queue_wait_ms','server_ms','response_construction_ms',
                      'response_serialization_ms','server_processing_ms','rpc_ms','pre_route_ms')}
     vals=[v for r in eligible if (v:=number(r,'pre_route_ms')) is not None]

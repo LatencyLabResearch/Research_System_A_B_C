@@ -5,6 +5,7 @@ split-stage call over identical mapped rows. It never writes the model artifact.
 UDS and HTTP modes use only Python's standard library.
 """
 import argparse
+from contextlib import nullcontext
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 import hashlib
@@ -39,8 +40,15 @@ def percentile(values, p):
 
 
 def distribution(values, elapsed_s=None):
+    if elapsed_s is not None and (not math.isfinite(elapsed_s) or elapsed_s < 0):
+        raise ValueError("non-finite or negative benchmark elapsed time")
     if not values:
-        return {"count": 0}
+        result = {"count": 0}
+        if elapsed_s is not None:
+            result.update({"throughput_per_s":None, "elapsed_s":elapsed_s})
+        return result
+    if any(not isinstance(value, (int, float)) or not math.isfinite(value) for value in values):
+        raise ValueError("non-finite timing or statistical sample")
     result = {
         "count": len(values),
         "mean_ms": statistics.fmean(values),
@@ -57,11 +65,52 @@ def distribution(values, elapsed_s=None):
 
 def stage_distributions(samples):
     names = sorted({key for sample in samples for key, value in sample.items()
-                    if key.endswith("_ms") and isinstance(value, (int, float))
-                    and math.isfinite(value)})
-    return {name: distribution([sample[name] for sample in samples
-                                if isinstance(sample.get(name), (int, float))
-                                and math.isfinite(sample[name])]) for name in names}
+                    if key.endswith("_ms") and isinstance(value, (int, float))})
+    result = {}
+    for name in names:
+        values = [sample[name] for sample in samples if name in sample]
+        if any(not math.isfinite(value) for value in values):
+            raise ValueError(f"non-finite timing measurement: {name}")
+        result[name] = distribution(values)
+    return result
+
+
+def prediction_parity(reference, candidate):
+    """Strict parity report; non-finite values are failures, never filtered."""
+    if len(reference) != len(candidate):
+        return {"passed":False, "error":"prediction_count_mismatch",
+                "reference_count":len(reference), "candidate_count":len(candidate),
+                "max_abs_difference":None}
+    differences = []
+    for index, (expected, actual) in enumerate(zip(reference, candidate)):
+        if not math.isfinite(expected) or not math.isfinite(actual):
+            return {"passed":False, "error":"non_finite_prediction",
+                    "row":index, "reference_finite":math.isfinite(expected),
+                    "candidate_finite":math.isfinite(actual), "max_abs_difference":None}
+        differences.append(abs(expected-actual))
+        if not math.isfinite(differences[-1]):
+            return {"passed":False, "error":"non_finite_prediction_difference",
+                    "row":index, "max_abs_difference":None}
+    passed = all(difference <= max(TOLERANCE_ABS, abs(expected)*TOLERANCE_REL)
+                 for expected, difference in zip(reference, differences))
+    return {"passed":passed, "max_abs_difference":max(differences) if differences else 0.0,
+            "error":None if passed else "prediction_parity_mismatch"}
+
+
+def json_safe_diagnostics(value):
+    """Replace non-finite numbers with null and report each exact result path."""
+    failures = []
+    def visit(node, path="$" ):
+        if isinstance(node, float) and not math.isfinite(node):
+            failures.append({"kind":"non_finite_result_value", "path":path,
+                             "value":"NaN" if math.isnan(node) else ("Infinity" if node > 0 else "-Infinity")})
+            return None
+        if isinstance(node, dict):
+            return {key:visit(item, f"{path}.{key}") for key,item in node.items()}
+        if isinstance(node, (list, tuple)):
+            return [visit(item, f"{path}[{index}]") for index,item in enumerate(node)]
+        return node
+    return visit(value), failures
 
 
 def representative_rows(contract):
@@ -99,6 +148,32 @@ def representative_rows(contract):
     return rows
 
 
+def expanded_rows(contract, count=256):
+    """Deterministic parity corpus: endpoints, boundaries, nulls, unknown categories."""
+    rows = representative_rows(contract)
+    categorical = set(contract.get("categorical_features", ()))
+    numeric = [name for name in contract["feature_names"] if name not in categorical]
+    if rows:
+        missing = dict(rows[0])
+        for name in numeric:
+            missing[name] = None
+        rows.append(missing)
+        missing_categories = dict(rows[0])
+        for name in categorical:
+            missing_categories[name] = None
+        rows.append(missing_categories)
+        unknown = dict(rows[-2])
+        for name in categorical:
+            unknown[name] = "__parity_unknown_category__"
+        rows.append(unknown)
+        for i in range(count):
+            base = dict(rows[i % len(rows)])
+            for j, name in enumerate(numeric):
+                base[name] = float(((i * 37 + j * 13) % 10001) / 100.0)
+            rows.append(base)
+    return rows
+
+
 def model_benchmark(args):
     bundle = Path(args.bundle).resolve()
     contract = json.loads((bundle / "contract.json").read_text(encoding="utf-8"))
@@ -116,26 +191,28 @@ def model_benchmark(args):
     model = adapter.load_model(artifact, contract)
     estimator = model.named_steps["model"]
     recorded_threads = estimator.get_params().get("n_jobs")
-    rows = representative_rows(contract)
+    rows = expanded_rows(contract)
     reference_predictions = [adapter.predict_ms(model, row, contract) for row in rows]
 
-    estimator.set_params(n_jobs=args.threads)
     try:
         from threadpoolctl import threadpool_info, threadpool_limits
     except ImportError as exc:
         raise RuntimeError("threadpoolctl from requirements-model.txt is required") from exc
     thread_info_before = threadpool_info()
-    native_context = threadpool_limits(limits=args.native_threads)
+    if args.threads is not None:
+        estimator.set_params(n_jobs=args.threads)
+    native_context = (threadpool_limits(limits=args.native_threads)
+                      if args.native_threads is not None else nullcontext())
     native_context.__enter__()
     try:
         thread_info_active = threadpool_info()
         thread_error = None
         try:
             changed_pipeline = [adapter.predict_ms(model, row, contract) for row in rows]
-            thread_differences = [abs(a-b) for a, b in zip(reference_predictions, changed_pipeline)]
-            thread_tolerance = [max(TOLERANCE_ABS, abs(a)*TOLERANCE_REL)
-                                for a in reference_predictions]
-            thread_parity = all(diff <= tol for diff, tol in zip(thread_differences, thread_tolerance))
+            thread_report = prediction_parity(reference_predictions, changed_pipeline)
+            thread_differences = ([thread_report["max_abs_difference"]]
+                                  if thread_report["max_abs_difference"] is not None else [])
+            thread_parity = thread_report["passed"]
         except Exception as exc:
             changed_pipeline, thread_differences, thread_parity = None, [], False
             thread_error = repr(exc)
@@ -143,20 +220,35 @@ def model_benchmark(args):
         if thread_parity:
             try:
                 candidate_predictions = [adapter.predict_profiled(model, row, contract)[0] for row in rows]
-                candidate_differences = [abs(a-b) for a, b in zip(changed_pipeline, candidate_predictions)]
-                parity_tolerance = [max(TOLERANCE_ABS, abs(a)*TOLERANCE_REL) for a in changed_pipeline]
-                parity = all(diff <= tol for diff, tol in zip(candidate_differences, parity_tolerance))
+                candidate_report = prediction_parity(changed_pipeline, candidate_predictions)
+                candidate_differences = ([candidate_report["max_abs_difference"]]
+                                         if candidate_report["max_abs_difference"] is not None else [])
+                parity = candidate_report["passed"]
+                if not parity:
+                    candidate_error = candidate_report.get("error")
             except Exception as exc:
                 candidate_differences, parity = [], False
                 candidate_error = repr(exc)
         else:
             candidate_differences, parity = [], False
+            candidate_error = "baseline_prediction_parity_failed"
+
+        optimizer = None
+        optimizer_parity = {"passed":False,
+                            "error":None if thread_parity else "baseline_prediction_parity_failed"}
+        if thread_parity:
+            try:
+                optimizer = adapter.build_single_row_preprocessor(model, contract)
+                optimizer_parity = adapter.verify_single_row_preprocessor(
+                    model, optimizer, rows, contract)
+            except Exception as exc:
+                optimizer_parity = {"passed":False, "error":repr(exc)}
 
         output = {"mode": "model_only", "model_id": contract["model_id"],
                   "selection_status": contract["selection_status"],
                   "artifact_sha256": digest, "feature_count": len(contract["feature_names"]),
                   "input_rows": len(rows), "warmup_per_path": args.warmup,
-                  "repetitions_per_path": args.repetitions,
+                  "repetitions_per_path": args.repetitions * 2,
                   "thread_settings": {
                       "saved_estimator_n_jobs": recorded_threads,
                       "benchmark_estimator_n_jobs": estimator.get_params().get("n_jobs"),
@@ -168,40 +260,65 @@ def model_benchmark(args):
                   "thread_override_parity": {
                       "passed": thread_parity,
                       "max_abs_difference": max(thread_differences) if thread_differences else None,
-                      "error": thread_error,
+                      "error": thread_error if thread_error else (
+                          None if thread_parity else thread_report.get("error")),
                       "tolerance": f"max({TOLERANCE_ABS}, abs(reference) * {TOLERANCE_REL})"},
                   "split_stage_parity": {
                       "passed": parity,
                       "max_abs_difference": max(candidate_differences) if candidate_differences else None,
                       "error": candidate_error,
-                      "tolerance": f"max({TOLERANCE_ABS}, abs(reference) * {TOLERANCE_REL})"}}
+                      "tolerance": f"max({TOLERANCE_ABS}, abs(reference) * {TOLERANCE_REL})"},
+                  "single_row_parity": optimizer_parity,
+                  "preprocessor_audit": optimizer.audit() if optimizer else None,
+                  "profiling_note": "stage timers instrument calls; total_call_ms includes instrumentation overhead",
+                  "benchmark_order": "two passes with opposite interleaved path order; each path sees identical rows",
+                  "passes": 2}
 
-        def benchmark_path(path):
-            fn = (lambda row: adapter.predict_pipeline_profiled(model, row, contract)) if path == "pipeline" \
-                else (lambda row: adapter.predict_profiled(model, row, contract))
-            for index in range(args.warmup):
-                fn(rows[index % len(rows)])
-            durations, stages = [], []
+        functions = {
+            "pipeline_predict": lambda row: (adapter.predict_ms(model, row, contract), {}),
+            "pipeline_profiled": lambda row: adapter.predict_pipeline_profiled(model, row, contract),
+            "split_stage_candidate": lambda row: adapter.predict_profiled(model, row, contract),
+            "single_row_candidate": lambda row: adapter.predict_single_row_profiled(
+                model, optimizer, row, contract),
+        }
+        def benchmark_paths(names):
+            for name, fn in functions.items():
+                if name not in names:
+                    continue
+                for index in range(args.warmup):
+                    fn(rows[index % len(rows)])
+            durations, stages = {name:[] for name in names}, {name:[] for name in names}
             run_start = time.perf_counter_ns()
-            for index in range(args.repetitions):
-                start = time.perf_counter_ns()
-                value, timing = fn(rows[index % len(rows)])
-                durations.append((time.perf_counter_ns()-start)/1e6)
-                timing = dict(timing)
-                timing["total_call_ms"] = durations[-1]
-                stages.append(timing)
-                if not math.isfinite(value):
-                    raise ValueError("non-finite model prediction")
-            elapsed = (time.perf_counter_ns()-run_start)/1e9
-            return {"latency": distribution(durations, elapsed),
-                    "stages": stage_distributions(stages)}
+            # Interleave paths per input to limit warm-up and drift bias.
+            for pass_index in range(2):
+                for index in range(args.repetitions):
+                    forward = (index + pass_index) % 2 == 0
+                    order = names if forward else tuple(reversed(names))
+                    for name in order:
+                        start = time.perf_counter_ns()
+                        value, timing = functions[name](rows[index % len(rows)])
+                        elapsed = (time.perf_counter_ns()-start)/1e6
+                        durations[name].append(elapsed)
+                        sample = dict(timing)
+                        sample["total_call_ms"] = elapsed
+                        stages[name].append(sample)
+                        if not math.isfinite(value):
+                            raise ValueError("non-finite model prediction")
+            elapsed_s = (time.perf_counter_ns()-run_start)/1e9
+            return {name:{"latency":distribution(durations[name], elapsed_s),
+                          "stages":stage_distributions(stages[name])} for name in names}
 
         output["benchmarks"] = {}
         if thread_parity:
-            output["benchmarks"]["pipeline_predict"] = benchmark_path("pipeline")
+            names = ["pipeline_predict", "pipeline_profiled"]
             if parity:
-                output["benchmarks"]["split_stage_candidate"] = benchmark_path("split")
+                names.append("split_stage_candidate")
+            if optimizer_parity.get("passed"):
+                names.append("single_row_candidate")
+            output["benchmarks"] = benchmark_paths(tuple(names))
         output["candidate_status"] = "benchmarked" if parity else "skipped_parity_gate"
+        output["single_row_candidate_status"] = (
+            "benchmarked" if optimizer_parity.get("passed") else "skipped_parity_gate")
         return output
     finally:
         native_context.__exit__(None, None, None)
@@ -350,10 +467,10 @@ def main():
     parser.add_argument("--mode", choices=("model", "uds", "http"), required=True)
     parser.add_argument("--bundle", default=os.getenv("C_MODEL_BUNDLE", "/bundle"))
     parser.add_argument("--artifact")
-    parser.add_argument("--threads", type=int, choices=(1, 2), default=2,
-                        help="in-memory estimator n_jobs override; artifact remains unchanged")
-    parser.add_argument("--native-threads", type=int, choices=(1, 2), default=1,
-                        help="temporary threadpoolctl limit during model benchmark")
+    parser.add_argument("--threads", type=int, choices=(1, 2), default=None,
+                        help="optional in-memory estimator n_jobs override")
+    parser.add_argument("--native-threads", type=int, choices=(1, 2), default=None,
+                        help="optional temporary threadpoolctl limit")
     parser.add_argument("--warmup", type=int, default=200)
     parser.add_argument("--repetitions", type=int, default=2000)
     parser.add_argument("--socket", default="/run/ml/predict.sock")
@@ -369,7 +486,15 @@ def main():
         parser.error("requests and concurrency must be positive; concurrency cannot exceed requests")
     if args.mode == "model" and (args.repetitions < 1 or args.warmup < 0):
         parser.error("model repetitions must be positive and warmup non-negative")
-    result = model_benchmark(args) if args.mode == "model" else service_benchmark(args)
+    try:
+        result = model_benchmark(args) if args.mode == "model" else service_benchmark(args)
+    except Exception as exc:
+        result = {"mode":args.mode, "status":"diagnostic_error",
+                  "diagnostic_error":{"type":type(exc).__name__, "message":str(exc)}}
+    result, non_finite = json_safe_diagnostics(result)
+    if non_finite:
+        result.setdefault("diagnostic_failures", []).extend(non_finite)
+        result["status"] = "diagnostic_failure"
     rendered = json.dumps(result, indent=2, sort_keys=True, allow_nan=False)
     if args.output:
         Path(args.output).write_text(rendered+"\n", encoding="utf-8")

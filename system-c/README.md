@@ -361,6 +361,38 @@ docker compose --env-file ../.env --env-file config.diagnostic.env exec inferenc
 # 15. Rerun load-tests/Exp_05.js only after sequential/concurrent checks and logs are sound.
 ```
 
-The JSONL retains prior columns and adds prediction attempted/success fields, measured model and server timing, queue metrics, circuit state/failure count, pending count, inference worker PID, prediction start/completion, and routing timestamp. Live model logs now include mapping, validation, DataFrame, fitted preprocessing, estimator, output validation, response construction/serialization, server processing, RPC, and pre-route durations. `routing_disabled` is represented as a successful `shadow_prediction` reason with `prediction_success=1`. Compare prediction latency across all requests and report both `rpc_ms` and `pre_route_ms`; do not report only estimator time as full overhead. Live inference remains the fitted `Pipeline.predict` path. The split-stage helper is used only for parity and benchmark candidate measurements.
+The JSONL retains prior columns and adds prediction attempted/success fields, measured model and server timing, queue metrics, circuit state/failure count, pending count, inference worker PID, prediction start/completion, and routing timestamp. Live model logs now include mapping, validation, DataFrame, fitted preprocessing, estimator, output validation, response construction/serialization, server processing, RPC, and pre-route durations. `routing_disabled` is represented as a successful `shadow_prediction` reason with `prediction_success=1`. Compare prediction latency across all requests and report both `rpc_ms` and `pre_route_ms`; do not report only estimator time as full overhead. Live inference remains the fitted `Pipeline.predict` path by default. The split-stage helper is used only for parity and benchmark candidate measurements.
+
+## Opt-in single-row preprocessing diagnostic
+
+`C_INFERENCE_IMPLEMENTATION` accepts `pipeline` (default) or `single_row` (model mode only). The candidate reads fitted imputer statistics, transformer branch/column order, encoder vocabularies and unknown-category mode, dtype, output feature names, and sparse/dense setting from the deserialized artifact. It refuses unsupported fitted layouts. Before selecting the candidate, service startup compares its transformed matrix representation and model predictions against `Pipeline.predict` on 277 deterministic rows, including all endpoint/method pairs, numeric boundaries, permitted null inputs, and unknown categorical strings. Selection uses the existing `max(1e-9, abs(reference) * 1e-7)` prediction tolerance and requires exact transformed matrix equality; any failure retains the fitted pipeline and logs the fallback reason. The `MODEL_READY`/`INFERENCE_IMPLEMENTATION` startup records include the derived audit. The model artifact and contract are not changed.
+
+For model-only comparison, run `python /app/benchmark.py --mode model --bundle /bundle --warmup 200 --repetitions 2000`. By default it preserves the loaded estimator and native thread settings. Optional `--threads` and `--native-threads` flags remain available for separate controlled thread experiments; do not use them in the preprocessing comparison. It compares ordinary `Pipeline.predict`, instrumented pipeline stages, split-stage prediction, and the single-row candidate only when its parity gate passes. It uses the same input set and warm-up for all paths, interleaves execution order over two passes, and reports latency distributions, throughput, stage timings, parity, and derived preprocessor audit. `total_call_ms` includes instrumentation overhead for profiled paths; compare the ordinary pipeline result with the profiled pipeline result to gauge that overhead. This is a model-only diagnostic, not a Unix socket or full HTTP performance claim.
+
+The controlled HTTP profiles `config.preprocessing-pipeline.env` and `config.preprocessing-single-row.env` have identical worker, queue, CPU, memory, RPC deadline, and shadow-mode settings. Run each as a separate experiment and compare successful prediction coverage and all-request timings; the candidate remains experimental until pinned-runtime parity and controlled runtime measurements are available. Successful candidate decision records set `inference_implementation=single_row`, omit unavailable `dataframe_build_ms`, and set `dataframe_construction_avoided=1`.
+
+Queue timing analysis accepts the current `inference_queue_wait_ms` JSONL key and the historical `queue_wait_ms` key. Blank or missing timing values remain absent. `tools/analyze_decisions.py` reports current and historical valid values in the same `queue_wait_ms` summary.
+
+Model benchmark output uses strict JSON. Imputer missing sentinels such as NaN are rendered as the descriptive string `NaN` in the fitted audit. Empty timing samples retain a zero count with unavailable statistics omitted/null. Non-finite timing samples, predictions, parity differences, or unexpected nested result values are reported as diagnostic failures; unexpected result values are replaced with JSON null and include their exact field path. Transformed matrix parity checks compare sparse/dense representation, NaN masks, finite values, dtype, shape, and sparse format independently.
+
+After Docker runtime work is authorized, these PowerShell commands compare the same 51-request/concurrency-10 workload in separate runs. They rebuild and recreate only System C's inference and Nginx services. They have not been run as part of this code change.
+
+```powershell
+Set-Location system-c
+docker compose --env-file ../.env --env-file config.preprocessing-pipeline.env config --quiet
+docker compose --env-file ../.env --env-file config.preprocessing-pipeline.env build inference nginx
+docker compose --env-file ../.env --env-file config.preprocessing-pipeline.env up -d --force-recreate inference nginx
+docker compose --env-file ../.env --env-file config.preprocessing-pipeline.env logs --tail 100 inference
+python inference/benchmark.py --mode http --url http://localhost:3000/api/users/1 --requests 51 --concurrency 10 --experiment-id C-preprocess-pipeline-001 --decision-log decision_logs/requests.jsonl
+python tools/analyze_decisions.py decision_logs/requests.jsonl --experiment-id C-preprocess-pipeline-001
+
+docker compose --env-file ../.env --env-file config.preprocessing-single-row.env config --quiet
+docker compose --env-file ../.env --env-file config.preprocessing-single-row.env build inference nginx
+docker compose --env-file ../.env --env-file config.preprocessing-single-row.env up -d --force-recreate inference nginx
+docker compose --env-file ../.env --env-file config.preprocessing-single-row.env logs --tail 100 inference
+docker compose --env-file ../.env --env-file config.preprocessing-single-row.env exec inference python /app/benchmark.py --mode model --bundle /bundle --warmup 200 --repetitions 2000
+python inference/benchmark.py --mode http --url http://localhost:3000/api/users/1 --requests 51 --concurrency 10 --experiment-id C-preprocess-single-row-001 --decision-log decision_logs/requests.jsonl
+python tools/analyze_decisions.py decision_logs/requests.jsonl --experiment-id C-preprocess-single-row-001
+```
 
 The feature map remains experimental and reference-backend conditional. The 15 feature order, units, categorical vocabulary and fitted imputers/encoder come from the existing delivery contract and fitted artifact; no learned transform is recreated by hand. Missing/stale reference telemetry is an explicit inference rejection. No request's actual response time is used to predict itself. Compose diagnostic overrides are in `config.diagnostic.env`; root `.env` values are not replaced. `config.example.env` preserves safe off defaults. The 50ms deadline is selected as a starting diagnostic budget based on the earlier reported 16.35ms mean and ~42.11ms p95 RPC values, not as a validated optimum.

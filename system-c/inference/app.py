@@ -22,6 +22,10 @@ WORKERS = None
 MAX_CONCURRENCY = None
 QUEUE_CAPACITY = None
 COORDINATOR = None
+REQUESTED_IMPLEMENTATION = os.getenv('C_INFERENCE_IMPLEMENTATION', 'pipeline')
+EFFECTIVE_IMPLEMENTATION = 'pipeline'
+SINGLE_ROW_PREPROCESSOR = None
+IMPLEMENTATION_FALLBACK_REASON = None
 
 
 class CapacityRejected(Exception):
@@ -167,6 +171,7 @@ def runtime_config():
     workers = int(os.getenv('C_INFERENCE_WORKERS', '1'))
     concurrency = int(os.getenv('C_INFERENCE_MAX_CONCURRENCY', '1'))
     queue_capacity = int(os.getenv('C_INFERENCE_QUEUE_CAPACITY', '0'))
+    implementation = os.getenv('C_INFERENCE_IMPLEMENTATION', 'pipeline')
     if workers not in (1, 2):
         raise ValueError('C_INFERENCE_WORKERS must be 1 or 2')
     cpus = float(os.getenv('C_INFERENCE_CPUS', '0.5'))
@@ -180,6 +185,10 @@ def runtime_config():
         raise ValueError('C_INFERENCE_MAX_CONCURRENCY must be 1 until model thread-safety is verified')
     if queue_capacity not in (0, 2):
         raise ValueError('C_INFERENCE_QUEUE_CAPACITY must be 0 or 2')
+    if implementation not in ('pipeline', 'single_row'):
+        raise ValueError('C_INFERENCE_IMPLEMENTATION must be pipeline or single_row')
+    if implementation == 'single_row' and mode != 'model':
+        raise ValueError('single_row implementation requires model inference mode')
     for name, default, low, high in (
         ('C_RPC_TIMEOUT_MS', 50, 1, 10000),
         ('C_MAX_PENDING', 32, 1, 100000),
@@ -195,7 +204,7 @@ def runtime_config():
             raise ValueError(f'{name} must be 0 or 1')
         if mode == 'off' and os.getenv(name, '0') == '1':
             raise ValueError(f'{name} requires inference enabled')
-    return mode, mapping, workers, concurrency, queue_capacity
+    return mode, mapping, workers, concurrency, queue_capacity, implementation
 
 
 def finite_ms(value):
@@ -240,9 +249,12 @@ def load_bundle(path):
 
 def initialize():
     global ADAPTER, MODEL, CONTRACT, LOAD_ERROR
+    global EFFECTIVE_IMPLEMENTATION, SINGLE_ROW_PREPROCESSOR, IMPLEMENTATION_FALLBACK_REASON
     if MODE == 'model':
         if FEATURE_MAPPING_MODE != 'reference_backend_experimental':
             LOAD_ERROR = 'experimental_mapping_disabled'
+            if REQUESTED_IMPLEMENTATION == 'single_row':
+                IMPLEMENTATION_FALLBACK_REASON = 'experimental_mapping_disabled'
             print('MODEL_DISABLED', LOAD_ERROR, flush=True)
             return
         try:
@@ -265,8 +277,26 @@ def initialize():
                 'MKL_NUM_THREADS': os.getenv('MKL_NUM_THREADS'),
                 'detected_native_pools': pools,
             }, sort_keys=True), flush=True)
+            EFFECTIVE_IMPLEMENTATION = 'pipeline'
+            if REQUESTED_IMPLEMENTATION == 'single_row':
+                try:
+                    SINGLE_ROW_PREPROCESSOR = ADAPTER.build_single_row_preprocessor(MODEL, CONTRACT)
+                    from benchmark import expanded_rows
+                    parity = ADAPTER.verify_single_row_preprocessor(
+                        MODEL, SINGLE_ROW_PREPROCESSOR, expanded_rows(CONTRACT), CONTRACT)
+                    print('SINGLE_ROW_PARITY', json.dumps(parity, sort_keys=True), flush=True)
+                    if parity['passed']:
+                        EFFECTIVE_IMPLEMENTATION = 'single_row'
+                    else:
+                        IMPLEMENTATION_FALLBACK_REASON = 'startup_parity_failed'
+                        SINGLE_ROW_PREPROCESSOR = None
+                except Exception as exc:
+                    IMPLEMENTATION_FALLBACK_REASON = type(exc).__name__ + ':' + str(exc)
+                    SINGLE_ROW_PREPROCESSOR = None
         except Exception as exc:
             LOAD_ERROR = type(exc).__name__
+            if REQUESTED_IMPLEMENTATION == 'single_row':
+                IMPLEMENTATION_FALLBACK_REASON = 'model_unavailable:' + LOAD_ERROR
             print('MODEL_UNAVAILABLE', repr(exc), flush=True)
 
 
@@ -295,9 +325,12 @@ def prediction(context):
     feature_validation_start = time.perf_counter_ns()
     ordered = ADAPTER.validate_ordered_features(features, CONTRACT)
     feature_validation_ms = (time.perf_counter_ns()-feature_validation_start)/1e6
-    # This remains the live default: time DataFrame creation and the fitted
-    # Pipeline.predict call without changing its preprocessing semantics.
-    value, timings = ADAPTER.predict_pipeline_profiled(MODEL, ordered, CONTRACT, validate=False)
+    if EFFECTIVE_IMPLEMENTATION == 'single_row' and SINGLE_ROW_PREPROCESSOR is not None:
+        value, timings = ADAPTER.predict_single_row_profiled(
+            MODEL, SINGLE_ROW_PREPROCESSOR, ordered, CONTRACT, validate=False)
+    else:
+        # Default reference route remains the fitted Pipeline.predict call.
+        value, timings = ADAPTER.predict_pipeline_profiled(MODEL, ordered, CONTRACT, validate=False)
     result = dict(predicted_latency_ms=value, source='model', model_id=CONTRACT['model_id'],
                   feature_build_ms=feature_mapping_ms+feature_validation_ms,
                   feature_mapping_ms=feature_mapping_ms,
@@ -308,7 +341,9 @@ def prediction(context):
                   model_path_ms=timings['inference_ms'],
                   inference_ms=timings['inference_ms'],
                   mapping_mode=CONTRACT['feature_mapping_mode'],
-                  reference_backend_id=REFERENCE_BACKEND_ID)
+                  reference_backend_id=REFERENCE_BACKEND_ID,
+                  inference_implementation=EFFECTIVE_IMPLEMENTATION,
+                  dataframe_construction_avoided=timings.get('dataframe_construction_avoided', False))
     for name in ('preprocessing_ms', 'estimator_prediction_ms'):
         if name in timings:
             result[name] = timings[name]
@@ -317,12 +352,14 @@ def prediction(context):
 
 async def app(scope, receive, send):
     global EXECUTOR, WORKERS, MAX_CONCURRENCY, QUEUE_CAPACITY, COORDINATOR
+    global REQUESTED_IMPLEMENTATION, EFFECTIVE_IMPLEMENTATION
     if scope['type'] == 'lifespan':
         while True:
             message = await receive()
             if message['type'] == 'lifespan.startup':
                 try:
-                    mode, mapping, WORKERS, MAX_CONCURRENCY, QUEUE_CAPACITY = runtime_config()
+                    (mode, mapping, WORKERS, MAX_CONCURRENCY, QUEUE_CAPACITY,
+                     REQUESTED_IMPLEMENTATION) = runtime_config()
                     EXECUTOR = ThreadPoolExecutor(max_workers=MAX_CONCURRENCY,
                                                   thread_name_prefix='model-inference')
                     COORDINATOR = InferenceQueue(EXECUTOR, QUEUE_CAPACITY)
@@ -330,6 +367,7 @@ async def app(scope, receive, send):
                         'mode': mode, 'feature_mapping_mode': mapping,
                         'workers': WORKERS, 'max_concurrency_per_worker': MAX_CONCURRENCY,
                         'queue_capacity_per_worker': QUEUE_CAPACITY,
+                        'inference_implementation_requested': REQUESTED_IMPLEMENTATION,
                         'cpus': os.getenv('C_INFERENCE_CPUS', '0.5'),
                         'memory_limit': os.getenv('C_INFERENCE_MEM', '512m'),
                         'run_id': os.getenv('C_RUN_ID', 'dev'),
@@ -339,6 +377,13 @@ async def app(scope, receive, send):
                         'scaling_enabled': os.getenv('C_SCALING_ENABLED', '0'),
                     }, sort_keys=True), flush=True)
                     initialize()
+                    print('INFERENCE_IMPLEMENTATION', json.dumps({
+                        'requested':REQUESTED_IMPLEMENTATION,
+                        'effective':EFFECTIVE_IMPLEMENTATION,
+                        'fallback_reason':IMPLEMENTATION_FALLBACK_REASON,
+                        'preprocessor_audit':(SINGLE_ROW_PREPROCESSOR.audit()
+                                              if SINGLE_ROW_PREPROCESSOR else None),
+                    }, sort_keys=True), flush=True)
                 except Exception as exc:
                     await send({'type':'lifespan.startup.failed','message':str(exc)})
                     return
@@ -398,6 +443,7 @@ async def app(scope, receive, send):
             if status == 200:
                 result['queue_wait_ms'] = result.pop('_queue_wait_ms', 0.0)
             result['request_id'] = context.get('request_id')
+            result.setdefault('inference_implementation', EFFECTIVE_IMPLEMENTATION)
         except RuntimeError:
             status, result = 503, {'error':'model_unavailable'}
         except FeatureRequestError as exc:
@@ -408,6 +454,7 @@ async def app(scope, receive, send):
             status, result = 500, {'error':'inference_failure'}
     # Preserve legacy server_ms: request handling through inference, before final
     # response construction and serialization.
+    result.setdefault('inference_implementation', EFFECTIVE_IMPLEMENTATION)
     result['server_ms'] = (time.perf_counter_ns()-start)/1e6
     response_construction_start = time.perf_counter_ns()
     if COORDINATOR is not None:

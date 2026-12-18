@@ -115,6 +115,20 @@ class ModelReferenceTests(unittest.TestCase):
         with artifact.open("rb") as file:
             self.assertEqual(hashlib.file_digest(file, "sha256").hexdigest(), digest_before)
 
+    def test_single_row_transform_and_prediction_parity_expanded_corpus(self):
+        import benchmark
+        contract = json.loads((BUNDLE / "contract.json").read_text(encoding="utf-8"))
+        artifact = ROOT / contract["artifact_source"]
+        model = adapter.load_model(artifact, contract)
+        optimizer = adapter.build_single_row_preprocessor(model, contract)
+        rows = benchmark.expanded_rows(contract)
+        result = adapter.verify_single_row_preprocessor(model, optimizer, rows, contract)
+        self.assertTrue(result["passed"], result)
+        self.assertEqual(result["rows"], len(rows))
+        self.assertEqual(result["max_abs_matrix_difference"], 0.0)
+        self.assertTrue(result["prediction_parity"], result)
+        self.assertEqual(len(optimizer.audit()["transformed_feature_order"]), optimizer.output_width)
+
     @staticmethod
     def edge_inputs():
         base = {"cpu_utilization_pct": 35, "memory_usage_mb": 256,
@@ -180,6 +194,10 @@ class ModelReferenceTests(unittest.TestCase):
 
 
 class PredictionValidationTests(unittest.TestCase):
+    def test_audit_encodes_nan_missing_sentinel_as_json_text(self):
+        self.assertEqual(adapter._audit_missing_sentinel(float("nan")), "NaN")
+        self.assertEqual(adapter._audit_missing_sentinel(-1), -1)
+
     def test_single_prediction_finite_and_nonnegative(self):
         self.assertEqual(adapter._single_finite_nonnegative([12.5]), 12.5)
         self.assertEqual(adapter._single_finite_nonnegative([-1.0]), 0.0)

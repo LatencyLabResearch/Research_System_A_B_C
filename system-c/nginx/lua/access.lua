@@ -47,6 +47,8 @@ if context then
                     ngx.var.c_capacity_rejections=tostring(metrics.capacity_rejections or '')
                     ngx.var.c_queued_expiries=tostring(metrics.queued_expiries or '')
                     ngx.var.c_service_failure=metrics.service_failure and '1' or '0'
+                    ngx.var.c_implementation=tostring(metrics.inference_implementation or '')
+                    ngx.var.c_dataframe_avoided=metrics.dataframe_construction_avoided and '1' or '0'
                     ngx.var.c_server=tostring(metrics.server_ms or '')
                     ngx.var.c_feature_mapping=tostring(metrics.feature_mapping_ms or '')
                     ngx.var.c_pipeline_predict=tostring(metrics.pipeline_predict_ms or '')

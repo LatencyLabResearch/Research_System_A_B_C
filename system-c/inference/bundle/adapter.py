@@ -109,6 +109,356 @@ def _dataframe(ordered_features, contract):
     return pd.DataFrame([[ordered_features[name] for name in names]], columns=names)
 
 
+class UnsupportedSingleRowPreprocessor(ValueError):
+    """The fitted transformer layout is outside the candidate's safe subset."""
+
+
+def _scalar(value):
+    return value.item() if hasattr(value, "item") else value
+
+
+def _audit_missing_sentinel(value):
+    value = _scalar(value)
+    try:
+        if math.isnan(float(value)):
+            return "NaN"
+    except (TypeError, ValueError):
+        pass
+    return value
+
+
+def _is_missing(value, sentinel):
+    if sentinel is None:
+        return value is None
+    try:
+        if math.isnan(float(sentinel)):
+            if value is None:
+                return True
+            return isinstance(value, (int, float)) and math.isnan(float(value))
+    except (TypeError, ValueError):
+        pass
+    try:
+        equal = value == sentinel
+        return bool(equal)
+    except (TypeError, ValueError):
+        return False
+
+
+class SingleRowPreprocessor:
+    """Direct single-row equivalent derived from a fitted ColumnTransformer.
+
+    Only fitted imputer statistics, encoder categories/options, transformer
+    order, dtype, and sparse-output mode are read. Unsupported fitted layouts
+    raise and let the caller retain the reference Pipeline.predict path.
+    """
+    def __init__(self, model, contract):
+        import numpy as np
+        from scipy import sparse
+
+        self.np = np
+        self.sparse = sparse
+        self.contract = contract
+        self.preprocessor = model.named_steps["preprocessor"]
+        if not hasattr(self.preprocessor, "transformers_"):
+            raise UnsupportedSingleRowPreprocessor("preprocessor is not a fitted ColumnTransformer")
+        weights = getattr(self.preprocessor, "transformer_weights", None)
+        if weights:
+            raise UnsupportedSingleRowPreprocessor("weighted ColumnTransformer branches are unsupported")
+        self.categorical_names = set(contract.get("categorical_features", ()))
+        self.feature_names = list(contract["feature_names"])
+        self.branches = []
+        seen = []
+        for name, transformer, raw_columns in self.preprocessor.transformers_:
+            if isinstance(raw_columns, str):
+                columns = [raw_columns]
+            elif isinstance(raw_columns, (list, tuple, np.ndarray)):
+                columns = list(raw_columns)
+            else:
+                raise UnsupportedSingleRowPreprocessor(f"unsupported column selector in {name}")
+            if transformer == "drop":
+                if columns:
+                    raise UnsupportedSingleRowPreprocessor(f"dropped fitted columns in {name}")
+                continue
+            if transformer == "passthrough" or not columns:
+                raise UnsupportedSingleRowPreprocessor(f"passthrough or empty fitted branch in {name}")
+            if not all(isinstance(column, str) for column in columns):
+                raise UnsupportedSingleRowPreprocessor(f"non-name columns in {name}")
+            categorical_flags = [column in self.categorical_names for column in columns]
+            if all(categorical_flags):
+                kind = "categorical"
+            elif not any(categorical_flags):
+                kind = "numeric"
+            else:
+                raise UnsupportedSingleRowPreprocessor(f"mixed categorical and numeric branch in {name}")
+            steps = list(getattr(transformer, "steps", [(name, transformer)]))
+            components = [component for _, component in steps]
+            if kind == "numeric":
+                if len(components) != 1 or components[0].__class__.__name__ != "SimpleImputer":
+                    raise UnsupportedSingleRowPreprocessor(f"unsupported numeric fitted steps in {name}")
+                imputer = components[0]
+                self._check_imputer(imputer, columns, name)
+                stats = np.asarray(imputer.statistics_)
+                if not np.issubdtype(stats.dtype, np.number):
+                    raise UnsupportedSingleRowPreprocessor(f"non-numeric statistics in {name}")
+                if any(_is_missing(value, np.nan) for value in stats.tolist()):
+                    raise UnsupportedSingleRowPreprocessor(f"empty numeric statistic in {name}")
+                branch = {"name":name, "kind":kind, "columns":columns,
+                          "imputer":imputer, "statistics":stats}
+                branch["width"] = len(columns)
+                branch["dtype"] = stats.dtype
+            else:
+                if (len(components) != 2
+                        or components[0].__class__.__name__ != "SimpleImputer"
+                        or components[1].__class__.__name__ != "OneHotEncoder"):
+                    raise UnsupportedSingleRowPreprocessor(f"unsupported categorical fitted steps in {name}")
+                imputer, encoder = components
+                self._check_imputer(imputer, columns, name)
+                if encoder.handle_unknown != "ignore":
+                    raise UnsupportedSingleRowPreprocessor("encoder does not ignore unknown categories")
+                if getattr(encoder, "drop_idx_", None) is not None:
+                    raise UnsupportedSingleRowPreprocessor("dropped one-hot categories are unsupported")
+                if getattr(encoder, "_infrequent_enabled", False):
+                    raise UnsupportedSingleRowPreprocessor("infrequent-category grouping is unsupported")
+                if len(encoder.categories_) != len(columns):
+                    raise UnsupportedSingleRowPreprocessor(f"encoder category count mismatch in {name}")
+                if any(_is_missing(value, imputer.missing_values)
+                       for value in imputer.statistics_):
+                    raise UnsupportedSingleRowPreprocessor(f"empty categorical statistic in {name}")
+                category_maps = []
+                for categories in encoder.categories_:
+                    try:
+                        category_maps.append({_scalar(value):index
+                                              for index,value in enumerate(categories)})
+                    except TypeError:
+                        raise UnsupportedSingleRowPreprocessor("unhashable encoder categories") from None
+                branch = {"name":name, "kind":kind, "columns":columns,
+                          "imputer":imputer, "encoder":encoder,
+                          "category_maps":category_maps,
+                          "categories":encoder.categories_}
+                branch["width"] = sum(len(categories) for categories in encoder.categories_)
+                branch["dtype"] = np.dtype(encoder.dtype)
+            self.branches.append(branch)
+            seen.extend(columns)
+        if len(seen) != len(set(seen)) or set(seen) != set(self.feature_names):
+            raise UnsupportedSingleRowPreprocessor("fitted branches do not cover the contract exactly once")
+        if not hasattr(self.preprocessor, "sparse_output_"):
+            raise UnsupportedSingleRowPreprocessor("fitted sparse-output mode is unavailable")
+        self.sparse_output = bool(self.preprocessor.sparse_output_)
+        self.output_width = sum(branch["width"] for branch in self.branches)
+        self.output_dtype = np.result_type(*(branch["dtype"] for branch in self.branches))
+        try:
+            self.transformed_feature_names = list(self.preprocessor.get_feature_names_out())
+        except Exception as exc:
+            raise UnsupportedSingleRowPreprocessor("fitted transformed feature order is unavailable") from exc
+        if len(self.transformed_feature_names) != self.output_width:
+            raise UnsupportedSingleRowPreprocessor("fitted transformed feature width mismatch")
+        estimator_width = getattr(model.named_steps["model"], "n_features_in_", self.output_width)
+        if estimator_width != self.output_width:
+            raise UnsupportedSingleRowPreprocessor("fitted estimator input width mismatch")
+
+    @staticmethod
+    def _check_imputer(imputer, columns, branch_name):
+        if getattr(imputer, "add_indicator", False):
+            raise UnsupportedSingleRowPreprocessor(f"missing indicators are unsupported in {branch_name}")
+        if len(getattr(imputer, "statistics_", ())) != len(columns):
+            raise UnsupportedSingleRowPreprocessor(f"imputer statistics mismatch in {branch_name}")
+
+    def audit(self):
+        branches = []
+        for branch in self.branches:
+            item = {"name":branch["name"], "kind":branch["kind"],
+                    "input_features":list(branch["columns"]),
+                    "imputer_class":branch["imputer"].__class__.__name__,
+                    "imputer_strategy":getattr(branch["imputer"], "strategy", None),
+                    "imputer_missing_values":_audit_missing_sentinel(branch["imputer"].missing_values),
+                    "imputer_statistics":[_scalar(value) for value in branch["imputer"].statistics_],
+                    "output_width":branch["width"], "output_dtype":str(branch["dtype"])}
+            if branch["kind"] == "categorical":
+                encoder = branch["encoder"]
+                item.update({"encoder_class":encoder.__class__.__name__,
+                             "handle_unknown":encoder.handle_unknown,
+                             "encoder_dtype":str(encoder.dtype),
+                             "categories":[[_scalar(value) for value in values]
+                                           for values in branch["categories"]]})
+            branches.append(item)
+        return {"input_feature_order":self.feature_names,
+                "transformer_order":[branch["name"] for branch in self.branches],
+                "branches":branches,
+                "transformed_feature_order":self.transformed_feature_names,
+                "output_width":self.output_width,
+                "output_dtype":str(self.output_dtype),
+                "sparse_output":self.sparse_output}
+
+    def transform(self, ordered_features):
+        np = self.np
+        chunks = []
+        for branch in self.branches:
+            values = [ordered_features[column] for column in branch["columns"]]
+            imputer = branch["imputer"]
+            if branch["kind"] == "numeric":
+                filled = []
+                for value, statistic in zip(values, branch["statistics"]):
+                    if _is_missing(value, imputer.missing_values):
+                        value = statistic
+                    filled.append(float(value))
+                chunk = np.asarray([filled], dtype=branch["dtype"])
+            else:
+                encoder = branch["encoder"]
+                categories = branch["categories"]
+                offset = 0
+                row_indices, column_indices = [], []
+                dense = None if self.sparse_output else np.zeros(
+                    (1, branch["width"]), dtype=branch["dtype"])
+                for index, value in enumerate(values):
+                    if _is_missing(value, imputer.missing_values):
+                        value = imputer.statistics_[index]
+                    category_index = branch["category_maps"][index].get(_scalar(value))
+                    if category_index is not None:
+                        column = offset + category_index
+                        if dense is not None:
+                            dense[0, column] = 1
+                        row_indices.append(0)
+                        column_indices.append(column)
+                    offset += len(categories[index])
+                if self.sparse_output:
+                    data = np.ones(len(column_indices), dtype=branch["dtype"])
+                    chunk = self.sparse.csr_matrix((data, (row_indices, column_indices)),
+                                                   shape=(1, branch["width"]))
+                else:
+                    chunk = dense
+            if self.sparse_output:
+                if not self.sparse.issparse(chunk):
+                    chunk = self.sparse.csr_matrix(chunk)
+            elif self.sparse.issparse(chunk):
+                chunk = chunk.toarray()
+            chunks.append(chunk)
+        if self.sparse_output:
+            result = self.sparse.hstack(chunks, format="csr").tocsr()
+            result.sort_indices()
+        else:
+            result = np.hstack(chunks)
+        if result.shape != (1, self.output_width):
+            raise ValueError("single-row transformed matrix has unexpected shape")
+        return result
+
+
+def build_single_row_preprocessor(model, contract):
+    return SingleRowPreprocessor(model, contract)
+
+
+def _matrix_equal(reference, candidate):
+    import numpy as np
+    from scipy import sparse
+
+    if reference.shape != candidate.shape or reference.dtype != candidate.dtype:
+        return False, None, {"reason":"shape_or_dtype_mismatch", "nan_mask_mismatch_count":0,
+                            "reference_nan_count":0, "candidate_nan_count":0, "infinity_count":0}
+    if sparse.issparse(reference) != sparse.issparse(candidate):
+        return False, None, {"reason":"sparse_dense_representation_mismatch",
+                            "nan_mask_mismatch_count":0, "reference_nan_count":0,
+                            "candidate_nan_count":0, "infinity_count":0}
+    if sparse.issparse(reference) and reference.format != candidate.format:
+        return False, None, {"reason":"sparse_format_mismatch", "nan_mask_mismatch_count":0,
+                            "reference_nan_count":0, "candidate_nan_count":0, "infinity_count":0}
+    # Dense views are small (one request row) and let us compare NaN masks
+    # explicitly while still requiring identical sparse/dense representation.
+    left = reference.toarray() if sparse.issparse(reference) else np.asarray(reference)
+    right = candidate.toarray() if sparse.issparse(candidate) else np.asarray(candidate)
+    if not np.issubdtype(left.dtype, np.number) or not np.issubdtype(right.dtype, np.number):
+        return False, None, {"reason":"non_numeric_transformed_output", "nan_mask_mismatch_count":0,
+                            "reference_nan_count":0, "candidate_nan_count":0, "infinity_count":0}
+    left_nan, right_nan = np.isnan(left), np.isnan(right)
+    nan_mismatches = int(np.count_nonzero(left_nan != right_nan))
+    left_inf, right_inf = np.isinf(left), np.isinf(right)
+    infinity_count = int(np.count_nonzero(left_inf) + np.count_nonzero(right_inf))
+    finite_mask = np.isfinite(left) & np.isfinite(right)
+    if finite_mask.any():
+        differences = np.abs(left[finite_mask] - right[finite_mask])
+        if not np.isfinite(differences).all():
+            return False, None, {"reason":"non_finite_transformed_difference",
+                                "nan_mask_mismatch_count":nan_mismatches,
+                                "reference_nan_count":int(np.count_nonzero(left_nan)),
+                                "candidate_nan_count":int(np.count_nonzero(right_nan)),
+                                "infinity_count":infinity_count}
+        maximum = float(np.max(differences))
+        finite_equal = bool(np.array_equal(left[finite_mask], right[finite_mask]))
+    else:
+        maximum, finite_equal = 0.0, True
+    missing_equal = nan_mismatches == 0
+    no_infinities = infinity_count == 0
+    equal = missing_equal and no_infinities and finite_equal
+    return equal, maximum, {"nan_mask_mismatch_count":nan_mismatches,
+                            "reference_nan_count":int(np.count_nonzero(left_nan)),
+                            "candidate_nan_count":int(np.count_nonzero(right_nan)),
+                            "infinity_count":infinity_count}
+
+
+def verify_single_row_preprocessor(model, optimizer, rows, contract,
+                                   abs_tolerance=1e-9, rel_tolerance=1e-7):
+    """Compare transformed representation and final prediction to fitted pipeline."""
+    max_matrix_difference = 0.0
+    max_prediction_difference = 0.0
+    matrix_exact = True
+    prediction_parity = True
+    matrix_nan_mask_mismatch_count = 0
+    transformed_infinity_count = 0
+    for row_index, row in enumerate(rows):
+        validate_ordered_features(row, contract)
+        reference_frame = _dataframe(row, contract)
+        reference_matrix = model.named_steps["preprocessor"].transform(reference_frame)
+        candidate_matrix = optimizer.transform(row)
+        equal, matrix_difference, matrix_details = _matrix_equal(reference_matrix, candidate_matrix)
+        matrix_exact = matrix_exact and equal
+        matrix_nan_mask_mismatch_count += matrix_details["nan_mask_mismatch_count"]
+        transformed_infinity_count += matrix_details["infinity_count"]
+        if matrix_difference is not None:
+            max_matrix_difference = max(max_matrix_difference, matrix_difference)
+        reference_prediction = _single_finite_nonnegative(model.predict(reference_frame))
+        candidate_prediction = _single_finite_nonnegative(
+            model.named_steps["model"].predict(candidate_matrix))
+        difference = abs(reference_prediction-candidate_prediction)
+        if not math.isfinite(difference):
+            raise ValueError(f"non-finite prediction difference at row {row_index}")
+        max_prediction_difference = max(max_prediction_difference, difference)
+        if difference > max(abs_tolerance, abs(reference_prediction)*rel_tolerance):
+            prediction_parity = False
+    return {"passed":matrix_exact and prediction_parity,
+            "transformed_matrix_exact":matrix_exact,
+            "max_abs_matrix_difference":max_matrix_difference,
+            "nan_mask_mismatch_count":matrix_nan_mask_mismatch_count,
+            "transformed_infinity_count":transformed_infinity_count,
+            "prediction_parity":prediction_parity,
+            "max_abs_prediction_difference":max_prediction_difference,
+            "prediction_tolerance":f"max({abs_tolerance}, abs(reference) * {rel_tolerance})",
+            "rows":len(rows)}
+
+
+def predict_single_row_profiled(model, optimizer, ordered_features, contract, *, validate=True):
+    total_start = time.perf_counter_ns()
+    validation_ms = None
+    if validate:
+        validation_start = time.perf_counter_ns()
+        validate_ordered_features(ordered_features, contract)
+        validation_ms = (time.perf_counter_ns()-validation_start)/1e6
+    preprocessing_start = time.perf_counter_ns()
+    transformed = optimizer.transform(ordered_features)
+    preprocessing_ms = (time.perf_counter_ns()-preprocessing_start)/1e6
+    estimator_start = time.perf_counter_ns()
+    result = model.named_steps["model"].predict(transformed)
+    estimator_ms = (time.perf_counter_ns()-estimator_start)/1e6
+    output_start = time.perf_counter_ns()
+    value = _single_finite_nonnegative(result)
+    output_ms = (time.perf_counter_ns()-output_start)/1e6
+    timings = {"preprocessing_ms":preprocessing_ms,
+               "estimator_prediction_ms":estimator_ms,
+               "output_validation_ms":output_ms,
+               "inference_ms":(time.perf_counter_ns()-total_start)/1e6,
+               "dataframe_construction_avoided":True}
+    if validation_ms is not None:
+        timings["feature_validation_ms"] = validation_ms
+    return value, timings
+
+
 def _install_timing_wrapper(instance, method_name, samples):
     """Temporarily time an existing fitted component method, then restore it."""
     namespace = getattr(instance, "__dict__", None)
