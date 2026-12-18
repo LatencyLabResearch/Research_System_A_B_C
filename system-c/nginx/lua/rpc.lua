@@ -4,11 +4,11 @@ local json=require 'cjson.safe'
 local clock=require 'clock'
 local M={}
 function M.predict(context)
+    local budget=tonumber(os.getenv('C_RPC_TIMEOUT_MS')) or 50
+    local deadline=clock.ms()+budget
     local body,err=json.encode(context)
     if not body then return nil,err end
     local sock=ngx.socket.tcp()
-    local budget=tonumber(os.getenv('C_RPC_TIMEOUT_MS')) or 5
-    local deadline=clock.ms()+budget
     local function timeout()
         local remaining=deadline-clock.ms()
         if remaining<=0 then return false end
@@ -17,18 +17,18 @@ function M.predict(context)
     local function fail(reason) sock:close(); return nil,reason end
     if not timeout() then return fail('deadline') end
     local ok; ok,err=sock:connect('unix:/run/ml/predict.sock')
-    if not ok then return fail('connect:'..tostring(err)) end
+    if not ok then return fail('rpc_connection_failure:'..tostring(err)) end
     if not timeout() then return fail('deadline') end
     ok,err=sock:send('POST /predict HTTP/1.1\r\nHost: localhost\r\nContent-Type: application/json\r\nConnection: keep-alive\r\nContent-Length: '..#body..'\r\n\r\n'..body)
-    if not ok then return fail('send:'..tostring(err)) end
+    if not ok then return fail('rpc_send_failure:'..tostring(err)) end
     if not timeout() then return fail('deadline') end
     local line; line,err=sock:receive('*l')
-    if not line then return fail('status:'..tostring(err)) end
+    if not line then return fail(err=='timeout' and 'rpc_status_timeout' or 'rpc_status_read_failure:'..tostring(err)) end
     local status=tonumber(line:match('^HTTP/1%.[01] (%d%d%d)'))
     local length,close,chunked
     for _=1,24 do
         if not timeout() then return fail('deadline') end
-        line,err=sock:receive('*l'); if not line then return fail('header:'..tostring(err)) end
+        line,err=sock:receive('*l'); if not line then return fail(err=='timeout' and 'rpc_header_timeout' or 'rpc_header_read_failure:'..tostring(err)) end
         if line=='' then break end
         local key,value=line:match('^([^:]+):%s*(.*)$')
         if not key then return fail('bad_header') end
@@ -40,12 +40,26 @@ function M.predict(context)
     if line~='' or chunked or not length or length<1 or length>16384 or length%1~=0 then return fail('bad_length') end
     if not timeout() then return fail('deadline') end
     local payload; payload,err=sock:receive(length)
-    if not payload then return fail('body:'..tostring(err)) end
+    if not payload then return fail(err=='timeout' and 'rpc_body_timeout' or 'rpc_body_read_failure:'..tostring(err)) end
     if close then sock:close() else sock:setkeepalive(30000,32) end
-    if clock.ms()>deadline then return nil,'deadline' end
-    if status~=200 then return nil,'http_'..tostring(status) end
+    if clock.ms()>deadline then return nil,'rpc_deadline_exceeded' end
+    if status~=200 then
+        local rejected=json.decode(payload)
+        if status==422 and type(rejected)=='table' and type(rejected.error)=='string' then return nil,rejected.error end
+        if status==429 then return nil,'inference_overloaded' end
+        if status==422 then return nil,'invalid_features' end
+        if status==503 then return nil,'model_unavailable' end
+        if status==404 then return nil,'unsupported_endpoint' end
+        return nil,'inference_http_'..tostring(status)
+    end
     local response=json.decode(payload)
     if type(response)~='table' then return nil,'invalid_json' end
+    if clock.ms()>deadline then return nil,'rpc_deadline_exceeded' end
+    if response.request_id~=context.request_id then return nil,'stale_or_mismatched_request' end
+    if type(response.predicted_latency_ms)~='number' or response.predicted_latency_ms~=response.predicted_latency_ms
+        or response.predicted_latency_ms<0 or response.predicted_latency_ms>=math.huge then
+        return nil,'invalid_prediction_value'
+    end
     return response
 end
 return M

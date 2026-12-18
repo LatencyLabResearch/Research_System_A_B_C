@@ -1,5 +1,6 @@
 """Adapter for the existing fitted CU XGBoost pipeline; never fits a model."""
 import math
+import time
 
 
 def load_model(artifact, contract):
@@ -78,3 +79,50 @@ def predict_ms(model, ordered_features, contract):
     frame = pd.DataFrame([[ordered_features[name] for name in names],], columns=names)
     prediction = model.predict(frame)
     return _single_finite_nonnegative(prediction)
+
+
+def predict_profiled(model, ordered_features, contract):
+    """Run the unchanged fitted pipeline and expose honest per-stage timings."""
+    import pandas as pd
+
+    total_start = time.perf_counter_ns()
+    names = contract["feature_names"]
+    validation_start = time.perf_counter_ns()
+    if not isinstance(ordered_features, dict) or list(ordered_features) != names:
+        raise ValueError("ordered feature input mismatch")
+    categorical = set(contract.get("categorical_features", ()))
+    for name, value in ordered_features.items():
+        if value is None:
+            continue
+        if name in categorical:
+            if not isinstance(value, str) or not value:
+                raise ValueError(f"invalid categorical feature value: {name}")
+        elif isinstance(value, bool) or not isinstance(value, (int, float)):
+            raise ValueError(f"invalid numeric feature value: {name}")
+        elif not math.isfinite(float(value)):
+            raise ValueError(f"non-finite feature value: {name}")
+    validation_ms = (time.perf_counter_ns() - validation_start) / 1e6
+    frame_start = time.perf_counter_ns()
+    frame = pd.DataFrame([[ordered_features[name] for name in names]], columns=names)
+    dataframe_ms = (time.perf_counter_ns() - frame_start) / 1e6
+
+    # Split only the already-fitted objects for measurement. The same fitted
+    # transforms and estimator are invoked in the same order as Pipeline.predict.
+    steps = model.named_steps
+    transform_start = time.perf_counter_ns()
+    transformed = steps["preprocessor"].transform(frame)
+    preprocessing_ms = (time.perf_counter_ns() - transform_start) / 1e6
+    predict_start = time.perf_counter_ns()
+    result = steps["model"].predict(transformed)
+    prediction_ms = (time.perf_counter_ns() - predict_start) / 1e6
+    output_start = time.perf_counter_ns()
+    value = _single_finite_nonnegative(result)
+    output_ms = (time.perf_counter_ns() - output_start) / 1e6
+    return value, {
+        "feature_validation_ms": validation_ms,
+        "dataframe_build_ms": dataframe_ms,
+        "preprocessing_ms": preprocessing_ms,
+        "estimator_prediction_ms": prediction_ms,
+        "output_validation_ms": output_ms,
+        "inference_ms": (time.perf_counter_ns() - total_start) / 1e6,
+    }

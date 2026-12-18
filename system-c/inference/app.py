@@ -1,5 +1,7 @@
 """UDS-only ASGI inference service. Does not train or create a model."""
 import hashlib
+import asyncio
+from concurrent.futures import ThreadPoolExecutor
 import importlib.util
 import json
 import math
@@ -14,6 +16,58 @@ FEATURE_MAPPING_MODE = os.getenv('C_FEATURE_MAPPING_MODE', 'disabled')
 REFERENCE_BACKEND_ID = os.getenv('C_REFERENCE_BACKEND_ID', 'instance1')
 ADAPTER = MODEL = CONTRACT = None
 LOAD_ERROR = None
+EXECUTOR = None
+CAPACITY = None
+WORKERS = None
+MAX_CONCURRENCY = None
+
+
+def runtime_config():
+    mode = os.getenv('C_INFERENCE_MODE', 'off')
+    mapping = os.getenv('C_FEATURE_MAPPING_MODE', 'disabled')
+    if mode not in ('off', 'model', 'synthetic'):
+        raise ValueError('C_INFERENCE_MODE must be off, model, or synthetic')
+    if mode == 'model' and mapping != 'reference_backend_experimental':
+        raise ValueError('model mode requires reference_backend_experimental mapping')
+    if mode == 'off' and mapping != 'disabled':
+        raise ValueError('inference-off mode requires disabled feature mapping')
+    if mode == 'synthetic' and mapping not in ('disabled', 'synthetic'):
+        raise ValueError('unsupported mapping for synthetic mode')
+    reference_id = os.getenv('C_REFERENCE_BACKEND_ID', 'instance1')
+    if mode == 'model' and reference_id not in {f'instance{i}' for i in range(1, 6)}:
+        raise ValueError('C_REFERENCE_BACKEND_ID must be instance1 through instance5')
+    synthetic_ms = finite_ms(os.getenv('C_SYNTHETIC_MS', '450'))
+    if not math.isfinite(synthetic_ms):
+        raise ValueError('C_SYNTHETIC_MS must be finite and non-negative')
+    workers = int(os.getenv('C_INFERENCE_WORKERS', '1'))
+    concurrency = int(os.getenv('C_INFERENCE_MAX_CONCURRENCY', '1'))
+    if workers not in (1, 2):
+        raise ValueError('C_INFERENCE_WORKERS must be 1 or 2')
+    cpus = float(os.getenv('C_INFERENCE_CPUS', '0.5'))
+    if cpus not in (0.5, 1.0, 2.0):
+        raise ValueError('C_INFERENCE_CPUS must be 0.5, 1.0, or 2.0')
+    if not os.getenv('C_INFERENCE_MEM', '512m').strip():
+        raise ValueError('C_INFERENCE_MEM must not be empty')
+    # Concurrent use of this fitted sklearn/XGBoost pipeline has not been
+    # demonstrated safe; retain one execution slot per worker for now.
+    if concurrency != 1:
+        raise ValueError('C_INFERENCE_MAX_CONCURRENCY must be 1 until model thread-safety is verified')
+    for name, default, low, high in (
+        ('C_RPC_TIMEOUT_MS', 50, 1, 10000),
+        ('C_MAX_PENDING', 32, 1, 100000),
+        ('C_CIRCUIT_FAILURE_THRESHOLD', 5, 1, 1000),
+        ('C_CIRCUIT_OPEN_MS', 250, 1, 60000),
+        ('C_CIRCUIT_HALF_OPEN_MAX_PROBES', 1, 1, 16),
+    ):
+        value = int(os.getenv(name, str(default)))
+        if not low <= value <= high:
+            raise ValueError(f'{name} is outside its supported range')
+    for name in ('C_ROUTING_ENABLED', 'C_SCALING_ENABLED'):
+        if os.getenv(name, '0') not in ('0', '1'):
+            raise ValueError(f'{name} must be 0 or 1')
+        if mode == 'off' and os.getenv(name, '0') == '1':
+            raise ValueError(f'{name} requires inference enabled')
+    return mode, mapping, workers, concurrency
 
 
 def finite_ms(value):
@@ -81,32 +135,69 @@ def prediction(context):
         value = finite_ms(os.getenv('C_SYNTHETIC_MS', '450'))
         return dict(predicted_latency_ms=value, source='synthetic', model_id='SYNTHETIC_NOT_ML',
                     feature_build_ms=0.0, inference_ms=0.0,
+                    feature_validation_ms=0.0, dataframe_build_ms=0.0,
+                    preprocessing_ms=0.0, estimator_prediction_ms=0.0,
+                    output_validation_ms=0.0,
                     mapping_mode='synthetic', reference_backend_id='')
     if MODE != 'model' or ADAPTER is None:
         raise RuntimeError('model unavailable')
-    features = ADAPTER.build_features(context, CONTRACT)
+    try:
+        features = ADAPTER.build_features(context, CONTRACT)
+    except ValueError as exc:
+        message = str(exc).lower()
+        if 'stale' in message:
+            raise FeatureRequestError('stale_telemetry') from None
+        if 'telemetry' in message or 'reference backend' in message or 'serving_features' in message:
+            raise FeatureRequestError('missing_telemetry') from None
+        raise FeatureRequestError('invalid_features') from None
     if not isinstance(features, dict) or set(features) != set(CONTRACT['feature_names']):
         raise ValueError('feature contract mismatch')
     ordered = {name: features[name] for name in CONTRACT['feature_names']}
     built = time.perf_counter_ns()
-    # Adapter owns the exact preprocessing and target interpretation.
+    # Keep the frozen end-to-end Pipeline.predict path active until the optional
+    # split-stage parity check runs in the model's pinned dependency environment.
+    inference_start = time.perf_counter_ns()
     result = ADAPTER.predict_ms(MODEL, ordered, CONTRACT)
+    inference_ms = (time.perf_counter_ns()-inference_start)/1e6
     value = finite_ms(result)
     end = time.perf_counter_ns()
     return dict(predicted_latency_ms=value, source='model', model_id=CONTRACT['model_id'],
-                feature_build_ms=(built-start)/1e6, inference_ms=(end-built)/1e6,
+                feature_build_ms=(built-start)/1e6, inference_ms=inference_ms,
                 mapping_mode=CONTRACT['feature_mapping_mode'],
                 reference_backend_id=REFERENCE_BACKEND_ID)
 
 
 async def app(scope, receive, send):
+    global EXECUTOR, CAPACITY, WORKERS, MAX_CONCURRENCY
     if scope['type'] == 'lifespan':
         while True:
             message = await receive()
             if message['type'] == 'lifespan.startup':
-                initialize()
+                try:
+                    mode, mapping, WORKERS, MAX_CONCURRENCY = runtime_config()
+                    EXECUTOR = ThreadPoolExecutor(max_workers=MAX_CONCURRENCY,
+                                                  thread_name_prefix='model-inference')
+                    CAPACITY = asyncio.Semaphore(MAX_CONCURRENCY)
+                    print('INFERENCE_CONFIG', json.dumps({
+                        'mode': mode, 'feature_mapping_mode': mapping,
+                        'workers': WORKERS, 'max_concurrency_per_worker': MAX_CONCURRENCY,
+                        'queue_capacity_per_worker': 0,
+                        'cpus': os.getenv('C_INFERENCE_CPUS', '0.5'),
+                        'memory_limit': os.getenv('C_INFERENCE_MEM', '512m'),
+                        'run_id': os.getenv('C_RUN_ID', 'dev'),
+                        'reference_backend_id': REFERENCE_BACKEND_ID,
+                        'rpc_timeout_ms': os.getenv('C_RPC_TIMEOUT_MS', '50'),
+                        'routing_enabled': os.getenv('C_ROUTING_ENABLED', '0'),
+                        'scaling_enabled': os.getenv('C_SCALING_ENABLED', '0'),
+                    }, sort_keys=True), flush=True)
+                    initialize()
+                except Exception as exc:
+                    await send({'type':'lifespan.startup.failed','message':str(exc)})
+                    return
                 await send({'type':'lifespan.startup.complete'})
             elif message['type'] == 'lifespan.shutdown':
+                if EXECUTOR is not None:
+                    EXECUTOR.shutdown(wait=True, cancel_futures=True)
                 await send({'type':'lifespan.shutdown.complete'})
                 return
     if scope['type'] != 'http':
@@ -132,16 +223,60 @@ async def app(scope, receive, send):
                     raise ValueError('request too large')
                 if not message.get('more_body', False):
                     break
-            result = prediction(json.loads(data))
+            if CAPACITY is None or not CAPACITY.locked():
+                # There is exactly one slot per worker and no executor backlog.
+                if CAPACITY is None:
+                    raise RuntimeError('inference_not_initialized')
+                await CAPACITY.acquire()
+            else:
+                status, result = 429, {'error':'inference_overloaded'}
+                raise AdmissionRejected
+            loop = asyncio.get_running_loop()
+            context = json.loads(data)
+            try:
+                future = EXECUTOR.submit(prediction, context)
+            except Exception:
+                CAPACITY.release()
+                raise
+            # Release only when synchronous execution truly ends, including when
+            # the HTTP coroutine is cancelled while its thread is still running.
+            future.add_done_callback(lambda _: loop.call_soon_threadsafe(CAPACITY.release))
+            wrapped = asyncio.wrap_future(future, loop=loop)
+            disconnected = asyncio.create_task(receive())
+            try:
+                done, _ = await asyncio.wait((wrapped, disconnected), return_when=asyncio.FIRST_COMPLETED)
+            except BaseException:
+                wrapped.cancel()
+                disconnected.cancel()
+                raise
+            if disconnected in done and disconnected.result().get('type') == 'http.disconnect':
+                wrapped.cancel()  # Does not release the slot while an active thread is running.
+                return
+            disconnected.cancel()
+            result = await wrapped
+            result['request_id'] = context.get('request_id')
+        except AdmissionRejected:
+            pass
         except RuntimeError:
             status, result = 503, {'error':'model_unavailable'}
+        except FeatureRequestError as exc:
+            status, result = 422, {'error':str(exc)}
         except (ValueError, KeyError, TypeError):
             status, result = 422, {'error':'invalid_or_unavailable_features'}
         except Exception:
             status, result = 500, {'error':'inference_failure'}
     # Server application time, excluding response serialization and socket write.
     result['server_ms'] = (time.perf_counter_ns()-start)/1e6
+    result['inference_worker_pid'] = os.getpid()
     body = json.dumps(result, allow_nan=False, separators=(',', ':')).encode()
     await send({'type':'http.response.start','status':status,
                 'headers':[(b'content-type',b'application/json'),(b'content-length',str(len(body)).encode())]})
     await send({'type':'http.response.body','body':body})
+
+
+class AdmissionRejected(Exception):
+    pass
+
+
+class FeatureRequestError(ValueError):
+    pass

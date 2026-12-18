@@ -4,7 +4,7 @@ Research: Decision-Aware Machine Learning Framework for Pre-Execution Latency Pr
 
 ## Status and scope
 
-This is still an experimental integration, not a validated ML research result. The CU XGBoost artifact is mounted read-only from the ML delivery, but its selection is `experimental_only`, its combined screen failed, and runtime/deployment checks are not verified. Defaults keep inference off and reference-backend mapping disabled. Real-model inference only loads when `C_INFERENCE_MODE=model` and `C_FEATURE_MAPPING_MODE=reference_backend_experimental` are both set. Inference failure continues to fall back to round-robin over healthy active peers; scaling holds without fresh valid predictions. No CPU scaling fallback is substituted.
+This is still an experimental integration, not a validated ML research result. Experiment 05 recorded 18.91% prediction coverage, with 76.10% circuit bypasses, while Experiment 18 ran with inference off. The implementation here makes configuration explicit, bounds sidecar execution, and prevents one isolated failure from opening the shared circuit. It does not claim runtime coverage or latency improvement. Defaults keep inference off and reference-backend mapping disabled. Real-model inference requires `C_INFERENCE_MODE=model` and `C_FEATURE_MAPPING_MODE=reference_backend_experimental`. Inference failures continue to fall back to round-robin; predictive routing and scaling remain separate switches and are off in the diagnostic profile.
 
 The System C configuration and Lua files preserve the local active-pool, telemetry, prediction-window and UDS inference interfaces. The shared backend app change is gated by `RESEARCH_TRUST_GATEWAY_REQUEST_ID=1`, which Compose sets only for System C. System C uses a separately tagged app image so Systems A and B retain their baseline image.
 
@@ -39,8 +39,8 @@ The `/lb-health` endpoint checks the gateway process only. The API request verif
 2. Synthetic routing only: set mode `synthetic`, routing 1, scaling 0 and `C_SYNTHETIC_MS=450`; restart/recreate the C stack with the same explicit service selection (fresh run recommended). Verify `source=synthetic`, `policy=least_inflight`, no scaling. Do not label synthetic values as predictions from XGBoost.
 3. Synthetic scaling only: routing 0, scaling 1; sustained k6 requests generate a rolling trend. Inspect controller logs and `docker compose ps`. Scale-up requires coverage, persistence and cooldown; the initial cooldown is 30s. A single request cannot trigger scale-up.
 4. Both flags 1, synthetic 450: adaptive routing and scale-up can coexist. For neither, set both flags 0 (or synthetic latency in hysteresis band). Fixed synthetic values do not establish model accuracy or predictive usefulness.
-5. Fail sidecar during requests: `docker compose --env-file ../.env stop inference`; keep sending requests. Verify healthy backend availability, `round_robin` and failure/circuit-open reason; scaling holds once old valid predictions age out. Start inference again; the circuit expires after 1s. Do not do this during a final comparison unless intentionally testing failure recovery.
-6. Run `node --test tests/policy.test.mjs`, `python tests/inference_test.py` (requires uvicorn and h11), and `texlua tests/routing_test.lua` if LuaTeX is available. The included `tests/` are local policy/UDS/mocked Lua tests, not full Docker integration.
+5. Fail sidecar during requests: `docker compose --env-file ../.env stop inference`; keep sending requests. Verify healthy backend availability and `round_robin`. The shared circuit opens only after the configured consecutive service-failure threshold, then admits one recovery probe after cooldown. Do not do this during a final comparison unless intentionally testing failure recovery.
+6. Run `py -3.13 -m unittest tests.test_inference_config tests.test_inference_concurrency tests.feature_mapping_test tests.model_reference_test -v`, `py -3.13 tests/inference_test.py` (UDS checks require uvicorn and h11), `node --test tests/policy.test.mjs`, and `texlua tests/routing_test.lua; texlua tests/circuit_test.lua` if LuaTeX is available. These are local tests, not full Docker integration.
 
 ## ML handoff
 
@@ -69,7 +69,7 @@ Gateway `features.lua` still builds **observations**, not a final feature vector
 | Health freshness | 5s |
 | Startup health limit | 45s |
 | Drain | 5s grace + up to 35s wait; do not stop if requests remain |
-| Inference deadline | 5ms approximate operation deadline; no retries; one-second circuit after failure |
+| Inference deadline | 50ms overall RPC deadline; no retries; configurable threshold/cooldown circuit breaker |
 | Max outstanding inference calls | 32 |
 
 Prediction trend is equal-weight mean of populated one-second bucket means; delta compares recent and earlier halves. Buckets are separated by source and current pool signature, retained 60s; only closed seconds are read. This avoids stale pre-expansion predictions driving immediate additional scaling. No scale-down from missing traffic/predictions. No fallback CPU trigger. Freshness/health guard can hold scaling. Health status is last observed, not an instantaneous guarantee. Shared in-flight counter uses actual proxy assignment/completion; if a worker crashes, counters can leak until restart and drain may conservatively abort. Controller startup reconciles running standby containers; if a scale operation fails, retry is guarded by cooldown and log. Monitor and scaling are separate loops; some transient pool/telemetry timing gaps are possible. A controller outage beyond TTL fails closed rather than routing to unknown unhealthy backends. Sidecar outage alone does not affect health monitoring. Test these explicitly.
@@ -83,7 +83,7 @@ docker compose --env-file ../.env logs --no-color --no-log-prefix autoscaler | S
 python tools/analyze_decisions.py decision_logs/requests.jsonl --run-id C-dev-001
 ```
 
-`inference_ms` measures existing preprocessing + model prediction inside adapter; `feature_build_ms` measures feature assembly; `server_ms` measures server handling before response serialization. `rpc_ms` covers client JSON serialization, UDS connection/reuse, request/response exchange, sidecar scheduling and computation, and decode. `rpc_residual_ms = rpc_ms - server_ms` is an estimate of everything outside measured server application time, **not pure socket transit**. `pre_route_ms` covers access phase observation, inference, policy and reservation; excludes later balancer/upstream work and logging. Lua uses Linux monotonic nanosecond clock when available; fallback to ngx millisecond clock is flagged and excluded from sub-ms conclusions. Use p50, p95, p99, coverage, failures, timeouts, all-request overhead, cold/warm runs and load-dependent behavior. The `<1 ms` target is not validated. A 5ms fallback deadline is not the target; setting it to 1ms does not prove faster inference. Benchmark off vs synthetic vs real model in shadow mode; compare to no-inference routing. No final results from synthetic mode.
+`inference_ms` measures the unchanged fitted `Pipeline.predict` path, and `feature_build_ms` measures runtime feature mapping. Fine-grained adapter timings are intentionally unavailable in live inference until the split-stage parity check can run with the pinned model dependencies. The `predict_profiled` helper measures validation, DataFrame build, fitted preprocessing, estimator call, output validation, and total time for that parity check; it is not active in the request path. `server_ms` measures server handling before response serialization. `rpc_ms` covers client serialization, UDS exchange, sidecar admission and computation, and response decode. `rpc_residual_ms = rpc_ms - server_ms` is an estimate of everything outside measured server application time, **not pure socket transit**. `pre_route_ms` covers access phase observation, inference, policy and reservation; it excludes later balancer/upstream work and logging. The initial diagnostic RPC deadline is 50ms because the prior reported mean RPC was 16.35ms and p95 was about 42.11ms; this is a bounded diagnostic budget, not proof of acceptable latency. Lua uses Linux monotonic time when available; fallback to ngx millisecond time is flagged and excluded from sub-ms conclusions. Use p50, p95, p99, coverage, failures, timeouts, all-request overhead, cold/warm runs and load-dependent behavior. The `<1 ms` target is not validated. No final results from synthetic mode.
 
 ## k6 and research comparisons
 
@@ -98,11 +98,13 @@ Recommended runs: A static; B reactive; C off (2 fixed, RR); C shadow (model pre
 
 ## Validation performed here
 
-- JavaScript syntax checks and all six Node autoscaler policy tests pass.
-- Python syntax checks pass; four reference-mapping unit tests and prediction output validation pass.
-- Docker Compose configuration validation passes. Docker emitted a local user-config access warning, but the command exited successfully.
-- Three UDS integration tests are skipped because local Python lacks the pinned Uvicorn/h11 runtime. The artifact reference test is skipped because the recorded Python 3.13.3 interpreter is unavailable (the local Python launcher points to a missing path).
-- The model artifact SHA-256 matches the delivery metadata, but local artifact deserialization, fitted-category extraction, and real prediction parity remain unverified. Lua/OpenResty executables and a Docker daemon are unavailable here; image builds, live UDS, scaling, and load tests were not run.
+- Python syntax compilation passed. Twelve Python unit tests passed across runtime configuration, bounded admission/cancellation, reference feature mapping, and prediction output validation.
+- The model reference/parity test was skipped because NumPy is missing from the local Python 3.13 environment. Three UDS integration tests were skipped because Uvicorn and h11 are unavailable.
+- All six Node autoscaler policy tests passed.
+- `docker compose ... config --quiet` passed for the diagnostic override. Docker printed an access warning for the local `C:\Users\vipus\.docker\config.json`; it did not prevent the static Compose check. No image builds, container starts, or workload tests were run.
+- Lua/OpenResty and shell interpreters were unavailable, so the circuit/routing Lua tests and `start.sh` shell syntax check could not run. The Compose check does not validate Nginx configuration inside the image.
+- Real artifact deserialization, categorical-vocabulary extraction, split-stage parity, live UDS behavior, CPU throttling, circuit concurrency, inference coverage, latency, scaling, and load-test results remain unverified.
+- `git diff --check` passed. Existing uncommitted changes in `load-tests/.env` and unrelated untracked root files were preserved.
 - The measured ML delivery benchmark has single-row pipeline p95 6.850 ms, so this candidate has not met the below-1-ms research objective. Do not treat experimental shadow output as a completed System C result.
 
 ## Integration status and measurement notes
@@ -224,3 +226,90 @@ python tools/evaluate_predictions.py decision_logs/requests.jsonl experiment_log
 ```
 
 The parity test checks the adapter against the same fitted pipeline's `predict` result with the ML evaluation's nonnegative postprocessing. It does not validate the reference-backend experiment as a system-level estimate. Keep scaling and adaptive routing off until the research team reviews reference-ID, accuracy, and overhead results.
+
+## Inference reliability diagnostic
+
+The selected candidate remains `experimental_only`. Its target remains the arriving request's `response_time_ms`, and its existing 15 features and fitted preprocessing are unchanged. `reference_backend_experimental` maps one configured healthy backend snapshot before routing; it may not describe the backend ultimately selected and is not approved for predictive decisions.
+
+Inference modes and interventions are independent:
+
+| Setting | Meaning |
+| --- | --- |
+| `C_INFERENCE_MODE=off` | No prediction attempt; normal round-robin. |
+| `C_INFERENCE_MODE=model` | Experimental fitted XGBoost pipeline, requiring the reference mapping mode. |
+| `C_INFERENCE_MODE=synthetic` | Synthetic plumbing value only; never an ML result. |
+| Shadow mode | Model enabled with routing and scaling both `0`; valid prediction is logged and routing remains round-robin. |
+| Predictive routing | `C_ROUTING_ENABLED=1`; not enabled by the diagnostic profile. |
+| Predictive scaling | `C_SCALING_ENABLED=1`; not enabled by the diagnostic profile. |
+
+The incoming `x-system-type` label is recorded only as request metadata by the feature context. It does not select the inference mode. The active system configuration is set by Compose environment values.
+
+The circuit is shared across OpenResty workers and uses a shared-dictionary lock to serialize state changes. In CLOSED, consecutive service failures open the circuit at the configured threshold; one failure does not. OPEN bypasses RPC until cooldown. HALF_OPEN admits only the configured bounded probe count (diagnostic default one); success closes it and a service failure reopens it. Request feature errors, local admission rejection, unsupported endpoints, and stale/missing telemetry are logged distinctly and do not count as service failures. Connection, send, status, header, body, deadline, model availability, server overload, invalid response, and stale response failures remain distinguishable. Bypass always continues with safe round-robin among healthy active backends.
+
+Each inference worker has one execution slot and zero queued executor work. Excess arrivals receive an explicit 429 overload response. The semaphore remains held until the synchronous thread actually finishes, even if the HTTP coroutine is cancelled. Limits are per process: total sidecar slots equal `C_INFERENCE_WORKERS × C_INFERENCE_MAX_CONCURRENCY`. `C_INFERENCE_MAX_CONCURRENCY` is currently validated as one because concurrent use of this fitted pipeline has not been established safe. One or two Uvicorn workers can be selected for later experiments, with one model copy per process and corresponding memory use; the two-worker UDS configuration has not been runtime-verified and is not the diagnostic recommendation. The frozen estimator records `n_jobs=2`; Compose also sets `OMP_NUM_THREADS`, `OPENBLAS_NUM_THREADS`, and `MKL_NUM_THREADS` to one. Confirm effective XGBoost threading and CPU throttling under the container CPU quota before benchmarking additional workers. The 50ms gateway RPC deadline is an overall budget recalculated for socket operations; it includes admission and server work from the gateway perspective and is not a per-stage timeout.
+
+Key configuration defaults and supported values:
+
+| Variable | Default | Supported values / purpose |
+| --- | --- | --- |
+| `C_RUN_ID` | `dev` | Free-form run label. Diagnostic file sets `C-inference-diagnostic-001`. |
+| `C_INFERENCE_MODE` | `off` | `off`, `model`, `synthetic`. |
+| `C_FEATURE_MAPPING_MODE` | `disabled` | `disabled`, `reference_backend_experimental` for model, or `synthetic` for synthetic mode. |
+| `C_REFERENCE_BACKEND_ID` | `instance1` | `instance1` through `instance5`; reference snapshot for experimental mapping. |
+| `C_ROUTING_ENABLED` / `C_SCALING_ENABLED` | `0` / `0` | `0` or `1`; diagnostic values remain `0`. |
+| `C_RPC_TIMEOUT_MS` | `50` | Integer 1–10000; one overall gateway RPC deadline. |
+| `C_MAX_PENDING` | `32` | Integer 1–100000; shared gateway in-flight inference admission cap. |
+| `C_CIRCUIT_FAILURE_THRESHOLD` | `5` | Integer 1–1000 consecutive service failures. |
+| `C_CIRCUIT_OPEN_MS` | `250` | Integer 1–60000 monotonic cooldown. |
+| `C_CIRCUIT_HALF_OPEN_MAX_PROBES` | `1` | Integer 1–16 recovery probes. |
+| `C_INFERENCE_WORKERS` | `1` | `1` or `2` Uvicorn processes; each loads its own model copy. |
+| `C_INFERENCE_MAX_CONCURRENCY` | `1` | Currently only `1` is accepted; no executor queue. |
+| `C_INFERENCE_CPUS` | `0.5` Compose fallback | Resource limit; diagnostic uses `1.0`, benchmark `0.5`, `1.0`, or `2.0` only when host capacity permits. |
+| `C_INFERENCE_MEM` | `512m` | Docker memory limit. |
+| `C_SYNTHETIC_MS` | `450` | Finite non-negative latency used only in synthetic mode. |
+
+The diagnostic profile file is an override only; load it after the existing root `.env` so unrelated root settings remain intact. `config.example.env` keeps the ordinary inference-off configuration.
+
+The Compose defaults are safe/off. For the explicit diagnostic profile, run these commands from the repository root in Windows PowerShell. Steps 1–4 only validate, inspect, build, and create standby containers; step 5 is the first command that starts services. Do not run the startup steps while another stack owns the shared ports/database. No Docker services or workloads were started during implementation.
+
+```powershell
+Set-Location system-c
+# 1. Validate the effective Compose configuration without printing secrets.
+docker compose --env-file ../.env --env-file config.diagnostic.env config --quiet
+# 2. Confirm the frozen artifact checksum and the declared 15-feature contract.
+py -3.13 -c "import hashlib,json,pathlib; c=json.loads(pathlib.Path('inference/bundle/contract.json').read_text()); p=pathlib.Path('../ml/final_ml_delivery/models/combined_ab/unseen_experiments/model.joblib'); print('model_id=',c['model_id'],'features=',len(c['feature_names']),'checksum_ok=',hashlib.sha256(p.read_bytes()).hexdigest()==c['artifact_sha256'])"
+# 3. Build the System C services only.
+docker compose --env-file ../.env --env-file config.diagnostic.env build instance1 instance2 instance3 instance4 instance5 inference autoscaler
+# 4. Create standby backends without starting them.
+docker compose --env-file ../.env --env-file config.diagnostic.env create instance3 instance4 instance5
+# 5. Start System C in ML shadow mode; routing and scaling stay disabled.
+docker compose --env-file ../.env --env-file config.diagnostic.env up -d --wait postgres instance1 instance2 nginx inference autoscaler
+# 6. Check service state and Nginx configuration.
+docker compose --env-file ../.env --env-file config.diagnostic.env ps
+docker compose --env-file ../.env --env-file config.diagnostic.env exec nginx openresty -t
+# 7. Check model readiness in sidecar logs; expect MODEL_READY for the selected ID.
+docker compose --env-file ../.env --env-file config.diagnostic.env logs --tail 50 inference
+# 8. Check the private Unix socket health endpoint from inside the inference container.
+docker compose --env-file ../.env --env-file config.diagnostic.env exec inference python -c "import socket; s=socket.socket(socket.AF_UNIX); s.settimeout(2); s.connect('/run/ml/predict.sock'); s.sendall(b'GET /health HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n'); print(s.recv(4096).decode()); s.close()"
+# 9. Send one eligible request; x-system-type does not control inference.
+Invoke-WebRequest http://localhost:3000/api/users/1 -Headers @{'x-system-type'='system-b';'x-experiment-id'='C-inference-diagnostic-001'}
+# 10. Send 20 sequential requests.
+1..20 | ForEach-Object { Invoke-RestMethod http://localhost:3000/api/users/1 -Headers @{'x-experiment-id'='C-sequential-20'} | Out-Null }
+# 11. Controlled concurrency (PowerShell 7), four requests at a time.
+1..20 | ForEach-Object -Parallel { Invoke-RestMethod http://localhost:3000/api/users/1 -Headers @{'x-experiment-id'='C-concurrent-4'} | Out-Null } -ThrottleLimit 4
+# 12. Prediction coverage among eligible requests: successful / attempted.
+$rows = Get-Content decision_logs/requests.jsonl | ForEach-Object { $_ | ConvertFrom-Json } | Where-Object { $_.experiment_id -eq 'C-sequential-20' }
+$attempted = @($rows | Where-Object { $_.prediction_attempted -eq '1' }).Count
+$success = @($rows | Where-Object { $_.prediction_success -eq '1' }).Count
+"attempted=$attempted successful=$success coverage=$([math]::Round(100*$success/[math]::Max(1,$attempted),2))%"
+# 13. Inspect all-request timing and Linux container CPU throttling counters.
+$rows | Select-Object prediction_ms,rpc_ms,pre_route_ms,reason,circuit_state
+docker compose --env-file ../.env --env-file config.diagnostic.env stats --no-stream inference
+docker compose --env-file ../.env --env-file config.diagnostic.env exec inference python -c "print(open('/sys/fs/cgroup/cpu.stat').read())"
+# 14. Increase offered load gradually, checking overload and circuit state between stages.
+# 15. Rerun load-tests/Exp_05.js only after sequential/concurrent checks and logs are sound.
+```
+
+The JSONL retains prior columns and adds prediction attempted/success fields, measured inference timing, circuit state/failure count, pending count, inference worker PID, prediction start/completion, and routing timestamp. Fine-grained split timings remain unavailable in live logs pending the pinned-runtime parity check. `routing_disabled` is represented as a successful `shadow_prediction` reason with `prediction_success=1`. Compare prediction latency across all requests and report both `rpc_ms` and `pre_route_ms`; do not report only estimator time as full overhead. The adapter keeps `predict_ms` as the active reference route. `predict_profiled` invokes the same fitted preprocessor and estimator separately only in the parity check; the reference test checks parity within `max(1e-9, |prediction| × 1e-7)`.
+
+The feature map remains experimental and reference-backend conditional. The 15 feature order, units, categorical vocabulary and fitted imputers/encoder come from the existing delivery contract and fitted artifact; no learned transform is recreated by hand. Missing/stale reference telemetry is an explicit inference rejection. No request's actual response time is used to predict itself. Compose diagnostic overrides are in `config.diagnostic.env`; root `.env` values are not replaced. `config.example.env` preserves safe off defaults. The 50ms deadline is selected as a starting diagnostic budget based on the earlier reported 16.35ms mean and ~42.11ms p95 RPC values, not as a validated optimum.

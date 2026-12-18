@@ -64,6 +64,13 @@ class ModelReferenceTests(unittest.TestCase):
         expected = max(0.0, float(pipeline_prediction[0]))
         actual = adapter.predict_ms(model, features, contract)
         self.assertEqual(actual, expected)
+        profiled, timings = adapter.predict_profiled(model, features, contract)
+        self.assertAlmostEqual(profiled, expected, delta=max(1e-9, abs(expected) * 1e-7))
+        self.assertTrue(all(value >= 0 for value in timings.values()))
+        self.assertEqual(set(timings), {
+            "feature_validation_ms", "dataframe_build_ms", "preprocessing_ms",
+            "estimator_prediction_ms", "output_validation_ms", "inference_ms",
+        })
         self.assertGreaterEqual(actual, 0.0)
 
     @staticmethod
