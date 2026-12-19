@@ -58,3 +58,10 @@ ml/reports/ml/progressive_training_analysis_and_verification.zip
 
 # Jupyter temporary files
 .ipynb_checkpoints/
+
+
+load-tests/*_decisions_*.jsonl
+system-b/experiment_logs/*
+system-a/experiment_logs/*
+*.dump
+*.jsonl
