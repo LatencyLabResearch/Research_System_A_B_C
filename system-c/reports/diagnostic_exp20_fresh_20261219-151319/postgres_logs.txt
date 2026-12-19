@@ -1,0 +1,7 @@
+﻿research-postgres  | 2026-12-19 09:59:21.294 UTC [27] LOG:  checkpoint starting: time
+research-postgres  | 2026-12-19 09:59:38.790 UTC [27] LOG:  checkpoint complete: wrote 150 buffers (0.5%); 0 WAL file(s) added, 0 removed, 0 recycled; write=16.970 s, sync=0.401 s, total=17.498 s; sync files=20, longest=0.093 s, average=0.021 s; distance=2208 kB, estimate=3907 kB; lsn=0/8071C98, redo lsn=0/7FE0AE8
+research-postgres  | 2026-12-19 10:02:15.441 UTC [1202] LOG:  skipping analyze of "orders" --- lock not available
+research-postgres  | 2026-12-19 10:04:40.474 UTC [27] LOG:  checkpoint starting: time
+research-postgres  | 2026-12-19 10:05:43.099 UTC [27] LOG:  checkpoint complete: wrote 319 buffers (1.0%); 0 WAL file(s) added, 0 removed, 1 recycled; write=57.635 s, sync=1.705 s, total=62.626 s; sync files=20, longest=0.197 s, average=0.086 s; distance=6011 kB, estimate=6011 kB; lsn=0/8773368, redo lsn=0/85BF7E0
+research-postgres  | 2026-12-19 10:09:56.475 UTC [27] LOG:  checkpoint starting: time
+research-postgres  | 2026-12-19 10:10:20.032 UTC [27] LOG:  checkpoint complete: wrote 218 buffers (0.7%); 0 WAL file(s) added, 0 removed, 0 recycled; write=23.528 s, sync=0.015 s, total=23.557 s; sync files=15, longest=0.004 s, average=0.001 s; distance=3013 kB, estimate=5711 kB; lsn=0/88B0F70, redo lsn=0/88B0F38
