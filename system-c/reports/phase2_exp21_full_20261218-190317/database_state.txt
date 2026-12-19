@@ -1,0 +1,6 @@
+ schemaname | relname | n_live_tup 
+------------+---------+------------
+ public     | orders  |      49055
+ public     | users   |         20
+(2 rows)
+
