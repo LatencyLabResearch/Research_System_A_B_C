@@ -1,0 +1,33 @@
+System,Experiment,ElapsedSeconds,ActivePoolInstances,TimingSource
+System A,Exp-19,0.0,3,Static capacity; start not required
+System A,Exp-19,601.016,3,Static capacity; start not required
+System B,Exp-19,0.0,2,Recorded k6 start
+System B,Exp-19,6.36,3,Recorded k6 start
+System B,Exp-19,149.618,2,Recorded k6 start
+System B,Exp-19,600.987,2,Recorded k6 start
+System C,Exp-19,0.0,2,Recorded k6 start
+System C,Exp-19,600.987,2,Recorded k6 start
+System A,Exp-20,0.0,3,Static capacity; start not required
+System A,Exp-20,601.605,3,Static capacity; start not required
+System B,Exp-20,0.0,2,Recorded k6 start
+System B,Exp-20,15.581,3,Recorded k6 start
+System B,Exp-20,71.937,4,Recorded k6 start
+System B,Exp-20,200.956,5,Recorded k6 start
+System B,Exp-20,605.043,5,Recorded k6 start
+System C,Exp-20,0.0,2,Recorded k6 start
+System C,Exp-20,260.91,3,Recorded k6 start
+System C,Exp-20,320.143,4,Recorded k6 start
+System C,Exp-20,364.513,5,Recorded k6 start
+System C,Exp-20,604.623,5,Recorded k6 start
+System A,Exp-21,0.0,3,Static capacity; start not required
+System A,Exp-21,306.026,3,Static capacity; start not required
+System B,Exp-21,0.0,2,Estimated from first autoscaler log
+System B,Exp-21,11.954,3,Estimated from first autoscaler log
+System B,Exp-21,31.774,4,Estimated from first autoscaler log
+System B,Exp-21,47.135,5,Estimated from first autoscaler log
+System B,Exp-21,306.581,5,Estimated from first autoscaler log
+System C,Exp-21,0.0,2,Recorded k6 start
+System C,Exp-21,62.402,3,Recorded k6 start
+System C,Exp-21,133.466,4,Recorded k6 start
+System C,Exp-21,169.56,5,Recorded k6 start
+System C,Exp-21,305.928,5,Recorded k6 start
