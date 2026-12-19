@@ -1,0 +1,247 @@
+[
+    {
+        "test": "Service health",
+        "passed": true,
+        "details": {
+            "status": "ok",
+            "model_loaded": true,
+            "configuration": "CU",
+            "selection_status": "experimental_only",
+            "deployment_validated": false
+        }
+    },
+    {
+        "test": "Model identity and feature order",
+        "passed": true,
+        "details": {
+            "configuration": "CU",
+            "model_name": "xgboost",
+            "model_sha256": "d15a490add0d39d3489a9f61861e8adec9c8812e12e8597636314b06d5b250b8",
+            "feature_count": 15,
+            "features": [
+                "endpoint_id",
+                "http_method",
+                "complexity_score",
+                "db_query_count",
+                "payload_size_kb",
+                "cpu_utilization_pct",
+                "memory_usage_mb",
+                "active_connections",
+                "event_loop_lag_ms",
+                "rolling_avg_cpu_5s",
+                "req_per_sec",
+                "instance_count",
+                "rolling_avg_latency_5s",
+                "p95_latency_5s",
+                "p99_latency_5s"
+            ],
+            "selection_status": "experimental_only",
+            "runtime_feature_availability_verified": false,
+            "deployment_validated": false
+        }
+    },
+    {
+        "test": "Valid batch prediction: 1 candidates",
+        "passed": true,
+        "details": {
+            "http_status": 200,
+            "api_round_trip_ms": 264.3797999990056,
+            "response": {
+                "configuration": "CU",
+                "selection_status": "experimental_only",
+                "predictions": [
+                    {
+                        "instance_id": "instance-1",
+                        "predicted_latency_ms": 0.0
+                    }
+                ],
+                "recommended_instance_id": "instance-1",
+                "predicted_latency_ms": 0.0,
+                "prediction_time_ms": 231.3819,
+                "service_processing_time_ms": 251.2401,
+                "deployment_validated": false
+            }
+        }
+    },
+    {
+        "test": "Correct recommendation: 1 candidates",
+        "passed": true,
+        "details": null
+    },
+    {
+        "test": "Valid batch prediction: 3 candidates",
+        "passed": true,
+        "details": {
+            "http_status": 200,
+            "api_round_trip_ms": 20.341700001154095,
+            "response": {
+                "configuration": "CU",
+                "selection_status": "experimental_only",
+                "predictions": [
+                    {
+                        "instance_id": "instance-1",
+                        "predicted_latency_ms": 0.0
+                    },
+                    {
+                        "instance_id": "instance-2",
+                        "predicted_latency_ms": 27.851064682006836
+                    },
+                    {
+                        "instance_id": "instance-3",
+                        "predicted_latency_ms": 161.93533325195312
+                    }
+                ],
+                "recommended_instance_id": "instance-1",
+                "predicted_latency_ms": 0.0,
+                "prediction_time_ms": 15.107,
+                "service_processing_time_ms": 15.8395,
+                "deployment_validated": false
+            }
+        }
+    },
+    {
+        "test": "Correct recommendation: 3 candidates",
+        "passed": true,
+        "details": null
+    },
+    {
+        "test": "Valid batch prediction: 5 candidates",
+        "passed": true,
+        "details": {
+            "http_status": 200,
+            "api_round_trip_ms": 16.148099999554688,
+            "response": {
+                "configuration": "CU",
+                "selection_status": "experimental_only",
+                "predictions": [
+                    {
+                        "instance_id": "instance-1",
+                        "predicted_latency_ms": 22.237079620361328
+                    },
+                    {
+                        "instance_id": "instance-2",
+                        "predicted_latency_ms": 58.81117248535156
+                    },
+                    {
+                        "instance_id": "instance-3",
+                        "predicted_latency_ms": 198.34490966796875
+                    },
+                    {
+                        "instance_id": "instance-4",
+                        "predicted_latency_ms": 303.6529541015625
+                    },
+                    {
+                        "instance_id": "instance-5",
+                        "predicted_latency_ms": 589.669921875
+                    }
+                ],
+                "recommended_instance_id": "instance-1",
+                "predicted_latency_ms": 22.237079620361328,
+                "prediction_time_ms": 11.3686,
+                "service_processing_time_ms": 12.315,
+                "deployment_validated": false
+            }
+        }
+    },
+    {
+        "test": "Correct recommendation: 5 candidates",
+        "passed": true,
+        "details": null
+    },
+    {
+        "test": "Missing required feature",
+        "passed": true,
+        "details": {
+            "http_status": 422,
+            "response": {
+                "detail": "Missing features: ['cpu_utilization_pct']"
+            }
+        }
+    },
+    {
+        "test": "Unexpected target feature",
+        "passed": true,
+        "details": {
+            "http_status": 422,
+            "response": {
+                "detail": "Unexpected features: ['response_time_ms']"
+            }
+        }
+    },
+    {
+        "test": "Invalid CPU utilization",
+        "passed": true,
+        "details": {
+            "http_status": 422,
+            "response": {
+                "detail": "Invalid CPU utilization"
+            }
+        }
+    },
+    {
+        "test": "Duplicate instance identifier",
+        "passed": true,
+        "details": {
+            "http_status": 422,
+            "response": {
+                "detail": "Duplicate instance identifiers"
+            }
+        }
+    },
+    {
+        "test": "Inconsistent request features",
+        "passed": true,
+        "details": {
+            "http_status": 422,
+            "response": {
+                "detail": "Inconsistent shared feature: http_method"
+            }
+        }
+    },
+    {
+        "test": "Invalid percentile ordering",
+        "passed": true,
+        "details": {
+            "http_status": 422,
+            "response": {
+                "detail": "Invalid latency percentiles"
+            }
+        }
+    },
+    {
+        "test": "Empty candidate list",
+        "passed": true,
+        "details": {
+            "http_status": 422,
+            "response": {
+                "detail": "Invalid candidate count"
+            }
+        }
+    },
+    {
+        "test": "Excessive candidate count",
+        "passed": true,
+        "details": {
+            "http_status": 422,
+            "response": {
+                "detail": "Invalid candidate count"
+            }
+        }
+    },
+    {
+        "test": "Direct model vs API prediction consistency",
+        "passed": true,
+        "details": {
+            "direct_predictions": [
+                0.0,
+                27.851064682006836,
+                161.93533325195312
+            ],
+            "api_predictions": [
+                0.0,
+                27.851064682006836,
+                161.93533325195312
+            ]
+        }
+    }
+]
