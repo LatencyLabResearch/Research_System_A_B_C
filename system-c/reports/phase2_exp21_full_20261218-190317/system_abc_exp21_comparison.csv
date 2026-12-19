@@ -1,0 +1,4 @@
+"System","TotalRequests","SuccessfulRequests","FailedRequests","FailureRatePct","MeanLatencyMs","SuccessfulMeanMs","P50LatencyMs","P95LatencyMs","P99LatencyMs","ExperimentIDs","MaxInstances"
+"System A","56699","51465","5234","9.23","3526.86","3366.18","4473.22","5308.38","5678.63","Exp-21","3"
+"System B","48913","42372","6541","13.37","4255.93","4138.89","4976.91","5814.01","6778.1","Exp-21","5"
+"System C Full","43503","20782","22721","52.23","4802.3","4578.12","5002.16","5726.14","8685.51","Exp-21","4"

@@ -1,0 +1,10 @@
+{
+  "model_id": null,
+  "scope": "system",
+  "unit": "ms",
+  "target_definition": null,
+  "prediction_horizon_ms": null,
+  "artifact": null,
+  "artifact_sha256": null,
+  "feature_names": []
+}

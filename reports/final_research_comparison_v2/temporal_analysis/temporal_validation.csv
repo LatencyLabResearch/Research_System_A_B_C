@@ -1,0 +1,10 @@
+System,Experiment,TotalBackendRecords,RecordsInsideInterval,BeforeStart,AfterEnd,ExcludedPct,TimingSource
+System A,Exp-19,58872,58369,0,503,0.8543959777143634,Recorded k6 start
+System B,Exp-19,59092,59092,0,0,0.0,Recorded k6 start
+System C,Exp-19,58568,58456,0,112,0.1912307061876793,Recorded k6 start
+System A,Exp-20,94939,94052,0,887,0.9342841192765882,Recorded k6 start
+System B,Exp-20,90244,89934,0,310,0.3435131421479544,Recorded k6 start
+System C,Exp-20,90635,90336,0,299,0.32989463231643407,Recorded k6 start
+System A,Exp-21,53123,52912,0,211,0.3971914236771267,Recorded k6 start
+System B,Exp-21,54444,54444,0,0,0.0,Estimated start
+System C,Exp-21,55526,55453,0,73,0.13146994200914885,Recorded k6 start

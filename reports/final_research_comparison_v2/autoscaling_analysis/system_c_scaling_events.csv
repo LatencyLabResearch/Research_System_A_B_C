@@ -1,0 +1,7 @@
+"System","Experiment","TimestampUTC","RunID","Event","Instance","Before","After"
+"System C","Exp-20","2026-12-19T10:01:18.649Z","C-exp20-fresh-full-20261219-151319","scale_up","instance3","2","3"
+"System C","Exp-20","2026-12-19T10:02:17.882Z","C-exp20-fresh-full-20261219-151319","scale_up","instance4","3","4"
+"System C","Exp-20","2026-12-19T10:03:02.252Z","C-exp20-fresh-full-20261219-151319","scale_up","instance5","4","5"
+"System C","Exp-21","2026-12-19T04:01:08.613Z","C-exp21-fresh-diagnostic-20261219-092323","scale_up","instance3","2","3"
+"System C","Exp-21","2026-12-19T04:02:19.677Z","C-exp21-fresh-diagnostic-20261219-092323","scale_up","instance4","3","4"
+"System C","Exp-21","2026-12-19T04:02:55.771Z","C-exp21-fresh-diagnostic-20261219-092323","scale_up","instance5","4","5"

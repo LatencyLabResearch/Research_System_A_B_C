@@ -1,0 +1,10 @@
+System,Experiment,BackendFiles,ExpectedRecords,ActualRecords,DuplicateRequestIDs,UniqueEndpoints
+System A,Exp-19,3,58872,58872,0,6
+System B,Exp-19,3,59092,59092,0,6
+System C,Exp-19,2,58568,58568,0,6
+System A,Exp-20,3,94939,94939,0,6
+System B,Exp-20,5,90244,90244,0,6
+System C,Exp-20,5,90635,90635,0,6
+System A,Exp-21,3,53123,53123,0,6
+System B,Exp-21,5,54444,54444,0,6
+System C,Exp-21,5,55526,55526,0,6

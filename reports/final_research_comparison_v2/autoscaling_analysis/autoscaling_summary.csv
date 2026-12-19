@@ -1,0 +1,10 @@
+System,Experiment,DurationSeconds,InitialInstances,MaxInstances,ScaleUps,ScaleDowns,FirstScaleUpSeconds,AverageInstances,PoolInstanceSeconds,SuccessfulRequests,SuccessfulRequestsPerInstanceSecond,TimingSource
+System A,Exp-19,601.016,3,3,0,0,,3.0,1803.048,58872,32.6514,Static capacity; start not required
+System B,Exp-19,600.987,2,3,1,1,6.36,2.2384,1345.233,59092,43.927,Recorded k6 start
+System C,Exp-19,600.987,2,2,0,0,,2.0,1201.974,58568,48.7265,Recorded k6 start
+System A,Exp-20,601.605,3,3,0,0,,3.0,1804.814,94915,52.5899,Static capacity; start not required
+System B,Exp-20,605.043,2,5,3,0,15.581,4.5232,2736.743,90195,32.9571,Recorded k6 start
+System C,Exp-20,604.623,2,5,3,0,260.91,3.4361,2077.548,90631,43.624,Recorded k6 start
+System A,Exp-21,306.026,3,3,0,0,,3.0,918.079,50262,54.7469,Static capacity; start not required
+System B,Exp-21,306.581,2,5,3,0,11.954,4.7036,1442.044,52781,36.6015,Estimated from first autoscaler log
+System C,Exp-21,305.928,2,5,3,0,62.402,3.8055,1164.212,53241,45.7314,Recorded k6 start

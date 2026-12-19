@@ -1,0 +1,2 @@
+"System","TotalRequests","SuccessfulRequests","FailedRequests","FailureRatePct","MeanLatencyMs","P50LatencyMs","P95LatencyMs","P99LatencyMs","MaxInstances"
+"System A Fresh","53123","50262","2861","5.39","3689.35","4462.74","5251.62","5631.58","3"

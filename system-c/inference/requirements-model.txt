@@ -1,0 +1,10 @@
+# Exact versions from ml/final_ml_delivery/environment.json and
+# ml/final_ml_delivery/requirements-inference.txt. These pins do not establish
+# an approved model or runtime feature mapping.
+numpy==2.5.5
+pandas==2.3.3
+scipy==1.18.1
+scikit-learn==1.9.1
+xgboost==3.4.1
+joblib==1.6.0
+threadpoolctl==3.8.0

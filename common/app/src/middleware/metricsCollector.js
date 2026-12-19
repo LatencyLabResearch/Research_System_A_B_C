@@ -109,7 +109,12 @@ module.exports = (req, res, next) => {
     const { tier, complexity_score, db_query_count } = classifyEndpoint(req.method, normalizedPath);
 
     req._metrics = {
-        request_id: crypto.randomUUID(),
+        request_id:
+            process.env.RESEARCH_TRUST_GATEWAY_REQUEST_ID === '1'
+            && typeof req.headers['x-research-request-id'] === 'string'
+            && /^[a-f0-9]{32}$/i.test(req.headers['x-research-request-id'])
+                ? req.headers['x-research-request-id']
+                : crypto.randomUUID(),
         timestamp: new Date().toISOString(),
         instance_id: config.instanceId,
 

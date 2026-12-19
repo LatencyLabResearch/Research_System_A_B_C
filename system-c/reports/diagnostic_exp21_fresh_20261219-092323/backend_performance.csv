@@ -1,0 +1,2 @@
+"System","TotalRequests","SuccessfulRequests","FailedRequests","FailureRatePct","MeanLatencyMs","P50LatencyMs","P95LatencyMs","P99LatencyMs","MaxInstances"
+"System C Fresh","55526","53241","2285","4.12","3471.99","3817.36","5320.42","6050.17","5"
