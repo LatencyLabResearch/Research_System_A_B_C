@@ -1,0 +1,3 @@
+"System","Experiment","RunID","TotalRequests","ValidModelPredictions","NoValidPrediction","MatchedPredictions","PredictionAvailabilityPct","ValidPredictionMatchPct","OverallMatchedPredictionPct","MAE","RMSE","R2","UnderpredictionPct","OverpredictionPct","UnmatchedPredictionRecords","UnmatchedActualRecords"
+"System C","Exp-19","C-exp19-fresh-full-20261219-112752","58570","57922","648","57920","98.8936","99.9965","98.8902","13.7047","42.1321","-1.701505","20.5715","79.4285","2","648"
+"System C","Exp-21","C-exp21-fresh-diagnostic-20261219-092323","55526","32211","23315","32211","58.0107","100","58.0107","554.8713","735.4256","0.818651","40.4800","59.5200","0","23315"
