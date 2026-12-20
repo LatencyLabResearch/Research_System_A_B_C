@@ -1,0 +1,9 @@
+{
+    "System":  "System B",
+    "Experiment":  "Exp-20",
+    "Trial":  2,
+    "RunID":  "20261220-211600",
+    "StartTimeUTC":  "2026-12-20T15:50:14.8668905Z",
+    "EndTimeUTC":  "2026-12-20T16:00:20.5919991Z",
+    "K6ExitCode":  99
+}
