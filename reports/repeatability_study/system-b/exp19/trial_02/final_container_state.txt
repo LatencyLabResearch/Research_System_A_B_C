@@ -1,0 +1,9 @@
+﻿NAME                  IMAGE                                   COMMAND                  SERVICE      CREATED          STATUS                       PORTS
+research-postgres     postgres:16.4-alpine3.20                "docker-entrypoint.sΓÇª"   postgres     13 minutes ago   Up 13 minutes (healthy)      5432/tcp
+system-b-autoscaler   vipusa/research-autoscaler:1.0.0        "docker-entrypoint.sΓÇª"   autoscaler   12 minutes ago   Up 12 minutes                
+system-b-instance1    vipusa/research-common-app:1.0.2        "docker-entrypoint.sΓÇª"   instance1    12 minutes ago   Up 12 minutes (healthy)      3001/tcp
+system-b-instance2    vipusa/research-common-app:1.0.2        "docker-entrypoint.sΓÇª"   instance2    12 minutes ago   Up 12 minutes (healthy)      3001-3002/tcp
+system-b-instance3    vipusa/research-common-app:1.0.2        "docker-entrypoint.sΓÇª"   instance3    12 minutes ago   Exited (137) 9 minutes ago   
+system-b-instance4    vipusa/research-common-app:1.0.2        "docker-entrypoint.sΓÇª"   instance4    12 minutes ago   Exited (137) 5 minutes ago   
+system-b-instance5    vipusa/research-common-app:1.0.2        "docker-entrypoint.sΓÇª"   instance5    12 minutes ago   Exited (137) 2 minutes ago   
+system-b-nginx        openresty/openresty:1.25.3.2-3-alpine   "/usr/local/openrestΓÇª"   nginx        12 minutes ago   Up 12 minutes                0.0.0.0:3000->3000/tcp, 3100/tcp
