@@ -1,0 +1,32 @@
+SYSTEM C - EXP-19 REPLICATION ANALYSIS
+=======================================================
+
+ Trial  MatchedRecords  ActualMeanMs  PredictedMeanMs  ActualSDMs  PredictedSDMs  MeanBiasMs       MAE      RMSE  ConstantMeanBaselineRMSE        R2
+     1           57920      8.772236        17.816347   25.633613      39.027931    9.044111 13.704669 42.132063                 25.633613 -1.701505
+     2           57541     14.546224        18.785351   37.597452      37.482338    4.239127 15.491567 45.392404                 37.597452 -0.457638
+
+CHANGES FROM TRIAL 1 TO TRIAL 2
+
+MAE change: 13.04%
+RMSE change: 7.74%
+Actual standard deviation change: 46.67%
+Mean bias change: -53.13%
+Absolute R2 change: 1.2439
+
+INTERPRETATION
+
+Both trials produced negative R2 values.
+Trial 2 produced a higher R2 despite increased MAE and RMSE.
+Actual latency variability increased between trials.
+Mean prediction bias decreased.
+
+The constant-mean baseline is a retrospective benchmark,
+not a deployed real-time predictor.
+
+Trial 1 remains the primary comparative experiment.
+Trial 2 is retained as a supplementary replication.
+Neither trial should be discarded based on R2.
+
+Two trials are insufficient to establish statistical significance.
+
+Original comparative reports are not modified by this script.

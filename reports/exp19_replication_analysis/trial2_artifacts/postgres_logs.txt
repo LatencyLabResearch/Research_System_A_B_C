@@ -1,0 +1,4 @@
+﻿research-postgres  | 2026-12-19 16:42:35.809 UTC [27] LOG:  checkpoint starting: time
+research-postgres  | 2026-12-19 16:42:48.815 UTC [27] LOG:  checkpoint complete: wrote 133 buffers (0.4%); 0 WAL file(s) added, 0 removed, 0 recycled; write=12.946 s, sync=0.046 s, total=13.006 s; sync files=19, longest=0.011 s, average=0.003 s; distance=2209 kB, estimate=3907 kB; lsn=0/9362878, redo lsn=0/9306CC8
+research-postgres  | 2026-12-19 16:47:36.402 UTC [27] LOG:  checkpoint starting: time
+research-postgres  | 2026-12-19 16:47:54.028 UTC [27] LOG:  checkpoint complete: wrote 181 buffers (0.6%); 0 WAL file(s) added, 0 removed, 0 recycled; write=17.527 s, sync=0.015 s, total=17.626 s; sync files=14, longest=0.004 s, average=0.002 s; distance=3631 kB, estimate=3879 kB; lsn=0/972A020, redo lsn=0/9692938
