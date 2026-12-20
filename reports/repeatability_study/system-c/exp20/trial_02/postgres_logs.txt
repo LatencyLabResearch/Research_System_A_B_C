@@ -1,0 +1,7 @@
+﻿research-postgres  | 2026-12-20 16:12:49.427 UTC [27] LOG:  checkpoint starting: time
+research-postgres  | 2026-12-20 16:14:57.998 UTC [27] LOG:  checkpoint complete: wrote 1167 buffers (3.6%); 0 WAL file(s) added, 0 removed, 1 recycled; write=125.282 s, sync=3.232 s, total=128.572 s; sync files=314, longest=0.101 s, average=0.011 s; distance=8828 kB, estimate=8828 kB; lsn=0/A341410, redo lsn=0/A0E5148
+research-postgres  | 2026-12-20 16:17:58.908 UTC [27] LOG:  checkpoint starting: time
+research-postgres  | 2026-12-20 16:18:37.739 UTC [27] LOG:  checkpoint complete: wrote 247 buffers (0.8%); 0 WAL file(s) added, 0 removed, 0 recycled; write=36.651 s, sync=0.924 s, total=38.744 s; sync files=18, longest=0.192 s, average=0.052 s; distance=5348 kB, estimate=8480 kB; lsn=0/A6F46F8, redo lsn=0/A61E3A0
+research-postgres  | 2026-12-20 16:18:56.890 UTC [1050] LOG:  skipping vacuum of "orders" --- lock not available
+research-postgres  | 2026-12-20 16:23:19.932 UTC [27] LOG:  checkpoint starting: time
+research-postgres  | 2026-12-20 16:23:51.592 UTC [27] LOG:  checkpoint complete: wrote 303 buffers (0.9%); 0 WAL file(s) added, 0 removed, 0 recycled; write=31.608 s, sync=0.023 s, total=31.660 s; sync files=20, longest=0.007 s, average=0.002 s; distance=3771 kB, estimate=8009 kB; lsn=0/A9CD278, redo lsn=0/A9CD240
