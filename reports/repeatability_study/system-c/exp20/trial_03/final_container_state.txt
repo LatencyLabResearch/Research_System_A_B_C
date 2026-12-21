@@ -1,0 +1,10 @@
+﻿NAME                   IMAGE                                       COMMAND                  SERVICE      CREATED          STATUS                    PORTS
+research-postgres      postgres:16.4-alpine3.20                    "docker-entrypoint.sΓÇª"   postgres     11 minutes ago   Up 11 minutes (healthy)   5432/tcp
+system-c-autoscaler    system-c-autoscaler                         "docker-entrypoint.sΓÇª"   autoscaler   11 minutes ago   Up 10 minutes             
+system-c-inference-1   system-c-inference                          "/app/start.sh"          inference    11 minutes ago   Up 10 minutes             
+system-c-instance1     research-common-app:system-c-telemetry-v1   "docker-entrypoint.sΓÇª"   instance1    11 minutes ago   Up 10 minutes (healthy)   3001/tcp
+system-c-instance2     research-common-app:system-c-telemetry-v1   "docker-entrypoint.sΓÇª"   instance2    11 minutes ago   Up 10 minutes (healthy)   3001-3002/tcp
+system-c-instance3     research-common-app:system-c-telemetry-v1   "docker-entrypoint.sΓÇª"   instance3    11 minutes ago   Up 4 minutes (healthy)    3001/tcp, 3003/tcp
+system-c-instance4     research-common-app:system-c-telemetry-v1   "docker-entrypoint.sΓÇª"   instance4    11 minutes ago   Up 2 minutes (healthy)    3001/tcp, 3004/tcp
+system-c-instance5     research-common-app:system-c-telemetry-v1   "docker-entrypoint.sΓÇª"   instance5    11 minutes ago   Up 43 seconds (healthy)   3001/tcp, 3005/tcp
+system-c-nginx         openresty/openresty:1.25.3.2-3-alpine       "/usr/local/openrestΓÇª"   nginx        11 minutes ago   Up 10 minutes             0.0.0.0:3000->3000/tcp, 3100/tcp

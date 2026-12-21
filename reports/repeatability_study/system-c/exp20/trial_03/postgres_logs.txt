@@ -1,0 +1,14 @@
+﻿research-postgres  | 2026-12-21T02:22:59.729222062Z 
+research-postgres  | 2026-12-21T02:22:59.729871103Z PostgreSQL Database directory appears to contain a database; Skipping initialization
+research-postgres  | 2026-12-21T02:22:59.729883737Z 
+research-postgres  | 2026-12-21T02:22:59.819140404Z 2026-12-21 02:22:59.818 UTC [1] LOG:  starting PostgreSQL 16.4 on x86_64-pc-linux-musl, compiled by gcc (Alpine 13.2.1_git20240309) 13.2.1 20240309, 64-bit
+research-postgres  | 2026-12-21T02:22:59.819432354Z 2026-12-21 02:22:59.819 UTC [1] LOG:  listening on IPv4 address "0.0.0.0", port 5432
+research-postgres  | 2026-12-21T02:22:59.819448104Z 2026-12-21 02:22:59.819 UTC [1] LOG:  listening on IPv6 address "::", port 5432
+research-postgres  | 2026-12-21T02:22:59.825535671Z 2026-12-21 02:22:59.825 UTC [1] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+research-postgres  | 2026-12-21T02:22:59.832840513Z 2026-12-21 02:22:59.832 UTC [29] LOG:  database system was shut down at 2026-12-21 02:06:01 UTC
+research-postgres  | 2026-12-21T02:22:59.859690060Z 2026-12-21 02:22:59.859 UTC [1] LOG:  database system is ready to accept connections
+research-postgres  | 2026-12-21T02:23:04.752572235Z 2026-12-21 02:23:04.752 UTC [39] FATAL:  database "research_c_exp20_t3_20261221_075258" does not exist
+research-postgres  | 2026-12-21T02:28:21.981890100Z 2026-12-21 02:28:21.980 UTC [27] LOG:  checkpoint starting: time
+research-postgres  | 2026-12-21T02:31:19.208589262Z 2026-12-21 02:31:19.207 UTC [27] LOG:  checkpoint complete: wrote 1276 buffers (3.9%); 0 WAL file(s) added, 0 removed, 1 recycled; write=164.587 s, sync=12.166 s, total=177.222 s; sync files=314, longest=0.296 s, average=0.032 s; distance=12833 kB, estimate=12833 kB; lsn=0/D60EDF8, redo lsn=0/D24D8E8
+research-postgres  | 2026-12-21T02:33:30.621639414Z 2026-12-21 02:33:30.621 UTC [27] LOG:  checkpoint starting: time
+research-postgres  | 2026-12-21T02:34:08.281708527Z 2026-12-21 02:34:08.281 UTC [27] LOG:  checkpoint complete: wrote 219 buffers (0.7%); 0 WAL file(s) added, 0 removed, 0 recycled; write=36.448 s, sync=0.016 s, total=37.661 s; sync files=18, longest=0.004 s, average=0.001 s; distance=5759 kB, estimate=12126 kB; lsn=0/D908D80, redo lsn=0/D7ED8A0
