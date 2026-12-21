@@ -1,0 +1,152 @@
+{
+  "n": 58475,
+  "mae": 12.743357502278919,
+  "rmse": 34.604254340778034,
+  "r2": -0.7369509937963188,
+  "underprediction_rate": 0.19977768277041472,
+  "overprediction_rate": 0.8002223172295853,
+  "target_column": "response_time_ms",
+  "real_model_prediction_records": 58475,
+  "backend_actual_records": 58756,
+  "duplicate_prediction_request_ids": [],
+  "duplicate_actual_request_ids": [],
+  "unmatched_prediction_records": 0,
+  "unmatched_actual_records": 281,
+  "prediction_coverage": 1.0,
+  "error_by_reference_execution_alignment": {
+    "same_reference_backend": {
+      "n": 29215,
+      "mae": 12.734913384668785,
+      "rmse": 34.6583880769614,
+      "r2": -0.47350752741076607,
+      "underprediction_rate": 0.2017799075817217,
+      "overprediction_rate": 0.7982200924182783
+    },
+    "different_backend": {
+      "n": 29260,
+      "mae": 12.751788633378712,
+      "rmse": 34.55011923677969,
+      "r2": -1.1180362250665383,
+      "underprediction_rate": 0.19777853725222147,
+      "overprediction_rate": 0.8022214627477785
+    }
+  },
+  "prediction_error_by_endpoint": {
+    "GET /api/analytics/order-summary": {
+      "n": 2890,
+      "mae": 55.90439189512275,
+      "rmse": 92.31404519907775,
+      "r2": -1.5694772163022837,
+      "underprediction_rate": 0.07370242214532872,
+      "overprediction_rate": 0.9262975778546713
+    },
+    "GET /api/orders/:id": {
+      "n": 17579,
+      "mae": 6.692511533854054,
+      "rmse": 20.79014693835589,
+      "r2": -0.9680022548452956,
+      "underprediction_rate": 0.28573866545309745,
+      "overprediction_rate": 0.7142613345469025
+    },
+    "GET /api/reports/user-orders": {
+      "n": 2838,
+      "mae": 24.727737780914357,
+      "rmse": 56.69999946059654,
+      "r2": -0.4552873297161235,
+      "underprediction_rate": 0.10782241014799154,
+      "overprediction_rate": 0.8921775898520085
+    },
+    "GET /api/users/:id": {
+      "n": 17710,
+      "mae": 6.53984126402927,
+      "rmse": 21.32854658354522,
+      "r2": -0.8482286939734631,
+      "underprediction_rate": 0.2741953698475438,
+      "overprediction_rate": 0.7258046301524562
+    },
+    "PATCH /api/orders/:id/status": {
+      "n": 8712,
+      "mae": 14.53798665919357,
+      "rmse": 32.76353807490974,
+      "r2": -0.5704960519688993,
+      "underprediction_rate": 0.09194214876033058,
+      "overprediction_rate": 0.9080578512396694
+    },
+    "POST /api/orders": {
+      "n": 8746,
+      "mae": 17.528427707768902,
+      "rmse": 35.885104404480835,
+      "r2": -0.631408704677072,
+      "underprediction_rate": 0.05522524582666362,
+      "overprediction_rate": 0.9447747541733363
+    }
+  },
+  "prediction_error_by_experiment": {
+    "Exp-19": {
+      "n": 58475,
+      "mae": 12.743357502278919,
+      "rmse": 34.604254340778034,
+      "r2": -0.7369509937963188,
+      "underprediction_rate": 0.19977768277041472,
+      "overprediction_rate": 0.8002223172295853
+    }
+  },
+  "prediction_error_by_routing_policy": {
+    "least_inflight": {
+      "n": 172,
+      "mae": 352.2649656748223,
+      "rmse": 393.0115250799919,
+      "r2": -3.759281871756315,
+      "underprediction_rate": 0.03488372093023256,
+      "overprediction_rate": 0.9651162790697675
+    },
+    "round_robin": {
+      "n": 58303,
+      "mae": 11.741732944268568,
+      "rmse": 27.30053971935024,
+      "r2": -0.30787679147310354,
+      "underprediction_rate": 0.20026413735142273,
+      "overprediction_rate": 0.7997358626485772
+    }
+  },
+  "prediction_error_by_feature_mapping_mode": {
+    "reference_backend_experimental": {
+      "n": 58475,
+      "mae": 12.743357502278919,
+      "rmse": 34.604254340778034,
+      "r2": -0.7369509937963188,
+      "underprediction_rate": 0.19977768277041472,
+      "overprediction_rate": 0.8002223172295853
+    }
+  },
+  "prediction_error_by_reference_backend": {
+    "instance1": {
+      "n": 58475,
+      "mae": 12.743357502278919,
+      "rmse": 34.604254340778034,
+      "r2": -0.7369509937963188,
+      "underprediction_rate": 0.19977768277041472,
+      "overprediction_rate": 0.8002223172295853
+    }
+  },
+  "prediction_error_by_selected_backend": {
+    "instance1": {
+      "n": 29215,
+      "mae": 12.734913384668785,
+      "rmse": 34.6583880769614,
+      "r2": -0.47350752741076607,
+      "underprediction_rate": 0.2017799075817217,
+      "overprediction_rate": 0.7982200924182783
+    },
+    "instance2": {
+      "n": 29260,
+      "mae": 12.751788633378712,
+      "rmse": 34.55011923677969,
+      "r2": -1.1180362250665383,
+      "underprediction_rate": 0.19777853725222147,
+      "overprediction_rate": 0.8022214627477785
+    }
+  },
+  "actual_measurement": "response_time_ms",
+  "interpretation": "Uses backend middleware response_time_ms; does not use gateway or k6 latency."
+}
