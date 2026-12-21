@@ -1,0 +1,98 @@
+﻿system-b-autoscaler  | 2026-12-20T17:58:06.093035129Z [2026-12-20T17:58:06.090Z] [autoscaler] starting (project=system-b, up>=70%, down<40%)
+system-b-autoscaler  | 2026-12-20T17:58:06.378784877Z [2026-12-20T17:58:06.378Z] [autoscaler] stopping standby instance3...
+system-b-autoscaler  | 2026-12-20T17:58:11.654976979Z [2026-12-20T17:58:11.654Z] [autoscaler] stopping standby instance4...
+system-b-autoscaler  | 2026-12-20T17:58:16.906448747Z [2026-12-20T17:58:16.905Z] [autoscaler] stopping standby instance5...
+system-b-autoscaler  | 2026-12-20T17:58:22.194772082Z [2026-12-20T17:58:22.194Z] [autoscaler] pool -> instance1, instance2
+system-b-autoscaler  | 2026-12-20T17:58:22.194808108Z [2026-12-20T17:58:22.194Z] [autoscaler] running...
+system-b-autoscaler  | 2026-12-20T17:58:22.278623406Z [2026-12-20T17:58:22.277Z] [autoscaler] CPU -> instance1=0.0% | instance2=2.0%  avg=1.0%  active=2
+system-b-autoscaler  | 2026-12-20T17:58:28.974274542Z [2026-12-20T17:58:28.973Z] [autoscaler] CPU -> instance1=0.0% | instance2=2.0%  avg=1.0%  active=2
+system-b-autoscaler  | 2026-12-20T17:58:33.987805702Z [2026-12-20T17:58:33.986Z] [autoscaler] CPU -> instance1=2.0% | instance2=0.0%  avg=1.0%  active=2
+system-b-autoscaler  | 2026-12-20T17:58:39.001187174Z [2026-12-20T17:58:39.000Z] [autoscaler] CPU -> instance1=0.0% | instance2=0.0%  avg=0.0%  active=2
+system-b-autoscaler  | 2026-12-20T17:58:44.013380564Z [2026-12-20T17:58:44.012Z] [autoscaler] CPU -> instance1=0.0% | instance2=0.0%  avg=0.0%  active=2
+system-b-autoscaler  | 2026-12-20T17:58:49.022038230Z [2026-12-20T17:58:49.021Z] [autoscaler] CPU -> instance1=0.0% | instance2=2.0%  avg=1.0%  active=2
+system-b-autoscaler  | 2026-12-20T17:58:54.030842708Z [2026-12-20T17:58:54.030Z] [autoscaler] CPU -> instance1=0.0% | instance2=0.0%  avg=0.0%  active=2
+system-b-autoscaler  | 2026-12-20T17:59:00.699582811Z [2026-12-20T17:59:00.699Z] [autoscaler] CPU -> instance1=2.0% | instance2=2.0%  avg=2.0%  active=2
+system-b-autoscaler  | 2026-12-20T17:59:05.708804388Z [2026-12-20T17:59:05.708Z] [autoscaler] CPU -> instance1=0.0% | instance2=0.0%  avg=0.0%  active=2
+system-b-autoscaler  | 2026-12-20T17:59:10.716923211Z [2026-12-20T17:59:10.716Z] [autoscaler] CPU -> instance1=4.0% | instance2=0.0%  avg=2.0%  active=2
+system-b-autoscaler  | 2026-12-20T17:59:15.732389495Z [2026-12-20T17:59:15.731Z] [autoscaler] CPU -> instance1=82.0% | instance2=80.0%  avg=81.0%  active=2
+system-b-autoscaler  | 2026-12-20T17:59:15.732817887Z [2026-12-20T17:59:15.732Z] [autoscaler] starting instance3...
+system-b-autoscaler  | 2026-12-20T17:59:18.082091970Z [2026-12-20T17:59:18.081Z] [autoscaler] instance3 is healthy
+system-b-autoscaler  | 2026-12-20T17:59:18.085350942Z [2026-12-20T17:59:18.085Z] [autoscaler] pool -> instance1, instance2, instance3
+system-b-autoscaler  | 2026-12-20T17:59:18.085373070Z [2026-12-20T17:59:18.085Z] [autoscaler] scaled UP -> instance3
+system-b-autoscaler  | 2026-12-20T17:59:23.117463454Z [2026-12-20T17:59:23.117Z] [autoscaler] CPU -> instance1=44.4% | instance2=42.0% | instance3=45.5%  avg=44.0%  active=3
+system-b-autoscaler  | 2026-12-20T17:59:28.139715219Z [2026-12-20T17:59:28.139Z] [autoscaler] CPU -> instance1=44.0% | instance2=36.0% | instance3=56.0%  avg=45.3%  active=3
+system-b-autoscaler  | 2026-12-20T17:59:34.939550615Z [2026-12-20T17:59:34.939Z] [autoscaler] CPU -> instance1=42.0% | instance2=48.0% | instance3=58.0%  avg=49.3%  active=3
+system-b-autoscaler  | 2026-12-20T17:59:39.948964718Z [2026-12-20T17:59:39.948Z] [autoscaler] CPU -> instance1=42.0% | instance2=52.0% | instance3=46.0%  avg=46.7%  active=3
+system-b-autoscaler  | 2026-12-20T17:59:45.021806771Z [2026-12-20T17:59:45.021Z] [autoscaler] CPU -> instance1=100.0% | instance2=100.0% | instance3=100.0%  avg=100.0%  active=3
+system-b-autoscaler  | 2026-12-20T17:59:45.021831520Z [2026-12-20T17:59:45.021Z] [autoscaler] starting instance4...
+system-b-autoscaler  | 2026-12-20T17:59:47.364984656Z [2026-12-20T17:59:47.364Z] [autoscaler] instance4 is healthy
+system-b-autoscaler  | 2026-12-20T17:59:47.372835753Z [2026-12-20T17:59:47.372Z] [autoscaler] pool -> instance1, instance2, instance3, instance4
+system-b-autoscaler  | 2026-12-20T17:59:47.372914605Z [2026-12-20T17:59:47.372Z] [autoscaler] scaled UP -> instance4
+system-b-autoscaler  | 2026-12-20T17:59:52.500100136Z [2026-12-20T17:59:52.499Z] [autoscaler] CPU -> instance1=76.0% | instance2=76.0% | instance3=74.5% | instance4=94.0%  avg=80.1%  active=4
+system-b-autoscaler  | 2026-12-20T17:59:52.500253209Z [2026-12-20T17:59:52.500Z] [autoscaler] scale-up cooldown (25s left)
+system-b-autoscaler  | 2026-12-20T17:59:57.516787922Z [2026-12-20T17:59:57.516Z] [autoscaler] CPU -> instance1=80.0% | instance2=68.0% | instance3=59.0% | instance4=100.0%  avg=76.7%  active=4
+system-b-autoscaler  | 2026-12-20T17:59:57.516825389Z [2026-12-20T17:59:57.516Z] [autoscaler] scale-up cooldown (20s left)
+system-b-autoscaler  | 2026-12-20T18:00:04.176608688Z [2026-12-20T18:00:04.175Z] [autoscaler] CPU -> instance1=64.0% | instance2=62.0% | instance3=82.0% | instance4=97.1%  avg=76.3%  active=4
+system-b-autoscaler  | 2026-12-20T18:00:04.176645185Z [2026-12-20T18:00:04.175Z] [autoscaler] scale-up cooldown (14s left)
+system-b-autoscaler  | 2026-12-20T18:00:09.267400329Z [2026-12-20T18:00:09.267Z] [autoscaler] CPU -> instance1=78.0% | instance2=79.2% | instance3=82.0% | instance4=94.1%  avg=83.3%  active=4
+system-b-autoscaler  | 2026-12-20T18:00:09.267427181Z [2026-12-20T18:00:09.267Z] [autoscaler] scale-up cooldown (9s left)
+system-b-autoscaler  | 2026-12-20T18:00:14.294065077Z [2026-12-20T18:00:14.293Z] [autoscaler] CPU -> instance1=64.0% | instance2=54.0% | instance3=67.3% | instance4=82.8%  avg=67.0%  active=4
+system-b-autoscaler  | 2026-12-20T18:00:19.341870263Z [2026-12-20T18:00:19.341Z] [autoscaler] CPU -> instance1=80.0% | instance2=64.0% | instance3=82.0% | instance4=100.0%  avg=81.5%  active=4
+system-b-autoscaler  | 2026-12-20T18:00:19.341956572Z [2026-12-20T18:00:19.341Z] [autoscaler] starting instance5...
+system-b-autoscaler  | 2026-12-20T18:00:23.674431282Z [2026-12-20T18:00:23.674Z] [autoscaler] instance5 is healthy
+system-b-autoscaler  | 2026-12-20T18:00:23.686408871Z [2026-12-20T18:00:23.685Z] [autoscaler] pool -> instance1, instance2, instance3, instance4, instance5
+system-b-autoscaler  | 2026-12-20T18:00:23.686435260Z [2026-12-20T18:00:23.685Z] [autoscaler] scaled UP -> instance5
+system-b-autoscaler  | 2026-12-20T18:00:28.751989477Z [2026-12-20T18:00:28.751Z] [autoscaler] CPU -> instance1=52.0% | instance2=48.0% | instance3=77.2% | instance4=73.3% | instance5=56.6%  avg=61.4%  active=5
+system-b-autoscaler  | 2026-12-20T18:00:35.524989581Z [2026-12-20T18:00:35.524Z] [autoscaler] CPU -> instance1=50.0% | instance2=44.0% | instance3=48.5% | instance4=72.0% | instance5=63.4%  avg=55.6%  active=5
+system-b-autoscaler  | 2026-12-20T18:00:40.543962390Z [2026-12-20T18:00:40.543Z] [autoscaler] CPU -> instance1=55.5% | instance2=70.0% | instance3=58.0% | instance4=54.0% | instance5=62.0%  avg=59.9%  active=5
+system-b-autoscaler  | 2026-12-20T18:00:45.641272664Z [2026-12-20T18:00:45.640Z] [autoscaler] CPU -> instance1=71.3% | instance2=60.6% | instance3=54.0% | instance4=58.0% | instance5=78.0%  avg=64.4%  active=5
+system-b-autoscaler  | 2026-12-20T18:00:50.836583233Z [2026-12-20T18:00:50.836Z] [autoscaler] CPU -> instance1=68.0% | instance2=67.3% | instance3=64.0% | instance4=58.0% | instance5=68.0%  avg=65.1%  active=5
+system-b-autoscaler  | 2026-12-20T18:00:56.039393232Z [2026-12-20T18:00:56.038Z] [autoscaler] CPU -> instance1=48.0% | instance2=54.0% | instance3=62.0% | instance4=54.5% | instance5=44.0%  avg=52.5%  active=5
+system-b-autoscaler  | 2026-12-20T18:01:01.059760289Z [2026-12-20T18:01:01.059Z] [autoscaler] CPU -> instance1=56.0% | instance2=52.0% | instance3=56.0% | instance4=64.0% | instance5=78.3%  avg=61.3%  active=5
+system-b-autoscaler  | 2026-12-20T18:01:07.931911573Z [2026-12-20T18:01:07.931Z] [autoscaler] CPU -> instance1=72.0% | instance2=52.0% | instance3=74.0% | instance4=78.0% | instance5=91.7%  avg=73.5%  active=5
+system-b-autoscaler  | 2026-12-20T18:01:13.062111170Z [2026-12-20T18:01:13.061Z] [autoscaler] CPU -> instance1=57.4% | instance2=52.0% | instance3=52.0% | instance4=58.0% | instance5=68.7%  avg=57.6%  active=5
+system-b-autoscaler  | 2026-12-20T18:01:18.138379344Z [2026-12-20T18:01:18.137Z] [autoscaler] CPU -> instance1=40.0% | instance2=55.5% | instance3=44.0% | instance4=42.0% | instance5=64.0%  avg=49.1%  active=5
+system-b-autoscaler  | 2026-12-20T18:01:23.338455517Z [2026-12-20T18:01:23.337Z] [autoscaler] CPU -> instance1=42.0% | instance2=50.0% | instance3=54.0% | instance4=54.0% | instance5=50.0%  avg=50.0%  active=5
+system-b-autoscaler  | 2026-12-20T18:01:28.354128710Z [2026-12-20T18:01:28.353Z] [autoscaler] CPU -> instance1=44.0% | instance2=52.0% | instance3=50.0% | instance4=38.0% | instance5=35.6%  avg=43.9%  active=5
+system-b-autoscaler  | 2026-12-20T18:01:33.437426670Z [2026-12-20T18:01:33.436Z] [autoscaler] CPU -> instance1=44.0% | instance2=46.0% | instance3=58.0% | instance4=67.3% | instance5=46.0%  avg=52.3%  active=5
+system-b-autoscaler  | 2026-12-20T18:01:40.191153307Z [2026-12-20T18:01:40.190Z] [autoscaler] CPU -> instance1=58.0% | instance2=64.0% | instance3=44.0% | instance4=56.0% | instance5=42.0%  avg=52.8%  active=5
+system-b-autoscaler  | 2026-12-20T18:01:45.288071529Z [2026-12-20T18:01:45.287Z] [autoscaler] CPU -> instance1=64.0% | instance2=48.0% | instance3=72.0% | instance4=60.0% | instance5=54.0%  avg=59.6%  active=5
+system-b-autoscaler  | 2026-12-20T18:01:50.389594344Z [2026-12-20T18:01:50.389Z] [autoscaler] CPU -> instance1=50.0% | instance2=38.0% | instance3=46.0% | instance4=58.0% | instance5=48.0%  avg=48.0%  active=5
+system-b-autoscaler  | 2026-12-20T18:01:55.411388792Z [2026-12-20T18:01:55.410Z] [autoscaler] CPU -> instance1=44.0% | instance2=52.0% | instance3=52.0% | instance4=54.0% | instance5=42.0%  avg=48.8%  active=5
+system-b-autoscaler  | 2026-12-20T18:02:00.455777294Z [2026-12-20T18:02:00.451Z] [autoscaler] CPU -> instance1=70.0% | instance2=48.0% | instance3=50.0% | instance4=78.0% | instance5=64.0%  avg=62.0%  active=5
+system-b-autoscaler  | 2026-12-20T18:02:05.464768499Z [2026-12-20T18:02:05.464Z] [autoscaler] CPU -> instance1=38.0% | instance2=46.0% | instance3=45.4% | instance4=42.0% | instance5=44.0%  avg=43.1%  active=5
+system-b-autoscaler  | 2026-12-20T18:02:12.184532786Z [2026-12-20T18:02:12.183Z] [autoscaler] CPU -> instance1=46.0% | instance2=58.0% | instance3=44.0% | instance4=48.0% | instance5=46.0%  avg=48.4%  active=5
+system-b-autoscaler  | 2026-12-20T18:02:17.292956740Z [2026-12-20T18:02:17.292Z] [autoscaler] CPU -> instance1=28.0% | instance2=41.7% | instance3=36.0% | instance4=46.0% | instance5=40.0%  avg=38.3%  active=5
+system-b-autoscaler  | 2026-12-20T18:02:22.308971863Z [2026-12-20T18:02:22.308Z] [autoscaler] CPU -> instance1=46.0% | instance2=46.0% | instance3=42.0% | instance4=66.0% | instance5=46.0%  avg=49.2%  active=5
+system-b-autoscaler  | 2026-12-20T18:02:27.322432201Z [2026-12-20T18:02:27.321Z] [autoscaler] CPU -> instance1=38.0% | instance2=36.0% | instance3=44.0% | instance4=44.0% | instance5=54.0%  avg=43.2%  active=5
+system-b-autoscaler  | 2026-12-20T18:02:32.395780299Z [2026-12-20T18:02:32.395Z] [autoscaler] CPU -> instance1=66.0% | instance2=64.0% | instance3=58.0% | instance4=78.0% | instance5=64.0%  avg=66.0%  active=5
+system-b-autoscaler  | 2026-12-20T18:02:37.410704914Z [2026-12-20T18:02:37.410Z] [autoscaler] CPU -> instance1=46.0% | instance2=44.0% | instance3=48.0% | instance4=40.0% | instance5=34.0%  avg=42.4%  active=5
+system-b-autoscaler  | 2026-12-20T18:02:44.074823645Z [2026-12-20T18:02:44.074Z] [autoscaler] CPU -> instance1=48.0% | instance2=46.0% | instance3=50.0% | instance4=52.0% | instance5=76.0%  avg=54.4%  active=5
+system-b-autoscaler  | 2026-12-20T18:02:49.146241365Z [2026-12-20T18:02:49.145Z] [autoscaler] CPU -> instance1=58.0% | instance2=56.0% | instance3=42.0% | instance4=56.0% | instance5=54.0%  avg=53.2%  active=5
+system-b-autoscaler  | 2026-12-20T18:02:54.162144243Z [2026-12-20T18:02:54.161Z] [autoscaler] CPU -> instance1=64.0% | instance2=50.0% | instance3=48.0% | instance4=44.0% | instance5=68.0%  avg=54.8%  active=5
+system-b-autoscaler  | 2026-12-20T18:02:59.256651172Z [2026-12-20T18:02:59.256Z] [autoscaler] CPU -> instance1=52.0% | instance2=48.0% | instance3=40.0% | instance4=34.0% | instance5=50.5%  avg=44.9%  active=5
+system-b-autoscaler  | 2026-12-20T18:03:04.270033619Z [2026-12-20T18:03:04.269Z] [autoscaler] CPU -> instance1=48.0% | instance2=50.0% | instance3=42.0% | instance4=46.0% | instance5=40.0%  avg=45.2%  active=5
+system-b-autoscaler  | 2026-12-20T18:03:09.343777823Z [2026-12-20T18:03:09.291Z] [autoscaler] CPU -> instance1=42.0% | instance2=54.0% | instance3=56.0% | instance4=73.4% | instance5=42.0%  avg=53.5%  active=5
+system-b-autoscaler  | 2026-12-20T18:03:16.283743946Z [2026-12-20T18:03:16.283Z] [autoscaler] CPU -> instance1=44.0% | instance2=57.4% | instance3=45.5% | instance4=36.0% | instance5=46.0%  avg=45.8%  active=5
+system-b-autoscaler  | 2026-12-20T18:03:21.295408141Z [2026-12-20T18:03:21.295Z] [autoscaler] CPU -> instance1=38.0% | instance2=36.0% | instance3=38.0% | instance4=42.0% | instance5=40.0%  avg=38.8%  active=5
+system-b-autoscaler  | 2026-12-20T18:03:26.301028035Z [2026-12-20T18:03:26.300Z] [autoscaler] CPU -> instance1=46.0% | instance2=44.0% | instance3=42.0% | instance4=34.0% | instance5=41.6%  avg=41.5%  active=5
+system-b-autoscaler  | 2026-12-20T18:03:31.381102665Z [2026-12-20T18:03:31.380Z] [autoscaler] CPU -> instance1=50.0% | instance2=40.0% | instance3=46.0% | instance4=52.0% | instance5=36.0%  avg=44.8%  active=5
+system-b-autoscaler  | 2026-12-20T18:03:36.401022652Z [2026-12-20T18:03:36.400Z] [autoscaler] CPU -> instance1=44.0% | instance2=53.5% | instance3=54.0% | instance4=48.0% | instance5=46.0%  avg=49.1%  active=5
+system-b-autoscaler  | 2026-12-20T18:03:41.479046417Z [2026-12-20T18:03:41.419Z] [autoscaler] CPU -> instance1=48.0% | instance2=40.0% | instance3=46.0% | instance4=32.0% | instance5=34.0%  avg=40.0%  active=5
+system-b-autoscaler  | 2026-12-20T18:03:48.195567953Z [2026-12-20T18:03:48.195Z] [autoscaler] CPU -> instance1=48.0% | instance2=33.7% | instance3=56.0% | instance4=40.0% | instance5=54.0%  avg=46.3%  active=5
+system-b-autoscaler  | 2026-12-20T18:03:53.295150787Z [2026-12-20T18:03:53.294Z] [autoscaler] CPU -> instance1=56.0% | instance2=56.6% | instance3=56.0% | instance4=48.0% | instance5=56.0%  avg=54.5%  active=5
+system-b-autoscaler  | 2026-12-20T18:03:58.314995316Z [2026-12-20T18:03:58.314Z] [autoscaler] CPU -> instance1=44.0% | instance2=46.0% | instance3=40.0% | instance4=44.0% | instance5=50.0%  avg=44.8%  active=5
+system-b-autoscaler  | 2026-12-20T18:04:03.493320699Z [2026-12-20T18:04:03.492Z] [autoscaler] CPU -> instance1=34.0% | instance2=28.0% | instance3=30.0% | instance4=28.0% | instance5=42.0%  avg=32.4%  active=5
+system-b-autoscaler  | 2026-12-20T18:04:08.509630121Z [2026-12-20T18:04:08.509Z] [autoscaler] CPU -> instance1=44.0% | instance2=48.0% | instance3=34.3% | instance4=46.0% | instance5=46.0%  avg=43.7%  active=5
+system-b-autoscaler  | 2026-12-20T18:04:13.520017985Z [2026-12-20T18:04:13.519Z] [autoscaler] CPU -> instance1=48.0% | instance2=38.0% | instance3=28.0% | instance4=46.0% | instance5=36.0%  avg=39.2%  active=5
+system-b-autoscaler  | 2026-12-20T18:04:20.224452666Z [2026-12-20T18:04:20.223Z] [autoscaler] CPU -> instance1=2.0% | instance2=0.0% | instance3=2.0% | instance4=2.0% | instance5=0.0%  avg=1.2%  active=5
+system-b-autoscaler  | 2026-12-20T18:04:25.233746876Z [2026-12-20T18:04:25.233Z] [autoscaler] CPU -> instance1=28.0% | instance2=0.0% | instance3=0.0% | instance4=0.0% | instance5=0.0%  avg=5.6%  active=5
+system-b-autoscaler  | 2026-12-20T18:04:30.250813974Z [2026-12-20T18:04:30.250Z] [autoscaler] CPU -> instance1=2.0% | instance2=2.0% | instance3=0.0% | instance4=2.0% | instance5=24.0%  avg=6.0%  active=5
+system-b-autoscaler  | 2026-12-20T18:04:35.264028801Z [2026-12-20T18:04:35.263Z] [autoscaler] CPU -> instance1=2.0% | instance2=0.0% | instance3=36.0% | instance4=14.0% | instance5=0.0%  avg=10.4%  active=5
+system-b-autoscaler  | 2026-12-20T18:04:40.273493399Z [2026-12-20T18:04:40.273Z] [autoscaler] CPU -> instance1=0.0% | instance2=14.0% | instance3=2.0% | instance4=0.0% | instance5=0.0%  avg=3.2%  active=5
+system-b-autoscaler  | 2026-12-20T18:04:45.289379706Z [2026-12-20T18:04:45.288Z] [autoscaler] CPU -> instance1=2.0% | instance2=0.0% | instance3=2.0% | instance4=0.0% | instance5=0.0%  avg=0.8%  active=5
+system-b-autoscaler  | 2026-12-20T18:04:45.296260836Z [2026-12-20T18:04:45.295Z] [autoscaler] pool -> instance1, instance2, instance3, instance4
+system-b-autoscaler  | 2026-12-20T18:04:52.034480991Z [2026-12-20T18:04:52.034Z] [autoscaler] stopping instance5...
+system-b-autoscaler  | 2026-12-20T18:05:02.361577971Z [2026-12-20T18:05:02.360Z] [autoscaler] instance5 stopped
+system-b-autoscaler  | 2026-12-20T18:05:02.361653068Z [2026-12-20T18:05:02.361Z] [autoscaler] scaled DOWN -> removed instance5
+system-b-autoscaler  | 2026-12-20T18:05:07.369516320Z [2026-12-20T18:05:07.369Z] [autoscaler] CPU -> instance1=2.0% | instance2=0.0% | instance3=2.0% | instance4=0.0%  avg=1.0%  active=4
