@@ -1,0 +1,230 @@
+[
+  {
+    "run_id": "C-exp21-fresh-full-trial3-20261221-090508",
+    "experiment_id": "Exp-21",
+    "requests": 53483,
+    "prediction_sources": {
+      "no_valid_prediction": 20643,
+      "model": 32840
+    },
+    "policies": {
+      "round_robin": 24034,
+      "least_inflight": 29449
+    },
+    "reasons": {
+      "inference_overloaded": 19221,
+      "prediction_ok": 32839,
+      "deadline": 159,
+      "local_admission_rejected": 239,
+      "rpc_status_timeout": 189,
+      "rpc_deadline_exceeded": 10,
+      "circuit_open": 742,
+      "circuit_probe_busy": 69,
+      "pool_changed_during_inference": 1,
+      "inference_active_deadline_exceeded": 10,
+      "inference_queued_expired": 2,
+      "rpc_body_timeout": 2
+    },
+    "http_statuses": {
+      "200": 44650,
+      "201": 7709,
+      "500": 1124
+    },
+    "valid_real_model_high_resolution_rows": 32840,
+    "inference_ms": {
+      "n": 32840,
+      "p50": 1.633321,
+      "p95": 6.997042,
+      "p99": 14.252296,
+      "mean": 2.402723011906212
+    },
+    "feature_build_ms": {
+      "n": 32840,
+      "p50": 0.15248,
+      "p95": 0.33025,
+      "p99": 0.501712,
+      "mean": 0.17009154582825822
+    },
+    "feature_mapping_ms": {
+      "n": 32840,
+      "p50": 0.136609,
+      "p95": 0.302215,
+      "p99": 0.462041,
+      "mean": 0.15344390140073083
+    },
+    "feature_validation_ms": {
+      "n": 32840,
+      "p50": 0.014583,
+      "p95": 0.025912,
+      "p99": 0.085059,
+      "mean": 0.016647644427527405
+    },
+    "dataframe_build_ms": {
+      "n": 0
+    },
+    "preprocessing_ms": {
+      "n": 32840,
+      "p50": 0.139952,
+      "p95": 0.311371,
+      "p99": 0.471535,
+      "mean": 0.157328265590743
+    },
+    "estimator_prediction_ms": {
+      "n": 32840,
+      "p50": 1.444673,
+      "p95": 6.724934,
+      "p99": 13.932202,
+      "mean": 2.21781426772229
+    },
+    "pipeline_predict_ms": {
+      "n": 0
+    },
+    "output_validation_ms": {
+      "n": 32840,
+      "p50": 0.015167,
+      "p95": 0.050276,
+      "p99": 0.114156,
+      "mean": 0.02132778005481121
+    },
+    "model_path_ms": {
+      "n": 32840,
+      "p50": 1.633321,
+      "p95": 6.997042,
+      "p99": 14.252296,
+      "mean": 2.402723011906212
+    },
+    "queue_wait_ms": {
+      "n": 32840,
+      "p50": 1.4528799947584,
+      "p95": 17.208766003023,
+      "p99": 26.976697001373,
+      "mean": 4.133085003648977
+    },
+    "server_ms": {
+      "n": 32840,
+      "p50": 6.969079,
+      "p95": 27.096209,
+      "p99": 36.844414,
+      "mean": 9.622601013915956
+    },
+    "response_construction_ms": {
+      "n": 32840,
+      "p50": 0.014781,
+      "p95": 0.0314,
+      "p99": 0.081596,
+      "mean": 0.017546046954933007
+    },
+    "response_serialization_ms": {
+      "n": 32840,
+      "p50": 0.071667,
+      "p95": 0.171318,
+      "p99": 0.288753,
+      "mean": 0.08512564963459196
+    },
+    "server_processing_ms": {
+      "n": 32840,
+      "p50": 7.078505,
+      "p95": 27.223261,
+      "p99": 37.010028,
+      "mean": 9.730163091869672
+    },
+    "rpc_ms": {
+      "n": 32840,
+      "p50": 9.523912,
+      "p95": 32.326855,
+      "p99": 42.147318,
+      "mean": 12.330959541686967
+    },
+    "rpc_residual_ms": {
+      "n": 32840,
+      "p50": 2.077757,
+      "p95": 6.713862,
+      "p99": 13.125167,
+      "mean": 2.708358527771011
+    },
+    "pre_route_ms": {
+      "n": 32840,
+      "p50": 9.981612,
+      "p95": 32.878938,
+      "p99": 42.789756,
+      "mean": 12.773246631607796
+    },
+    "inference_attempts": 52433,
+    "attempt_timing_ms": {
+      "queue_wait_ms": {
+        "n": 52073,
+        "p50": 0.074542003858369,
+        "p95": 13.975730995298,
+        "p99": 24.43683900492,
+        "mean": 2.6169329231238034
+      },
+      "server_ms": {
+        "n": 52073,
+        "p50": 4.761181,
+        "p95": 23.717453,
+        "p99": 34.610605,
+        "mean": 7.386512275920343
+      },
+      "response_construction_ms": {
+        "n": 52073,
+        "p50": 0.015589,
+        "p95": 0.032682,
+        "p99": 0.089056,
+        "mean": 0.018550189253547903
+      },
+      "response_serialization_ms": {
+        "n": 52073,
+        "p50": 0.061615,
+        "p95": 0.155658,
+        "p99": 0.270168,
+        "mean": 0.07497720236975015
+      },
+      "server_processing_ms": {
+        "n": 52073,
+        "p50": 4.862351,
+        "p95": 23.841851,
+        "p99": 34.736237,
+        "mean": 7.4848203266760125
+      },
+      "rpc_ms": {
+        "n": 52433,
+        "p50": 8.843942,
+        "p95": 30.321135,
+        "p99": 44.797737,
+        "mean": 11.580633980374953
+      },
+      "pre_route_ms": {
+        "n": 52433,
+        "p50": 9.281643,
+        "p95": 30.939299,
+        "p99": 45.53584,
+        "mean": 12.013669849732038
+      }
+    },
+    "real_model_pre_route_under_1ms_fraction": 0.0,
+    "real_model_pre_route_p95_under_1ms": false,
+    "real_model_rpc_residual_negative_count": 0,
+    "actual_upstream_ms": {
+      "n": 53483,
+      "p50": 4042.0,
+      "p95": 5246.0,
+      "p99": 5939.0,
+      "mean": 3617.4150664697195
+    },
+    "gateway_total_ms": {
+      "n": 53483,
+      "p50": 4160.0,
+      "p95": 6881.0,
+      "p99": 7609.0,
+      "mean": 3908.2779948768766
+    },
+    "note": "Gateway actual times are not backend middleware latency. Success-only ML overhead excludes timeouts; also inspect all-request pre-route overhead and prediction coverage.",
+    "all_requests_pre_route_ms": {
+      "n": 53483,
+      "p50": 9.088481,
+      "p95": 30.74267,
+      "p99": 45.337326,
+      "mean": 11.784093235850644
+    }
+  }
+]
