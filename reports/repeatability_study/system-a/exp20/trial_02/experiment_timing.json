@@ -1,0 +1,12 @@
+{
+    "System":  "System A",
+    "Experiment":  "Exp-20",
+    "Trial":  2,
+    "RunID":  "20261220-222403",
+    "StartTimeUTC":  "2026-12-20T16:56:23.9364944Z",
+    "EndTimeUTC":  "2026-12-20T17:06:30.3590451Z",
+    "K6ExitCode":  0,
+    "TimingBasis":  "Estimated start from k6 summary modification time minus reported runtime of 605.3 seconds",
+    "FirstObservedBackendTimestampUTC":  "2026-12-20T16:56:23.8910000Z",
+    "LastObservedBackendTimestampUTC":  "2026-12-20T17:06:24.1190000Z"
+}
