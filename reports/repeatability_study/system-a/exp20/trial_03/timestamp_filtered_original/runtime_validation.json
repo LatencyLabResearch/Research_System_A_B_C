@@ -1,0 +1,9 @@
+{
+    "System":  "System A",
+    "Experiment":  "Exp-20",
+    "Trial":  3,
+    "K6Requests":  90370,
+    "BackendRecords":  90289,
+    "Difference":  81,
+    "K6ExitCode":  99
+}

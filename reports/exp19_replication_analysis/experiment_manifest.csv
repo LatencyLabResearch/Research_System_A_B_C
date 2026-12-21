@@ -1,0 +1,3 @@
+"System","Experiment","Trial","RunID","Model","Role","OriginalDirectory"
+"System C","Exp-19","1","C-exp19-fresh-full-20261219-112752","CU__xgboost__T00__100000","Primary comparative evaluation","D:\Research\Research-Development\ml-framework-V3\system-c\reports\diagnostic_exp19_fresh_20261219-112752"
+"System C","Exp-19","2","C-exp19-fresh-full-trial2-20261219-220001","CU__xgboost__T00__100000","Supplementary reproducibility evaluation","D:\Research\Research-Development\ml-framework-V3\system-c\reports\diagnostic_exp19_fresh_trial2_20261219-220001"

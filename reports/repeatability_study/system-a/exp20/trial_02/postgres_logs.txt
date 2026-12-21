@@ -1,0 +1,15 @@
+﻿research-postgres  | 2026-12-20T16:54:21.041935627Z 
+research-postgres  | 2026-12-20T16:54:21.041997223Z PostgreSQL Database directory appears to contain a database; Skipping initialization
+research-postgres  | 2026-12-20T16:54:21.042005738Z 
+research-postgres  | 2026-12-20T16:54:21.147582210Z 2026-12-20 16:54:21.147 UTC [1] LOG:  starting PostgreSQL 16.4 on x86_64-pc-linux-musl, compiled by gcc (Alpine 13.2.1_git20240309) 13.2.1 20240309, 64-bit
+research-postgres  | 2026-12-20T16:54:21.148151773Z 2026-12-20 16:54:21.147 UTC [1] LOG:  listening on IPv4 address "0.0.0.0", port 5432
+research-postgres  | 2026-12-20T16:54:21.148165043Z 2026-12-20 16:54:21.147 UTC [1] LOG:  listening on IPv6 address "::", port 5432
+research-postgres  | 2026-12-20T16:54:21.153446024Z 2026-12-20 16:54:21.152 UTC [1] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+research-postgres  | 2026-12-20T16:54:21.166264910Z 2026-12-20 16:54:21.165 UTC [29] LOG:  database system was shut down at 2026-12-20 15:26:11 UTC
+research-postgres  | 2026-12-20T16:54:21.188614093Z 2026-12-20 16:54:21.188 UTC [1] LOG:  database system is ready to accept connections
+research-postgres  | 2026-12-20T16:54:26.072238240Z 2026-12-20 16:54:26.071 UTC [39] FATAL:  database "research_a_exp20_t2_20261220_222403" does not exist
+research-postgres  | 2026-12-20T16:54:31.224568046Z 2026-12-20 16:54:31.224 UTC [47] FATAL:  database "research_a_exp20_t2_20261220_222403" does not exist
+research-postgres  | 2026-12-20T16:59:38.722569671Z 2026-12-20 16:59:38.722 UTC [27] LOG:  checkpoint starting: time
+research-postgres  | 2026-12-20T17:02:32.804274073Z 2026-12-20 17:02:32.801 UTC [27] LOG:  checkpoint complete: wrote 1274 buffers (3.9%); 0 WAL file(s) added, 0 removed, 0 recycled; write=160.632 s, sync=12.650 s, total=174.081 s; sync files=314, longest=0.290 s, average=0.036 s; distance=11157 kB, estimate=11157 kB; lsn=0/633DC60, redo lsn=0/5FE6AA0
+research-postgres  | 2026-12-20T17:04:45.624864465Z 2026-12-20 17:04:45.624 UTC [27] LOG:  checkpoint starting: time
+research-postgres  | 2026-12-20T17:05:22.774150751Z 2026-12-20 17:05:22.771 UTC [27] LOG:  checkpoint complete: wrote 265 buffers (0.8%); 0 WAL file(s) added, 0 removed, 1 recycled; write=35.254 s, sync=0.803 s, total=37.147 s; sync files=14, longest=0.106 s, average=0.058 s; distance=5347 kB, estimate=10576 kB; lsn=0/660EBA0, redo lsn=0/651F728

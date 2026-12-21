@@ -1,0 +1,9 @@
+{
+    "System":  "System C",
+    "Experiment":  "Exp-21",
+    "Trial":  2,
+    "RunID":  "C-exp21-fresh-trial2-20261220-224340",
+    "StartTimeUTC":  "2026-12-20T17:18:49.0399239Z",
+    "EndTimeUTC":  "2026-12-20T17:23:57.7365845Z",
+    "K6ExitCode":  0
+}

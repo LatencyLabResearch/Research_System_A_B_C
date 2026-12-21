@@ -1,0 +1,6 @@
+﻿NAME                 IMAGE                              COMMAND                  SERVICE     CREATED          STATUS                    PORTS
+research-postgres    postgres:16.4-alpine3.20           "docker-entrypoint.sΓÇª"   postgres    46 seconds ago   Up 44 seconds (healthy)   5432/tcp
+system-a-instance1   vipusa/research-common-app:1.0.2   "docker-entrypoint.sΓÇª"   instance1   39 seconds ago   Up 36 seconds (healthy)   3001/tcp
+system-a-instance2   vipusa/research-common-app:1.0.2   "docker-entrypoint.sΓÇª"   instance2   39 seconds ago   Up 36 seconds (healthy)   3001-3002/tcp
+system-a-instance3   vipusa/research-common-app:1.0.2   "docker-entrypoint.sΓÇª"   instance3   39 seconds ago   Up 36 seconds (healthy)   3001/tcp, 3003/tcp
+system-a-nginx       nginx:1.27.2-alpine3.20            "/docker-entrypoint.ΓÇª"   nginx       39 seconds ago   Up 30 seconds             80/tcp, 0.0.0.0:3000->3000/tcp

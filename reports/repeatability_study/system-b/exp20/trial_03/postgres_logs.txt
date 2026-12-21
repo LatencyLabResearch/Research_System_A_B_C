@@ -1,0 +1,12 @@
+﻿research-postgres  | 2026-12-21T02:58:47.586582096Z 
+research-postgres  | 2026-12-21T02:58:47.586629321Z PostgreSQL Database directory appears to contain a database; Skipping initialization
+research-postgres  | 2026-12-21T02:58:47.586636908Z 
+research-postgres  | 2026-12-21T02:58:47.652356044Z 2026-12-21 02:58:47.651 UTC [1] LOG:  starting PostgreSQL 16.4 on x86_64-pc-linux-musl, compiled by gcc (Alpine 13.2.1_git20240309) 13.2.1 20240309, 64-bit
+research-postgres  | 2026-12-21T02:58:47.652379310Z 2026-12-21 02:58:47.652 UTC [1] LOG:  listening on IPv4 address "0.0.0.0", port 5432
+research-postgres  | 2026-12-21T02:58:47.652619397Z 2026-12-21 02:58:47.652 UTC [1] LOG:  listening on IPv6 address "::", port 5432
+research-postgres  | 2026-12-21T02:58:47.656905667Z 2026-12-21 02:58:47.656 UTC [1] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+research-postgres  | 2026-12-21T02:58:47.665456415Z 2026-12-21 02:58:47.665 UTC [29] LOG:  database system was shut down at 2026-12-21 02:58:46 UTC
+research-postgres  | 2026-12-21T02:58:47.678330742Z 2026-12-21 02:58:47.678 UTC [1] LOG:  database system is ready to accept connections
+research-postgres  | 2026-12-21T03:04:08.212061487Z 2026-12-21 03:04:08.208 UTC [27] LOG:  checkpoint starting: time
+research-postgres  | 2026-12-21T03:05:37.517013698Z 2026-12-21 03:05:37.516 UTC [27] LOG:  checkpoint complete: wrote 443 buffers (1.4%); 0 WAL file(s) added, 0 removed, 1 recycled; write=81.191 s, sync=6.020 s, total=89.492 s; sync files=63, longest=0.502 s, average=0.096 s; distance=8823 kB, estimate=8823 kB; lsn=0/9377928, redo lsn=0/91604F0
+research-postgres  | 2026-12-21T03:09:23.393838984Z 2026-12-21 03:09:23.392 UTC [27] LOG:  checkpoint starting: time

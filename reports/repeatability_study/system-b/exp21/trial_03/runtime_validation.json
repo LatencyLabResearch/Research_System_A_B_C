@@ -1,0 +1,16 @@
+{
+    "System":  "System B",
+    "Experiment":  "Exp-21",
+    "Trial":  3,
+    "K6Requests":  53598,
+    "BackendRecords":  53598,
+    "Difference":  0,
+    "K6ExitCode":  0,
+    "TimestampExcludedRecords":  19,
+    "RecordsBeforeStart":  19,
+    "RecordsAfterEnd":  0,
+    "DuplicateRequestIDs":  0,
+    "K6FailedRequests":  1565,
+    "BackendHTTP500":  1565,
+    "RecoveryMethod":  "Re-extracted experiment-specific records from isolated raw logs without timestamp restriction"
+}

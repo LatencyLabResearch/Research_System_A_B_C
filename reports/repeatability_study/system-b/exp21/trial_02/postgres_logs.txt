@@ -1,0 +1,12 @@
+﻿research-postgres  | 2026-12-20T17:57:34.193605005Z 
+research-postgres  | 2026-12-20T17:57:34.193655171Z PostgreSQL Database directory appears to contain a database; Skipping initialization
+research-postgres  | 2026-12-20T17:57:34.193661285Z 
+research-postgres  | 2026-12-20T17:57:34.249026334Z 2026-12-20 17:57:34.248 UTC [1] LOG:  starting PostgreSQL 16.4 on x86_64-pc-linux-musl, compiled by gcc (Alpine 13.2.1_git20240309) 13.2.1 20240309, 64-bit
+research-postgres  | 2026-12-20T17:57:34.249054524Z 2026-12-20 17:57:34.248 UTC [1] LOG:  listening on IPv4 address "0.0.0.0", port 5432
+research-postgres  | 2026-12-20T17:57:34.249105974Z 2026-12-20 17:57:34.248 UTC [1] LOG:  listening on IPv6 address "::", port 5432
+research-postgres  | 2026-12-20T17:57:34.254049533Z 2026-12-20 17:57:34.253 UTC [1] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+research-postgres  | 2026-12-20T17:57:34.260079805Z 2026-12-20 17:57:34.259 UTC [29] LOG:  database system was shut down at 2026-12-20 16:03:57 UTC
+research-postgres  | 2026-12-20T17:57:34.281158199Z 2026-12-20 17:57:34.280 UTC [1] LOG:  database system is ready to accept connections
+research-postgres  | 2026-12-20T17:57:39.203033381Z 2026-12-20 17:57:39.202 UTC [39] FATAL:  database "research_b_exp21_t2_20261220_232645" does not exist
+research-postgres  | 2026-12-20T17:57:44.272753752Z 2026-12-20 17:57:44.271 UTC [47] FATAL:  database "research_b_exp21_t2_20261220_232645" does not exist
+research-postgres  | 2026-12-20T18:02:51.093407507Z 2026-12-20 18:02:51.087 UTC [27] LOG:  checkpoint starting: time

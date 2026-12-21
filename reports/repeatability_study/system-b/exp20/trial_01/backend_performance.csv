@@ -1,0 +1,2 @@
+"System","Experiment","TotalRequests","SuccessfulRequests","FailedRequests","FailureRatePct","MeanLatencyMs","P50LatencyMs","P95LatencyMs","P99LatencyMs","MaxInstances"
+"System B Fresh","Exp-20","90244","90195","49","0.054297","937.58","470.19","3609.43","4789.79","5"

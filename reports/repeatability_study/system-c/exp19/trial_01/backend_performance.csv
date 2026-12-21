@@ -1,0 +1,2 @@
+"System","Experiment","TotalRequests","SuccessfulRequests","FailedRequests","FailureRatePct","MeanLatencyMs","P50LatencyMs","P95LatencyMs","P99LatencyMs","MaxInstances"
+"System C Fresh","Exp-19","58568","58568","0","0","9.8","3.61","28.03","101.94","2"

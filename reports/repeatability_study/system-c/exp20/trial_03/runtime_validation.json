@@ -1,0 +1,33 @@
+{
+    "System": "System C",
+    "Experiment": "Exp-20",
+    "Trial": 3,
+    "RunID": "C-exp20-fresh-full-trial3-20261221-075258",
+    "K6Requests": 93845,
+    "BackendActualRecords": 93845,
+    "DecisionRecords": 93845,
+    "GatewayBackendDifference": 0,
+    "K6DecisionDifference": 0,
+    "ValidModelPredictions": 68639,
+    "OtherDecisions": 25206,
+    "PredictionAvailability_pct": 73.1408173051308,
+    "PredictionsAvailableByRoutingTime": 68639,
+    "DecisionReasons": {
+        "prediction_ok": 68638,
+        "inference_overloaded": 24419,
+        "deadline": 91,
+        "local_admission_rejected": 173,
+        "circuit_open": 312,
+        "circuit_probe_busy": 19,
+        "rpc_status_timeout": 176,
+        "rpc_deadline_exceeded": 2,
+        "inference_active_deadline_exceeded": 10,
+        "rpc_body_timeout": 3,
+        "inference_queued_expired": 1,
+        "pool_changed_during_inference": 1
+    },
+    "RoutingPolicies": {
+        "least_inflight": 35343,
+        "round_robin": 58502
+    }
+}
