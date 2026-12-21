@@ -1,0 +1,17 @@
+{
+    "System":  "System B",
+    "Experiment":  "Exp-20",
+    "Trial":  3,
+    "K6Requests":  93399,
+    "BackendRecords":  93392,
+    "Difference":  7,
+    "K6ExitCode":  0,
+    "TimestampExcludedRecords":  41,
+    "RecordsBeforeStart":  41,
+    "RecordsAfterEnd":  0,
+    "DuplicateRequestIDs":  0,
+    "K6FailedRequests":  28,
+    "BackendHTTP500":  21,
+    "RecoveryMethod":  "Re-extracted experiment-specific records from isolated raw logs without timestamp restriction",
+    "RemainingDifferenceExplanation":  "Consistent with HTTP failures without backend records; exact cause unconfirmed"
+}
